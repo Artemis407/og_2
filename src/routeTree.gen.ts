@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WebhooksRouteImport } from './routes/webhooks'
 import { Route as SalesRouteImport } from './routes/sales'
+import { Route as RequestRouteImport } from './routes/request'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as DesignersRouteImport } from './routes/designers'
 import { Route as ApiConfigRouteImport } from './routes/api-config'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 
 const WebhooksRoute = WebhooksRouteImport.update({
   id: '/webhooks',
@@ -24,6 +26,11 @@ const WebhooksRoute = WebhooksRouteImport.update({
 const SalesRoute = SalesRouteImport.update({
   id: '/sales',
   path: '/sales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RequestRoute = RequestRouteImport.update({
+  id: '/request',
+  path: '/request',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportsRoute = ReportsRouteImport.update({
@@ -46,22 +53,31 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsIdRoute = ProjectsIdRouteImport.update({
+  id: '/projects/$id',
+  path: '/projects/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api-config': typeof ApiConfigRoute
   '/designers': typeof DesignersRoute
   '/reports': typeof ReportsRoute
+  '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
   '/webhooks': typeof WebhooksRoute
+  '/projects/$id': typeof ProjectsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api-config': typeof ApiConfigRoute
   '/designers': typeof DesignersRoute
   '/reports': typeof ReportsRoute
+  '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
   '/webhooks': typeof WebhooksRoute
+  '/projects/$id': typeof ProjectsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -69,8 +85,10 @@ export interface FileRoutesById {
   '/api-config': typeof ApiConfigRoute
   '/designers': typeof DesignersRoute
   '/reports': typeof ReportsRoute
+  '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
   '/webhooks': typeof WebhooksRoute
+  '/projects/$id': typeof ProjectsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -79,18 +97,30 @@ export interface FileRouteTypes {
     | '/api-config'
     | '/designers'
     | '/reports'
+    | '/request'
     | '/sales'
     | '/webhooks'
+    | '/projects/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api-config' | '/designers' | '/reports' | '/sales' | '/webhooks'
+  to:
+    | '/'
+    | '/api-config'
+    | '/designers'
+    | '/reports'
+    | '/request'
+    | '/sales'
+    | '/webhooks'
+    | '/projects/$id'
   id:
     | '__root__'
     | '/'
     | '/api-config'
     | '/designers'
     | '/reports'
+    | '/request'
     | '/sales'
     | '/webhooks'
+    | '/projects/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -98,8 +128,10 @@ export interface RootRouteChildren {
   ApiConfigRoute: typeof ApiConfigRoute
   DesignersRoute: typeof DesignersRoute
   ReportsRoute: typeof ReportsRoute
+  RequestRoute: typeof RequestRoute
   SalesRoute: typeof SalesRoute
   WebhooksRoute: typeof WebhooksRoute
+  ProjectsIdRoute: typeof ProjectsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/sales'
       fullPath: '/sales'
       preLoaderRoute: typeof SalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/request': {
+      id: '/request'
+      path: '/request'
+      fullPath: '/request'
+      preLoaderRoute: typeof RequestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reports': {
@@ -146,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projects/$id': {
+      id: '/projects/$id'
+      path: '/projects/$id'
+      fullPath: '/projects/$id'
+      preLoaderRoute: typeof ProjectsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -154,8 +200,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiConfigRoute: ApiConfigRoute,
   DesignersRoute: DesignersRoute,
   ReportsRoute: ReportsRoute,
+  RequestRoute: RequestRoute,
   SalesRoute: SalesRoute,
   WebhooksRoute: WebhooksRoute,
+  ProjectsIdRoute: ProjectsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
