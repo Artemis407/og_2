@@ -35,7 +35,8 @@ interface AppShellProps {
 export function AppShell({ children, aside, title }: AppShellProps) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [email, setEmail] = useState<string | null>(null);
-  const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
+  const isActive = (to: string) =>
+    to === "/" || to === "/permits" ? pathname === to : pathname === to || pathname.startsWith(to + "/");
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
