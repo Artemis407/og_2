@@ -14,9 +14,26 @@ import { Route as SalesRouteImport } from './routes/sales'
 import { Route as RequestRouteImport } from './routes/request'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as DesignersRouteImport } from './routes/designers'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApiConfigRouteImport } from './routes/api-config'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
+import { Route as ApiV1IndexRouteImport } from './routes/api/v1/index'
+import { Route as ApiV1QueueRouteImport } from './routes/api/v1/queue'
+import { Route as ApiV1ProposalsRouteImport } from './routes/api/v1/proposals'
+import { Route as ApiV1ProjectsRouteImport } from './routes/api/v1/projects'
+import { Route as ApiV1DesignRequestsRouteImport } from './routes/api/v1/design-requests'
+import { Route as ApiV1ProjectsIdRouteImport } from './routes/api/v1/projects.$id'
+import { Route as ApiV1OpenapiJsonRouteImport } from './routes/api/v1/openapi.json'
+import { Route as ApiV1QueueIdReleaseRouteImport } from './routes/api/v1/queue.$id.release'
+import { Route as ApiV1QueueIdCompleteRouteImport } from './routes/api/v1/queue.$id.complete'
+import { Route as ApiV1QueueIdClaimRouteImport } from './routes/api/v1/queue.$id.claim'
+import { Route as ApiV1ProposalsIdSendRouteImport } from './routes/api/v1/proposals.$id.send'
+import { Route as ApiV1ProposalsIdRejectRouteImport } from './routes/api/v1/proposals.$id.reject'
+import { Route as ApiV1ProposalsIdAcceptRouteImport } from './routes/api/v1/proposals.$id.accept'
+import { Route as ApiV1ProjectsIdStatusRouteImport } from './routes/api/v1/projects.$id.status'
+import { Route as ApiV1ProjectsIdEventsRouteImport } from './routes/api/v1/projects.$id.events'
+import { Route as ApiV1ProjectsIdArchiveRouteImport } from './routes/api/v1/projects.$id.archive'
 
 const WebhooksRoute = WebhooksRouteImport.update({
   id: '/webhooks',
@@ -43,6 +60,11 @@ const DesignersRoute = DesignersRouteImport.update({
   path: '/designers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiConfigRoute = ApiConfigRouteImport.update({
   id: '/api-config',
   path: '/api-config',
@@ -58,80 +80,269 @@ const ProjectsIdRoute = ProjectsIdRouteImport.update({
   path: '/projects/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1IndexRoute = ApiV1IndexRouteImport.update({
+  id: '/api/v1/',
+  path: '/api/v1/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1QueueRoute = ApiV1QueueRouteImport.update({
+  id: '/api/v1/queue',
+  path: '/api/v1/queue',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1ProposalsRoute = ApiV1ProposalsRouteImport.update({
+  id: '/api/v1/proposals',
+  path: '/api/v1/proposals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1ProjectsRoute = ApiV1ProjectsRouteImport.update({
+  id: '/api/v1/projects',
+  path: '/api/v1/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1DesignRequestsRoute = ApiV1DesignRequestsRouteImport.update({
+  id: '/api/v1/design-requests',
+  path: '/api/v1/design-requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1ProjectsIdRoute = ApiV1ProjectsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1ProjectsRoute,
+} as any)
+const ApiV1OpenapiJsonRoute = ApiV1OpenapiJsonRouteImport.update({
+  id: '/api/v1/openapi/json',
+  path: '/api/v1/openapi/json',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1QueueIdReleaseRoute = ApiV1QueueIdReleaseRouteImport.update({
+  id: '/$id/release',
+  path: '/$id/release',
+  getParentRoute: () => ApiV1QueueRoute,
+} as any)
+const ApiV1QueueIdCompleteRoute = ApiV1QueueIdCompleteRouteImport.update({
+  id: '/$id/complete',
+  path: '/$id/complete',
+  getParentRoute: () => ApiV1QueueRoute,
+} as any)
+const ApiV1QueueIdClaimRoute = ApiV1QueueIdClaimRouteImport.update({
+  id: '/$id/claim',
+  path: '/$id/claim',
+  getParentRoute: () => ApiV1QueueRoute,
+} as any)
+const ApiV1ProposalsIdSendRoute = ApiV1ProposalsIdSendRouteImport.update({
+  id: '/$id/send',
+  path: '/$id/send',
+  getParentRoute: () => ApiV1ProposalsRoute,
+} as any)
+const ApiV1ProposalsIdRejectRoute = ApiV1ProposalsIdRejectRouteImport.update({
+  id: '/$id/reject',
+  path: '/$id/reject',
+  getParentRoute: () => ApiV1ProposalsRoute,
+} as any)
+const ApiV1ProposalsIdAcceptRoute = ApiV1ProposalsIdAcceptRouteImport.update({
+  id: '/$id/accept',
+  path: '/$id/accept',
+  getParentRoute: () => ApiV1ProposalsRoute,
+} as any)
+const ApiV1ProjectsIdStatusRoute = ApiV1ProjectsIdStatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => ApiV1ProjectsIdRoute,
+} as any)
+const ApiV1ProjectsIdEventsRoute = ApiV1ProjectsIdEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => ApiV1ProjectsIdRoute,
+} as any)
+const ApiV1ProjectsIdArchiveRoute = ApiV1ProjectsIdArchiveRouteImport.update({
+  id: '/archive',
+  path: '/archive',
+  getParentRoute: () => ApiV1ProjectsIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api-config': typeof ApiConfigRoute
+  '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
   '/webhooks': typeof WebhooksRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
+  '/api/v1/projects': typeof ApiV1ProjectsRouteWithChildren
+  '/api/v1/proposals': typeof ApiV1ProposalsRouteWithChildren
+  '/api/v1/queue': typeof ApiV1QueueRouteWithChildren
+  '/api/v1/': typeof ApiV1IndexRoute
+  '/api/v1/openapi/json': typeof ApiV1OpenapiJsonRoute
+  '/api/v1/projects/$id': typeof ApiV1ProjectsIdRouteWithChildren
+  '/api/v1/projects/$id/archive': typeof ApiV1ProjectsIdArchiveRoute
+  '/api/v1/projects/$id/events': typeof ApiV1ProjectsIdEventsRoute
+  '/api/v1/projects/$id/status': typeof ApiV1ProjectsIdStatusRoute
+  '/api/v1/proposals/$id/accept': typeof ApiV1ProposalsIdAcceptRoute
+  '/api/v1/proposals/$id/reject': typeof ApiV1ProposalsIdRejectRoute
+  '/api/v1/proposals/$id/send': typeof ApiV1ProposalsIdSendRoute
+  '/api/v1/queue/$id/claim': typeof ApiV1QueueIdClaimRoute
+  '/api/v1/queue/$id/complete': typeof ApiV1QueueIdCompleteRoute
+  '/api/v1/queue/$id/release': typeof ApiV1QueueIdReleaseRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api-config': typeof ApiConfigRoute
+  '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
   '/webhooks': typeof WebhooksRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
+  '/api/v1/projects': typeof ApiV1ProjectsRouteWithChildren
+  '/api/v1/proposals': typeof ApiV1ProposalsRouteWithChildren
+  '/api/v1/queue': typeof ApiV1QueueRouteWithChildren
+  '/api/v1': typeof ApiV1IndexRoute
+  '/api/v1/openapi/json': typeof ApiV1OpenapiJsonRoute
+  '/api/v1/projects/$id': typeof ApiV1ProjectsIdRouteWithChildren
+  '/api/v1/projects/$id/archive': typeof ApiV1ProjectsIdArchiveRoute
+  '/api/v1/projects/$id/events': typeof ApiV1ProjectsIdEventsRoute
+  '/api/v1/projects/$id/status': typeof ApiV1ProjectsIdStatusRoute
+  '/api/v1/proposals/$id/accept': typeof ApiV1ProposalsIdAcceptRoute
+  '/api/v1/proposals/$id/reject': typeof ApiV1ProposalsIdRejectRoute
+  '/api/v1/proposals/$id/send': typeof ApiV1ProposalsIdSendRoute
+  '/api/v1/queue/$id/claim': typeof ApiV1QueueIdClaimRoute
+  '/api/v1/queue/$id/complete': typeof ApiV1QueueIdCompleteRoute
+  '/api/v1/queue/$id/release': typeof ApiV1QueueIdReleaseRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api-config': typeof ApiConfigRoute
+  '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
   '/webhooks': typeof WebhooksRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
+  '/api/v1/projects': typeof ApiV1ProjectsRouteWithChildren
+  '/api/v1/proposals': typeof ApiV1ProposalsRouteWithChildren
+  '/api/v1/queue': typeof ApiV1QueueRouteWithChildren
+  '/api/v1/': typeof ApiV1IndexRoute
+  '/api/v1/openapi/json': typeof ApiV1OpenapiJsonRoute
+  '/api/v1/projects/$id': typeof ApiV1ProjectsIdRouteWithChildren
+  '/api/v1/projects/$id/archive': typeof ApiV1ProjectsIdArchiveRoute
+  '/api/v1/projects/$id/events': typeof ApiV1ProjectsIdEventsRoute
+  '/api/v1/projects/$id/status': typeof ApiV1ProjectsIdStatusRoute
+  '/api/v1/proposals/$id/accept': typeof ApiV1ProposalsIdAcceptRoute
+  '/api/v1/proposals/$id/reject': typeof ApiV1ProposalsIdRejectRoute
+  '/api/v1/proposals/$id/send': typeof ApiV1ProposalsIdSendRoute
+  '/api/v1/queue/$id/claim': typeof ApiV1QueueIdClaimRoute
+  '/api/v1/queue/$id/complete': typeof ApiV1QueueIdCompleteRoute
+  '/api/v1/queue/$id/release': typeof ApiV1QueueIdReleaseRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/api-config'
+    | '/auth'
     | '/designers'
     | '/reports'
     | '/request'
     | '/sales'
     | '/webhooks'
     | '/projects/$id'
+    | '/api/v1/design-requests'
+    | '/api/v1/projects'
+    | '/api/v1/proposals'
+    | '/api/v1/queue'
+    | '/api/v1/'
+    | '/api/v1/openapi/json'
+    | '/api/v1/projects/$id'
+    | '/api/v1/projects/$id/archive'
+    | '/api/v1/projects/$id/events'
+    | '/api/v1/projects/$id/status'
+    | '/api/v1/proposals/$id/accept'
+    | '/api/v1/proposals/$id/reject'
+    | '/api/v1/proposals/$id/send'
+    | '/api/v1/queue/$id/claim'
+    | '/api/v1/queue/$id/complete'
+    | '/api/v1/queue/$id/release'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/api-config'
+    | '/auth'
     | '/designers'
     | '/reports'
     | '/request'
     | '/sales'
     | '/webhooks'
     | '/projects/$id'
+    | '/api/v1/design-requests'
+    | '/api/v1/projects'
+    | '/api/v1/proposals'
+    | '/api/v1/queue'
+    | '/api/v1'
+    | '/api/v1/openapi/json'
+    | '/api/v1/projects/$id'
+    | '/api/v1/projects/$id/archive'
+    | '/api/v1/projects/$id/events'
+    | '/api/v1/projects/$id/status'
+    | '/api/v1/proposals/$id/accept'
+    | '/api/v1/proposals/$id/reject'
+    | '/api/v1/proposals/$id/send'
+    | '/api/v1/queue/$id/claim'
+    | '/api/v1/queue/$id/complete'
+    | '/api/v1/queue/$id/release'
   id:
     | '__root__'
     | '/'
     | '/api-config'
+    | '/auth'
     | '/designers'
     | '/reports'
     | '/request'
     | '/sales'
     | '/webhooks'
     | '/projects/$id'
+    | '/api/v1/design-requests'
+    | '/api/v1/projects'
+    | '/api/v1/proposals'
+    | '/api/v1/queue'
+    | '/api/v1/'
+    | '/api/v1/openapi/json'
+    | '/api/v1/projects/$id'
+    | '/api/v1/projects/$id/archive'
+    | '/api/v1/projects/$id/events'
+    | '/api/v1/projects/$id/status'
+    | '/api/v1/proposals/$id/accept'
+    | '/api/v1/proposals/$id/reject'
+    | '/api/v1/proposals/$id/send'
+    | '/api/v1/queue/$id/claim'
+    | '/api/v1/queue/$id/complete'
+    | '/api/v1/queue/$id/release'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiConfigRoute: typeof ApiConfigRoute
+  AuthRoute: typeof AuthRoute
   DesignersRoute: typeof DesignersRoute
   ReportsRoute: typeof ReportsRoute
   RequestRoute: typeof RequestRoute
   SalesRoute: typeof SalesRoute
   WebhooksRoute: typeof WebhooksRoute
   ProjectsIdRoute: typeof ProjectsIdRoute
+  ApiV1DesignRequestsRoute: typeof ApiV1DesignRequestsRoute
+  ApiV1ProjectsRoute: typeof ApiV1ProjectsRouteWithChildren
+  ApiV1ProposalsRoute: typeof ApiV1ProposalsRouteWithChildren
+  ApiV1QueueRoute: typeof ApiV1QueueRouteWithChildren
+  ApiV1IndexRoute: typeof ApiV1IndexRoute
+  ApiV1OpenapiJsonRoute: typeof ApiV1OpenapiJsonRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -171,6 +382,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DesignersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api-config': {
       id: '/api-config'
       path: '/api-config'
@@ -192,18 +410,197 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/': {
+      id: '/api/v1/'
+      path: '/api/v1'
+      fullPath: '/api/v1/'
+      preLoaderRoute: typeof ApiV1IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/queue': {
+      id: '/api/v1/queue'
+      path: '/api/v1/queue'
+      fullPath: '/api/v1/queue'
+      preLoaderRoute: typeof ApiV1QueueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/proposals': {
+      id: '/api/v1/proposals'
+      path: '/api/v1/proposals'
+      fullPath: '/api/v1/proposals'
+      preLoaderRoute: typeof ApiV1ProposalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/projects': {
+      id: '/api/v1/projects'
+      path: '/api/v1/projects'
+      fullPath: '/api/v1/projects'
+      preLoaderRoute: typeof ApiV1ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/design-requests': {
+      id: '/api/v1/design-requests'
+      path: '/api/v1/design-requests'
+      fullPath: '/api/v1/design-requests'
+      preLoaderRoute: typeof ApiV1DesignRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/projects/$id': {
+      id: '/api/v1/projects/$id'
+      path: '/$id'
+      fullPath: '/api/v1/projects/$id'
+      preLoaderRoute: typeof ApiV1ProjectsIdRouteImport
+      parentRoute: typeof ApiV1ProjectsRoute
+    }
+    '/api/v1/openapi/json': {
+      id: '/api/v1/openapi/json'
+      path: '/api/v1/openapi/json'
+      fullPath: '/api/v1/openapi/json'
+      preLoaderRoute: typeof ApiV1OpenapiJsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/queue/$id/release': {
+      id: '/api/v1/queue/$id/release'
+      path: '/$id/release'
+      fullPath: '/api/v1/queue/$id/release'
+      preLoaderRoute: typeof ApiV1QueueIdReleaseRouteImport
+      parentRoute: typeof ApiV1QueueRoute
+    }
+    '/api/v1/queue/$id/complete': {
+      id: '/api/v1/queue/$id/complete'
+      path: '/$id/complete'
+      fullPath: '/api/v1/queue/$id/complete'
+      preLoaderRoute: typeof ApiV1QueueIdCompleteRouteImport
+      parentRoute: typeof ApiV1QueueRoute
+    }
+    '/api/v1/queue/$id/claim': {
+      id: '/api/v1/queue/$id/claim'
+      path: '/$id/claim'
+      fullPath: '/api/v1/queue/$id/claim'
+      preLoaderRoute: typeof ApiV1QueueIdClaimRouteImport
+      parentRoute: typeof ApiV1QueueRoute
+    }
+    '/api/v1/proposals/$id/send': {
+      id: '/api/v1/proposals/$id/send'
+      path: '/$id/send'
+      fullPath: '/api/v1/proposals/$id/send'
+      preLoaderRoute: typeof ApiV1ProposalsIdSendRouteImport
+      parentRoute: typeof ApiV1ProposalsRoute
+    }
+    '/api/v1/proposals/$id/reject': {
+      id: '/api/v1/proposals/$id/reject'
+      path: '/$id/reject'
+      fullPath: '/api/v1/proposals/$id/reject'
+      preLoaderRoute: typeof ApiV1ProposalsIdRejectRouteImport
+      parentRoute: typeof ApiV1ProposalsRoute
+    }
+    '/api/v1/proposals/$id/accept': {
+      id: '/api/v1/proposals/$id/accept'
+      path: '/$id/accept'
+      fullPath: '/api/v1/proposals/$id/accept'
+      preLoaderRoute: typeof ApiV1ProposalsIdAcceptRouteImport
+      parentRoute: typeof ApiV1ProposalsRoute
+    }
+    '/api/v1/projects/$id/status': {
+      id: '/api/v1/projects/$id/status'
+      path: '/status'
+      fullPath: '/api/v1/projects/$id/status'
+      preLoaderRoute: typeof ApiV1ProjectsIdStatusRouteImport
+      parentRoute: typeof ApiV1ProjectsIdRoute
+    }
+    '/api/v1/projects/$id/events': {
+      id: '/api/v1/projects/$id/events'
+      path: '/events'
+      fullPath: '/api/v1/projects/$id/events'
+      preLoaderRoute: typeof ApiV1ProjectsIdEventsRouteImport
+      parentRoute: typeof ApiV1ProjectsIdRoute
+    }
+    '/api/v1/projects/$id/archive': {
+      id: '/api/v1/projects/$id/archive'
+      path: '/archive'
+      fullPath: '/api/v1/projects/$id/archive'
+      preLoaderRoute: typeof ApiV1ProjectsIdArchiveRouteImport
+      parentRoute: typeof ApiV1ProjectsIdRoute
+    }
   }
 }
+
+interface ApiV1ProjectsIdRouteChildren {
+  ApiV1ProjectsIdArchiveRoute: typeof ApiV1ProjectsIdArchiveRoute
+  ApiV1ProjectsIdEventsRoute: typeof ApiV1ProjectsIdEventsRoute
+  ApiV1ProjectsIdStatusRoute: typeof ApiV1ProjectsIdStatusRoute
+}
+
+const ApiV1ProjectsIdRouteChildren: ApiV1ProjectsIdRouteChildren = {
+  ApiV1ProjectsIdArchiveRoute: ApiV1ProjectsIdArchiveRoute,
+  ApiV1ProjectsIdEventsRoute: ApiV1ProjectsIdEventsRoute,
+  ApiV1ProjectsIdStatusRoute: ApiV1ProjectsIdStatusRoute,
+}
+
+const ApiV1ProjectsIdRouteWithChildren = ApiV1ProjectsIdRoute._addFileChildren(
+  ApiV1ProjectsIdRouteChildren,
+)
+
+interface ApiV1ProjectsRouteChildren {
+  ApiV1ProjectsIdRoute: typeof ApiV1ProjectsIdRouteWithChildren
+}
+
+const ApiV1ProjectsRouteChildren: ApiV1ProjectsRouteChildren = {
+  ApiV1ProjectsIdRoute: ApiV1ProjectsIdRouteWithChildren,
+}
+
+const ApiV1ProjectsRouteWithChildren = ApiV1ProjectsRoute._addFileChildren(
+  ApiV1ProjectsRouteChildren,
+)
+
+interface ApiV1ProposalsRouteChildren {
+  ApiV1ProposalsIdAcceptRoute: typeof ApiV1ProposalsIdAcceptRoute
+  ApiV1ProposalsIdRejectRoute: typeof ApiV1ProposalsIdRejectRoute
+  ApiV1ProposalsIdSendRoute: typeof ApiV1ProposalsIdSendRoute
+}
+
+const ApiV1ProposalsRouteChildren: ApiV1ProposalsRouteChildren = {
+  ApiV1ProposalsIdAcceptRoute: ApiV1ProposalsIdAcceptRoute,
+  ApiV1ProposalsIdRejectRoute: ApiV1ProposalsIdRejectRoute,
+  ApiV1ProposalsIdSendRoute: ApiV1ProposalsIdSendRoute,
+}
+
+const ApiV1ProposalsRouteWithChildren = ApiV1ProposalsRoute._addFileChildren(
+  ApiV1ProposalsRouteChildren,
+)
+
+interface ApiV1QueueRouteChildren {
+  ApiV1QueueIdClaimRoute: typeof ApiV1QueueIdClaimRoute
+  ApiV1QueueIdCompleteRoute: typeof ApiV1QueueIdCompleteRoute
+  ApiV1QueueIdReleaseRoute: typeof ApiV1QueueIdReleaseRoute
+}
+
+const ApiV1QueueRouteChildren: ApiV1QueueRouteChildren = {
+  ApiV1QueueIdClaimRoute: ApiV1QueueIdClaimRoute,
+  ApiV1QueueIdCompleteRoute: ApiV1QueueIdCompleteRoute,
+  ApiV1QueueIdReleaseRoute: ApiV1QueueIdReleaseRoute,
+}
+
+const ApiV1QueueRouteWithChildren = ApiV1QueueRoute._addFileChildren(
+  ApiV1QueueRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiConfigRoute: ApiConfigRoute,
+  AuthRoute: AuthRoute,
   DesignersRoute: DesignersRoute,
   ReportsRoute: ReportsRoute,
   RequestRoute: RequestRoute,
   SalesRoute: SalesRoute,
   WebhooksRoute: WebhooksRoute,
   ProjectsIdRoute: ProjectsIdRoute,
+  ApiV1DesignRequestsRoute: ApiV1DesignRequestsRoute,
+  ApiV1ProjectsRoute: ApiV1ProjectsRouteWithChildren,
+  ApiV1ProposalsRoute: ApiV1ProposalsRouteWithChildren,
+  ApiV1QueueRoute: ApiV1QueueRouteWithChildren,
+  ApiV1IndexRoute: ApiV1IndexRoute,
+  ApiV1OpenapiJsonRoute: ApiV1OpenapiJsonRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
