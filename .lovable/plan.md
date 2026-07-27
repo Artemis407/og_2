@@ -1,129 +1,123 @@
 
-# Artemis V1 — API-First Backend
+# Permit Intelligence Module — Phase 1
 
-Goal: remove the in-memory `artemis-store` mock layer and stand up a real, versioned REST API under `/api/v1/*` backed by Lovable Cloud (Postgres + Auth + Storage). Frontend consumes only the API. Business logic lives in service modules, not UI. Architecture is shaped so an MCP server can wrap every action later without changes.
+Extends existing Artemis. Reuses auth, roles, projects, homeowners, project_events, notifications, files, design system, and `/api/v1` architecture. No parallel systems.
 
-## 1. Backend platform
+## Scope for this build (Phase 1)
 
-- Enable **Lovable Cloud** (Postgres, Auth, Storage, server functions).
-- Auth: email/password + Google to start. BuddyBoss SSO deferred to a later phase (kept as a documented integration point — the auth service already abstracts identity).
-- Storage: Lovable Cloud Storage buckets, not S3, for V1. Same interface (`fileService.upload/getSignedUrl`) — swappable to S3 later without touching callers.
+Ship the full Phase 1 list from the brief: navigation, schema, permits linked to projects, dashboard with status cards, manual stage updates, fees, jurisdiction templates, custom inspections, daily action queue, and event timeline integration. Phase 2 (emails, AI summaries, webhooks) and Phase 3 (jurisdiction APIs, MCP) are deferred but the service layer is shaped to accept them without refactors.
 
-## 2. Database schema (single migration)
+## Database (single migration)
 
-Tables (all in `public`, RLS enabled, GRANTs to `authenticated` + `service_role`):
+New enums:
+- `permit_stage` — the 26 standard stages + 6 exception stages from the brief
+- `permit_status_bucket` — `red | orange | yellow | blue | green | gray` (drives dashboard card grouping; each stage maps to one bucket)
+- `permit_type` — pool, screen_enclosure, electrical, plumbing, gas, deck, retaining_wall, demolition, other
+- `permit_fee_type` — registration, engineering, application, plan_review, resubmittal, impact, issuance, renewal, inspection, other
+- `permit_fee_phase` — pre_submission, during_review, pre_issuance, renewal_reinspection
+- `inspection_result` — pending, passed, failed, cancelled, waived
+- `permit_update_source` — manual, jurisdiction_api, webhook, email_parse, browser_automation
 
-- `profiles` (id → auth.users, full_name, email) — auto-created via trigger.
-- `user_roles` (user_id, role: `homeowner|designer|sales|admin`) with `has_role()` security-definer fn.
-- `homeowners` (id, user_id nullable, name, email, phone, address).
-- `design_requests` (id, homeowner_id, project_type, complexity, budget_range, desired_date, description, readiness_score, status: `draft|submitted|info_requested`).
-- `projects` (id, number, request_id, homeowner_id, title, address, status enum, priority, complexity, due_date, claimed_by, assigned_designer, assigned_sales, files_count, archived_at).
-- `project_files` (id, project_id, kind enum: `survey|house_photo|backyard_photo|sketch|inspiration|attachment|final_design|engineering`, storage_path, uploaded_by, created_at).
-- `proposals` (id, project_id, amount, status: `draft|sent|accepted|rejected`, sent_at, decided_at).
-- `project_events` (id, project_id, type, actor_id, actor_label, payload jsonb, created_at) — **append-only, no updates or deletes** (RLS blocks both).
-- `notifications` (id, user_id, type, project_id, read_at, payload).
-- `webhook_endpoints` (id, url, secret, events text[], active).
-- `webhook_deliveries` (id, endpoint_id, event_id, status, attempts, last_response, next_retry_at).
+New tables (all with `service_role` + `authenticated` grants, RLS on, staff-read + owner-read policies mirroring `projects`):
+- `jurisdictions` — building department directory (name, portal URL, contact info, address, notes)
+- `jurisdiction_templates` — per (jurisdiction_id, permit_type) template: required docs, licenses, insurance, forms, typical review days, fee checkpoints (jsonb), expiration rules, inspection sequence (jsonb), close-out requirements, automation availability, notes
+- `permits` — linked to `projects(id)`, `homeowners(id)`, optional `jurisdiction_id`, `template_id`; columns: permit_type, permit_number, stage, status_bucket, action_owner (uuid → profiles), coordinator_id, contractor, engineer, submission_date, issue_date, expiration_date, days_in_stage_since, last_update_source, last_checked_at, confidence, raw_status_text, needs_human_review, notes
+- `permit_documents` — kind, storage_path, original_name, uploaded_by (reuses existing storage conventions from `project_files`)
+- `permit_fees` — permit_id, fee_type, phase, amount, due_date, paid, paid_date, receipt_path, responsible_party, notes
+- `permit_inspections` — permit_id, type, sequence, required, inspection_number, scheduled_date, result, passed_date, failed_date, failure_notes, correction_required, reinspection_of (self-fk), report_path, inspector_notes
+- `permit_corrections` — permit_id, requested_at, description, resubmitted_at, resolved_at, notes
 
-## 3. Service layer (server-only)
+Reuse `project_events` for the immutable timeline — every permit mutation writes an event with `type: "Permit.*"` and `payload` containing before/after, permit_id, actor. No new events table.
 
-`src/server/services/*.server.ts` — pure functions, no HTTP concerns:
+Reuse `notifications` for action-required pings.
 
-- `authService` — session lookup, role checks.
-- `homeownerService` — CRUD.
-- `designRequestService` — create, update, submit, requestInfo, attachFiles.
-- `projectService` — create, update, archive, changeStatus, assignDesigner, assignSales.
-- `designerQueueService` — listAvailable, claim (enforces one-active rule), release, complete, returnToQueue. Uses a transaction + `SELECT ... FOR UPDATE` on the target project row plus a uniqueness check `(claimed_by, status='in_progress')` to guarantee atomicity.
-- `proposalService` — generate/save/send/accept/reject.
-- `fileService` — signed upload URLs, presigned reads, kind validation.
-- `eventService` — `record(projectId, type, actor, payload)` called by every mutating service. Never called from the UI.
-- `notificationService` — in-app rows + email (Lovable managed email if a domain is configured; otherwise the row is created and email is skipped with a log line).
-- `webhookService` — enqueue delivery on every event; signed HMAC POST with exponential backoff (3 attempts).
+Trigger: `permits.updated_at` via existing `tg_set_updated_at`. Trigger to reset `days_in_stage_since` when `stage` changes.
 
-Business rules enforced in services:
-- Designer one-active-project: DB constraint + service check.
-- Claim removes from every other designer's queue: enforced by status transition (`waiting_for_designer` → `in_progress`) — queue endpoint filters on status.
-- Admin override: `assignDesigner`/`assignSales` bypass claim ownership when caller has `admin` role.
+Stage → bucket mapping lives in a SQL `IMMUTABLE` function `permit_stage_bucket(permit_stage) → permit_status_bucket` so the dashboard grouping stays consistent with backend logic.
 
-## 4. REST API (`/api/v1/*`)
+## Service layer
 
-Server routes under `src/routes/api/v1/`. Every route:
-- Validates input with Zod.
-- Calls a service — never touches the DB directly.
-- Emits an event via `eventService` inside the service, not the route.
-- Returns JSON `{ data }` or `{ error: { code, message } }`.
+New file `src/server/services/permits.server.ts` — same shape as `artemis.server.ts`. Exposes:
 
-Endpoint families exactly matching the spec:
-- `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `GET /auth/session`.
-- `homeowners` — full CRUD + list.
-- `design-requests` — create/get/update/submit/request-info + `POST /:id/attachments`.
-- `projects` — CRUD + archive + `POST /:id/status` + `POST /:id/assign-designer` + `POST /:id/assign-sales`.
-- `designer-queue` — `GET /`, `POST /:id/claim`, `POST /:id/release`, `POST /:id/complete`, `POST /:id/return`.
-- `files` — `POST /upload-url` (kind + project_id → signed URL), `GET /:id`.
-- `proposals` — generate/save/send/accept/reject.
-- `events` — `GET /projects/:id/events` (read-only timeline).
-- `webhooks` — CRUD for endpoints + `GET /deliveries`.
-- `GET /openapi.json` — generated OpenAPI 3.1 spec.
+- `permitService`: `create`, `get`, `search` (filters: bucket, stage, jurisdiction, coordinator, project, needsAction), `updateStage` (validates transitions, records event, refreshes bucket), `assignJurisdiction`, `applyTemplate` (materializes docs/inspections/fees from template into permit-scoped rows so per-permit edits don't mutate the template), `addDocument`, `addFee`, `markFeePaid`, `addInspection`, `scheduleInspection`, `recordInspectionResult`, `requestCorrections`, `recordResubmittal`, `renew`, `close`, `pause`, `cancel`, `reassign`
+- `permitDashboardService`: `bucketCounts()`, `actionQueue()` (ranked list using: overdue tasks, approaching expiration, corrections waiting, fees due, failed inspections, missing engineering/registration, ready-to-submit, ready-to-issue, ready-for-final, days-without-update)
+- `jurisdictionService`: CRUD for jurisdictions + templates
+- `permitReportsService`: stub with signatures for Phase 2 (`generatePermitDailyBrief`, `generatePermitProjectSummary`)
 
-Auth model: session cookie for the UI; API keys (`Authorization: Bearer artemis_...`) for external callers, stored hashed in `api_keys` table (added later — session-only for V1 with a stub tenant column so the migration is compatible).
+All mutations call `eventService.record({ projectId, type: "Permit.<Action>", ... })` so the existing timeline captures permits automatically. Notifications fan out via existing `notificationService` (action-owner + coordinator role).
 
-## 5. Events & webhooks
+Every mutation accepts a `source: permit_update_source` (default `manual`) and updates `last_update_source`, `last_checked_at`, `confidence`, `raw_status_text`, `needs_human_review` — this is the Phase 3 hook, done now so no migration later.
 
-Every state-changing service call ends with `eventService.record(...)` which:
-1. Inserts an immutable `project_events` row.
-2. Enqueues a `webhook_deliveries` row for each active endpoint subscribed to that event type.
+## REST API (under existing `/api/v1`)
 
-Emitted event types: `DesignRequest.Created`, `DesignRequest.Submitted`, `Project.Created`, `Project.Claimed`, `Project.Assigned`, `Project.StatusChanged`, `Project.Completed`, `Files.Uploaded`, `Proposal.Sent`, `Proposal.Accepted`, `Proposal.Rejected`, `Information.Requested`.
+Adds these routes, each a thin wrapper calling the service (mirrors existing pattern in `src/routes/api/v1/projects.*.ts`):
 
-Webhook dispatcher: server route `/api/public/webhooks/dispatch` triggered by pg_cron every minute; picks up pending deliveries with `next_retry_at <= now()`, POSTs with `X-Artemis-Signature: sha256=<hmac>`.
+```
+GET    /api/v1/permits                 list + filters
+POST   /api/v1/permits                 create
+GET    /api/v1/permits/$id
+PATCH  /api/v1/permits/$id             general update
+POST   /api/v1/permits/$id/stage       updateStage
+POST   /api/v1/permits/$id/jurisdiction assignJurisdiction
+POST   /api/v1/permits/$id/apply-template
+POST   /api/v1/permits/$id/documents
+POST   /api/v1/permits/$id/fees
+POST   /api/v1/permits/fees/$id/pay
+POST   /api/v1/permits/$id/inspections
+PATCH  /api/v1/permits/inspections/$id
+POST   /api/v1/permits/inspections/$id/result
+POST   /api/v1/permits/$id/corrections
+POST   /api/v1/permits/$id/renew
+POST   /api/v1/permits/$id/close
+GET    /api/v1/permits/dashboard       bucket counts
+GET    /api/v1/permits/action-queue
+GET    /api/v1/jurisdictions
+POST   /api/v1/jurisdictions
+GET    /api/v1/jurisdictions/$id/templates
+POST   /api/v1/jurisdictions/$id/templates
+```
 
-## 6. Notifications
+`openapi.json.ts` extended to document all new routes.
 
-`notificationService.notify(type, userId, projectId, payload)`:
-- Always inserts an in-app `notifications` row.
-- If Lovable Emails is provisioned, sends a templated email.
-- On new design request → fan out to all designers with role `designer`.
+Server-fn RPC counterparts added to `src/lib/artemis.functions.ts` and exposed on `api.permits.*` / `api.jurisdictions.*` in `src/lib/api-client.ts`.
 
-## 7. Frontend rewrite
+## Frontend (Architectural Lithic system, no new visual language)
 
-- Delete `src/lib/artemis-store.ts` (mock) and replace with `src/lib/api-client.ts` — typed fetch wrappers, one per endpoint family.
-- React Query for all reads (`useSuspenseQuery` from route loaders), mutations for writes with cache invalidation.
-- Replace every `artemis.xxx()` call in `routes/index.tsx`, `routes/request.tsx`, `routes/projects.$id.tsx` with API calls.
-- Role switcher becomes a dev-only utility that switches the signed-in user; real role comes from `user_roles`.
-- Auth wall: routes move under `_authenticated/` except `/auth`, `/request` (public intake for homeowners), and `/api/public/*`.
+New nav group "Permits" in `src/components/artemis/app-shell.tsx` with 7 children.
 
-## 8. OpenAPI
+New routes under `src/routes/`:
+- `permits.tsx` — Permit Dashboard: 15 bucket cards colored by `status_bucket`, "Today's Permit Priorities" action-queue panel at top, click card → filters `/permits/all?bucket=…`
+- `permits.all.tsx` — filterable list (bucket, stage, jurisdiction, coordinator, needs-action)
+- `permits.action.tsx` — action queue full view
+- `permits.inspections.tsx` — cross-permit inspection calendar/list
+- `permits.jurisdictions.tsx` — jurisdiction directory + template editor
+- `permits.templates.tsx` — template library
+- `permits.reports.tsx` — Phase 2 placeholder wired to service stubs
+- `permits.$id.tsx` — permit workspace: stage stepper, fees table, inspections table, documents, corrections, notes, timeline (filtered `project_events` where `payload->>permit_id = $id`), manual controls sidebar
 
-- Zod schemas defined once per endpoint (input + output), reused by the route handler and by an OpenAPI generator (`zod-to-openapi`).
-- `GET /api/v1/openapi.json` returns the full spec.
-- `/api-config` page renders a Swagger-UI viewer of it (already a placeholder route).
+Also add a "Permits" tab to the existing project workspace (`src/routes/projects.$id.tsx`) listing that project's permits with quick-add.
 
-## 9. MCP readiness
+Data via React Query, following existing `useSuspenseQuery(queryOptions)` pattern.
 
-- Every service function has: pure inputs, pure outputs, no `Request`/`Response` in its signature, no auth-context reads (auth is passed in as a `{ userId, role }` arg).
-- A future `src/routes/api/mcp/*` route can enumerate services and expose each as a tool without touching business logic.
+## Business rules enforced server-side
 
-## 10. Rollout order
+- Stage transitions validated against an allowed-transitions map; admins can force-override with `?force=true`
+- `applyTemplate` copies template rows into permit-scoped tables; editing them never touches the template
+- Fees are grouped by `phase` in UI, sourced from `permit_fee_phase` column
+- Inspections only show for their own permit
+- Every write goes through the service → records event → optionally notifies
 
-1. Enable Lovable Cloud + auth screens (`/auth`, `/reset-password`).
-2. Migration: schema, RLS, GRANTs, roles, `has_role`, triggers, seed 4 demo users (one per role) + a handful of demo projects via literal INSERTs so the dashboard isn't empty on first load.
-3. Service layer + event/notification/webhook plumbing.
-4. `/api/v1/*` routes + Zod schemas + OpenAPI generator.
-5. Frontend: `api-client.ts`, swap every mock call, wire React Query, auth gate.
-6. Swagger UI on `/api-config`; webhook config UI on `/webhooks`.
-7. QA pass on the full loop signed in as each role.
+## Out of scope this turn (Phase 2/3)
 
-## Technical notes
+Email notifications beyond the existing in-app `notifications` table, AI daily-brief generation, outbound webhook payloads for Permit.* events, jurisdiction API adapters, email parsing, browser automation, MCP server. Schema and service signatures accept these later without breaking changes.
 
-- Server-only modules live under `src/server/services/*.server.ts` — loaded lazily inside route handlers.
-- Route files under `src/routes/api/v1/**` use `server.handlers.<METHOD>`; no client component export.
-- `process.env` reads live inside handlers, never at module scope.
-- The webhook dispatch route is under `/api/public/*` (bypasses auth); the handler verifies a shared cron secret.
-- No SSO / no S3 in this pass — both are behind service interfaces so they slot in later without touching routes or UI.
+## Deliverables in this turn
 
-## Out of scope for this pass
+1. One migration creating enums, tables, grants, RLS, trigger, helper function.
+2. `src/server/services/permits.server.ts` with full Phase 1 service surface + Phase 2/3 stubs.
+3. New `/api/v1/permits/*` + `/api/v1/jurisdictions/*` route files and OpenAPI update.
+4. Server-fn wrappers in `artemis.functions.ts` and `api.permits` / `api.jurisdictions` on `api-client.ts`.
+5. Nav update + 8 new route files under `src/routes/permits*` + Permits tab on project workspace.
+6. Head metadata on each new route.
 
-- BuddyBoss SSO (auth service is ready for it).
-- External S3 (fileService is ready for it).
-- MCP server itself (architecture supports it, no route yet).
-- Live Swagger UI polish (basic embed only).
+Confirm and I'll start with the migration.
