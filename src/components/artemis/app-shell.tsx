@@ -1,8 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-
-import { artemis } from "@/lib/artemis-store";
-import { RoleSwitcher } from "./role-switcher";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const primaryNav = [
   { label: "Console", to: "/" },
@@ -25,8 +24,21 @@ interface AppShellProps {
 
 export function AppShell({ children, aside, title }: AppShellProps) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isActive = (to: string) =>
-    to === "/" ? pathname === "/" : pathname.startsWith(to);
+  const [email, setEmail] = useState<string | null>(null);
+  const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_evt, session) => {
+      setEmail(session?.user.email ?? null);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    window.location.href = "/auth";
+  };
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background text-[13px] text-foreground">
@@ -39,12 +51,9 @@ export function AppShell({ children, aside, title }: AppShellProps) {
         <div className="flex-1 space-y-1 px-4 py-6">
           {primaryNav.map((item) => (
             <Link
-              key={item.to}
-              to={item.to}
+              key={item.to} to={item.to}
               className={`flex items-center justify-between rounded-md px-3 py-2 transition-colors ${
-                isActive(item.to)
-                  ? "bg-white/5 text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                isActive(item.to) ? "bg-white/5 text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <span>{item.label}</span>
@@ -56,35 +65,33 @@ export function AppShell({ children, aside, title }: AppShellProps) {
           </div>
           {systemNav.map((item) => (
             <Link
-              key={item.to}
-              to={item.to}
+              key={item.to} to={item.to}
               className={`flex items-center rounded-md px-3 py-2 transition-colors ${
-                isActive(item.to)
-                  ? "bg-white/5 text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                isActive(item.to) ? "bg-white/5 text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {item.label}
             </Link>
           ))}
-
-          <button
-            onClick={() => {
-              if (window.confirm("Reset demo data?")) artemis.resetDemo();
-            }}
-            className="mt-4 w-full rounded-md px-3 py-2 text-left text-muted-foreground/70 hover:text-foreground"
-          >
-            Reset demo data
-          </button>
         </div>
 
         <div className="flex items-center gap-3 border-t border-border p-6">
           <div className="grid size-8 place-items-center rounded-full bg-surface ring-1 ring-white/10">
-            <span className="font-instrument text-[9px] text-muted-foreground">JV</span>
+            <span className="font-instrument text-[9px] text-muted-foreground">
+              {(email ?? "??").slice(0, 2).toUpperCase()}
+            </span>
           </div>
-          <div className="flex flex-col leading-tight">
-            <span className="font-medium">Julian Vane</span>
-            <span className="text-[11px] text-muted-foreground">Director of Design</span>
+          <div className="flex min-w-0 flex-1 flex-col leading-tight">
+            <span className="truncate font-medium">{email ?? "Guest"}</span>
+            {email ? (
+              <button onClick={signOut} className="text-left text-[11px] text-muted-foreground hover:text-foreground">
+                Sign out
+              </button>
+            ) : (
+              <Link to="/auth" className="text-[11px] text-muted-foreground hover:text-foreground">
+                Sign in
+              </Link>
+            )}
           </div>
         </div>
       </nav>
@@ -98,17 +105,10 @@ export function AppShell({ children, aside, title }: AppShellProps) {
                 {title}
               </span>
             ) : null}
-            <input
-              type="text"
-              placeholder="Search records or jump to address..."
-              className="w-full max-w-md border-none bg-transparent font-light text-foreground outline-none placeholder:text-muted-foreground/50"
-            />
           </div>
           <div className="flex items-center gap-6 font-instrument text-[11px] text-muted-foreground">
-            <RoleSwitcher />
             <span className="flex items-center gap-2">
-              <span className="size-1.5 animate-pulse rounded-full bg-accent" /> SYSTEM
-              OPERATIONAL
+              <span className="size-1.5 animate-pulse rounded-full bg-accent" /> SYSTEM OPERATIONAL
             </span>
           </div>
         </header>
