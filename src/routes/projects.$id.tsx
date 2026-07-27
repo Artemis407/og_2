@@ -171,6 +171,8 @@ function ProjectDetail() {
             </div>
           </div>
 
+          <PermitsPanel projectId={project.id} />
+
           <Link to="/" className="font-instrument text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground">
             ← Back to console
           </Link>
