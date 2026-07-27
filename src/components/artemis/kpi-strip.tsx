@@ -1,30 +1,16 @@
-import { select, useArtemis } from "@/lib/artemis-store";
+interface Kpis {
+  waiting: number;
+  inProgress: number;
+  completed: number;
+  proposals: number;
+}
 
-export function KpiStrip() {
-  const k = useArtemis(select.kpis);
+export function KpiStrip({ kpis }: { kpis: Kpis }) {
   const cells: { label: string; value: string; note: string; tone?: "accent" }[] = [
-    {
-      label: "Waiting for Designer",
-      value: String(k.waiting).padStart(2, "0"),
-      note: "Live queue",
-      tone: "accent",
-    },
-    {
-      label: "In Progress",
-      value: String(k.inProgress).padStart(2, "0"),
-      note: "One active per designer",
-    },
-    {
-      label: "Design Complete",
-      value: String(k.completed).padStart(2, "0"),
-      note: "Ready for sales",
-    },
-    {
-      label: "Proposals Out",
-      value: String(k.proposals).padStart(2, "0"),
-      note: "Awaiting decision",
-      tone: "accent",
-    },
+    { label: "Waiting for Designer", value: String(kpis.waiting).padStart(2, "0"), note: "Live queue", tone: "accent" },
+    { label: "In Progress", value: String(kpis.inProgress).padStart(2, "0"), note: "One active per designer" },
+    { label: "Design Complete", value: String(kpis.completed).padStart(2, "0"), note: "Ready for sales" },
+    { label: "Proposals Out", value: String(kpis.proposals).padStart(2, "0"), note: "Awaiting decision", tone: "accent" },
   ];
   return (
     <section className="animate-reveal grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-4">
@@ -34,11 +20,7 @@ export function KpiStrip() {
             {c.label}
           </span>
           <div className="font-display text-2xl">{c.value}</div>
-          <div
-            className={`font-instrument text-[10px] ${
-              c.tone === "accent" ? "text-accent" : "text-muted-foreground"
-            }`}
-          >
+          <div className={`font-instrument text-[10px] ${c.tone === "accent" ? "text-accent" : "text-muted-foreground"}`}>
             {c.note}
           </div>
         </div>
