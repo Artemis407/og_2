@@ -9,6 +9,8 @@ import {
   getProject, claimProject, completeProject, sendProposal,
   acceptProposal, requestMoreInfo, getMe,
 } from "@/lib/artemis.functions";
+import { api, type PermitRow } from "@/lib/api-client";
+import { STAGE_LABELS, BUCKET_CLASS, PERMIT_TYPES, PERMIT_TYPE_LABELS } from "@/lib/permits-labels";
 
 export const Route = createFileRoute("/projects/$id")({
   head: ({ params }) => ({
