@@ -17,7 +17,15 @@ import { Route as DesignersRouteImport } from './routes/designers'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApiConfigRouteImport } from './routes/api-config'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PermitsIndexRouteImport } from './routes/permits.index'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
+import { Route as PermitsTemplatesRouteImport } from './routes/permits.templates'
+import { Route as PermitsReportsRouteImport } from './routes/permits.reports'
+import { Route as PermitsJurisdictionsRouteImport } from './routes/permits.jurisdictions'
+import { Route as PermitsInspectionsRouteImport } from './routes/permits.inspections'
+import { Route as PermitsAllRouteImport } from './routes/permits.all'
+import { Route as PermitsActionRequiredRouteImport } from './routes/permits.action-required'
+import { Route as PermitsIdRouteImport } from './routes/permits.$id'
 import { Route as ApiV1IndexRouteImport } from './routes/api/v1/index'
 import { Route as ApiV1QueueRouteImport } from './routes/api/v1/queue'
 import { Route as ApiV1ProposalsRouteImport } from './routes/api/v1/proposals'
@@ -83,9 +91,49 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PermitsIndexRoute = PermitsIndexRouteImport.update({
+  id: '/permits/',
+  path: '/permits/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsIdRoute = ProjectsIdRouteImport.update({
   id: '/projects/$id',
   path: '/projects/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PermitsTemplatesRoute = PermitsTemplatesRouteImport.update({
+  id: '/permits/templates',
+  path: '/permits/templates',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PermitsReportsRoute = PermitsReportsRouteImport.update({
+  id: '/permits/reports',
+  path: '/permits/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PermitsJurisdictionsRoute = PermitsJurisdictionsRouteImport.update({
+  id: '/permits/jurisdictions',
+  path: '/permits/jurisdictions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PermitsInspectionsRoute = PermitsInspectionsRouteImport.update({
+  id: '/permits/inspections',
+  path: '/permits/inspections',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PermitsAllRoute = PermitsAllRouteImport.update({
+  id: '/permits/all',
+  path: '/permits/all',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PermitsActionRequiredRoute = PermitsActionRequiredRouteImport.update({
+  id: '/permits/action-required',
+  path: '/permits/action-required',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PermitsIdRoute = PermitsIdRouteImport.update({
+  id: '/permits/$id',
+  path: '/permits/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiV1IndexRoute = ApiV1IndexRouteImport.update({
@@ -220,7 +268,15 @@ export interface FileRoutesByFullPath {
   '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
   '/webhooks': typeof WebhooksRoute
+  '/permits/$id': typeof PermitsIdRoute
+  '/permits/action-required': typeof PermitsActionRequiredRoute
+  '/permits/all': typeof PermitsAllRoute
+  '/permits/inspections': typeof PermitsInspectionsRoute
+  '/permits/jurisdictions': typeof PermitsJurisdictionsRoute
+  '/permits/reports': typeof PermitsReportsRoute
+  '/permits/templates': typeof PermitsTemplatesRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/permits/': typeof PermitsIndexRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
   '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
   '/api/v1/jurisdictions': typeof ApiV1JurisdictionsRoute
@@ -255,7 +311,15 @@ export interface FileRoutesByTo {
   '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
   '/webhooks': typeof WebhooksRoute
+  '/permits/$id': typeof PermitsIdRoute
+  '/permits/action-required': typeof PermitsActionRequiredRoute
+  '/permits/all': typeof PermitsAllRoute
+  '/permits/inspections': typeof PermitsInspectionsRoute
+  '/permits/jurisdictions': typeof PermitsJurisdictionsRoute
+  '/permits/reports': typeof PermitsReportsRoute
+  '/permits/templates': typeof PermitsTemplatesRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/permits': typeof PermitsIndexRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
   '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
   '/api/v1/jurisdictions': typeof ApiV1JurisdictionsRoute
@@ -291,7 +355,15 @@ export interface FileRoutesById {
   '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
   '/webhooks': typeof WebhooksRoute
+  '/permits/$id': typeof PermitsIdRoute
+  '/permits/action-required': typeof PermitsActionRequiredRoute
+  '/permits/all': typeof PermitsAllRoute
+  '/permits/inspections': typeof PermitsInspectionsRoute
+  '/permits/jurisdictions': typeof PermitsJurisdictionsRoute
+  '/permits/reports': typeof PermitsReportsRoute
+  '/permits/templates': typeof PermitsTemplatesRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/permits/': typeof PermitsIndexRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
   '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
   '/api/v1/jurisdictions': typeof ApiV1JurisdictionsRoute
@@ -328,7 +400,15 @@ export interface FileRouteTypes {
     | '/request'
     | '/sales'
     | '/webhooks'
+    | '/permits/$id'
+    | '/permits/action-required'
+    | '/permits/all'
+    | '/permits/inspections'
+    | '/permits/jurisdictions'
+    | '/permits/reports'
+    | '/permits/templates'
     | '/projects/$id'
+    | '/permits/'
     | '/api/v1/design-requests'
     | '/api/v1/jurisdiction-templates'
     | '/api/v1/jurisdictions'
@@ -363,7 +443,15 @@ export interface FileRouteTypes {
     | '/request'
     | '/sales'
     | '/webhooks'
+    | '/permits/$id'
+    | '/permits/action-required'
+    | '/permits/all'
+    | '/permits/inspections'
+    | '/permits/jurisdictions'
+    | '/permits/reports'
+    | '/permits/templates'
     | '/projects/$id'
+    | '/permits'
     | '/api/v1/design-requests'
     | '/api/v1/jurisdiction-templates'
     | '/api/v1/jurisdictions'
@@ -398,7 +486,15 @@ export interface FileRouteTypes {
     | '/request'
     | '/sales'
     | '/webhooks'
+    | '/permits/$id'
+    | '/permits/action-required'
+    | '/permits/all'
+    | '/permits/inspections'
+    | '/permits/jurisdictions'
+    | '/permits/reports'
+    | '/permits/templates'
     | '/projects/$id'
+    | '/permits/'
     | '/api/v1/design-requests'
     | '/api/v1/jurisdiction-templates'
     | '/api/v1/jurisdictions'
@@ -434,7 +530,15 @@ export interface RootRouteChildren {
   RequestRoute: typeof RequestRoute
   SalesRoute: typeof SalesRoute
   WebhooksRoute: typeof WebhooksRoute
+  PermitsIdRoute: typeof PermitsIdRoute
+  PermitsActionRequiredRoute: typeof PermitsActionRequiredRoute
+  PermitsAllRoute: typeof PermitsAllRoute
+  PermitsInspectionsRoute: typeof PermitsInspectionsRoute
+  PermitsJurisdictionsRoute: typeof PermitsJurisdictionsRoute
+  PermitsReportsRoute: typeof PermitsReportsRoute
+  PermitsTemplatesRoute: typeof PermitsTemplatesRoute
   ProjectsIdRoute: typeof ProjectsIdRoute
+  PermitsIndexRoute: typeof PermitsIndexRoute
   ApiV1DesignRequestsRoute: typeof ApiV1DesignRequestsRoute
   ApiV1JurisdictionTemplatesRoute: typeof ApiV1JurisdictionTemplatesRoute
   ApiV1JurisdictionsRoute: typeof ApiV1JurisdictionsRoute
@@ -504,11 +608,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/permits/': {
+      id: '/permits/'
+      path: '/permits'
+      fullPath: '/permits/'
+      preLoaderRoute: typeof PermitsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/$id': {
       id: '/projects/$id'
       path: '/projects/$id'
       fullPath: '/projects/$id'
       preLoaderRoute: typeof ProjectsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/permits/templates': {
+      id: '/permits/templates'
+      path: '/permits/templates'
+      fullPath: '/permits/templates'
+      preLoaderRoute: typeof PermitsTemplatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/permits/reports': {
+      id: '/permits/reports'
+      path: '/permits/reports'
+      fullPath: '/permits/reports'
+      preLoaderRoute: typeof PermitsReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/permits/jurisdictions': {
+      id: '/permits/jurisdictions'
+      path: '/permits/jurisdictions'
+      fullPath: '/permits/jurisdictions'
+      preLoaderRoute: typeof PermitsJurisdictionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/permits/inspections': {
+      id: '/permits/inspections'
+      path: '/permits/inspections'
+      fullPath: '/permits/inspections'
+      preLoaderRoute: typeof PermitsInspectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/permits/all': {
+      id: '/permits/all'
+      path: '/permits/all'
+      fullPath: '/permits/all'
+      preLoaderRoute: typeof PermitsAllRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/permits/action-required': {
+      id: '/permits/action-required'
+      path: '/permits/action-required'
+      fullPath: '/permits/action-required'
+      preLoaderRoute: typeof PermitsActionRequiredRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/permits/$id': {
+      id: '/permits/$id'
+      path: '/permits/$id'
+      fullPath: '/permits/$id'
+      preLoaderRoute: typeof PermitsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/v1/': {
@@ -781,7 +941,15 @@ const rootRouteChildren: RootRouteChildren = {
   RequestRoute: RequestRoute,
   SalesRoute: SalesRoute,
   WebhooksRoute: WebhooksRoute,
+  PermitsIdRoute: PermitsIdRoute,
+  PermitsActionRequiredRoute: PermitsActionRequiredRoute,
+  PermitsAllRoute: PermitsAllRoute,
+  PermitsInspectionsRoute: PermitsInspectionsRoute,
+  PermitsJurisdictionsRoute: PermitsJurisdictionsRoute,
+  PermitsReportsRoute: PermitsReportsRoute,
+  PermitsTemplatesRoute: PermitsTemplatesRoute,
   ProjectsIdRoute: ProjectsIdRoute,
+  PermitsIndexRoute: PermitsIndexRoute,
   ApiV1DesignRequestsRoute: ApiV1DesignRequestsRoute,
   ApiV1JurisdictionTemplatesRoute: ApiV1JurisdictionTemplatesRoute,
   ApiV1JurisdictionsRoute: ApiV1JurisdictionsRoute,

@@ -81,19 +81,22 @@ function Templates() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border bg-surface/50">
-                {(templates.data ?? []).map((t: {
-                  id: string; name: string; permit_type: string;
-                  typical_review_days: number | null; typical_total_days: number | null;
-                  jurisdiction?: { name: string };
-                }) => (
-                  <tr key={t.id}>
-                    <td className="px-4 py-3">{t.name}</td>
-                    <td className="px-4 py-3">{t.jurisdiction?.name ?? "—"}</td>
-                    <td className="px-4 py-3">{PERMIT_TYPE_LABELS[t.permit_type] ?? t.permit_type}</td>
-                    <td className="px-4 py-3">{t.typical_review_days ?? "—"}</td>
-                    <td className="px-4 py-3">{t.typical_total_days ?? "—"}</td>
+                {(templates.data ?? []).map((t) => {
+                  const tt = t as unknown as {
+                    id: string; name: string; permit_type: string;
+                    typical_review_days: number | null; typical_total_days: number | null;
+                    jurisdiction?: { name: string } | null;
+                  };
+                  return (
+                  <tr key={tt.id}>
+                    <td className="px-4 py-3">{tt.name}</td>
+                    <td className="px-4 py-3">{tt.jurisdiction?.name ?? "—"}</td>
+                    <td className="px-4 py-3">{PERMIT_TYPE_LABELS[tt.permit_type] ?? tt.permit_type}</td>
+                    <td className="px-4 py-3">{tt.typical_review_days ?? "—"}</td>
+                    <td className="px-4 py-3">{tt.typical_total_days ?? "—"}</td>
                   </tr>
-                ))}
+                  );
+                })}
                 {templates.isSuccess && (templates.data?.length ?? 0) === 0 && (
                   <tr><td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">No templates yet.</td></tr>
                 )}
