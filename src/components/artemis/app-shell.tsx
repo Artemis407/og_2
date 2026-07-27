@@ -1,8 +1,12 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { artemis } from "@/lib/artemis-store";
+import { RoleSwitcher } from "./role-switcher";
+
 const primaryNav = [
-  { label: "Projects", to: "/", badge: "12" },
+  { label: "Console", to: "/" },
+  { label: "New Request", to: "/request" },
   { label: "Designers", to: "/designers" },
   { label: "Sales Pipeline", to: "/sales" },
   { label: "Reports", to: "/reports" },
@@ -26,7 +30,6 @@ export function AppShell({ children, aside, title }: AppShellProps) {
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background text-[13px] text-foreground">
-      {/* Persistent Left Rail */}
       <nav className="flex w-64 flex-shrink-0 flex-col border-r border-border bg-background/50 backdrop-blur-xl">
         <div className="flex items-center gap-3 p-6">
           <div className="size-6 rounded-[4px] bg-accent ring-4 ring-accent/10" />
@@ -45,11 +48,6 @@ export function AppShell({ children, aside, title }: AppShellProps) {
               }`}
             >
               <span>{item.label}</span>
-              {item.badge ? (
-                <span className="rounded bg-accent/20 px-1.5 text-[10px] text-accent">
-                  {item.badge}
-                </span>
-              ) : null}
             </Link>
           ))}
 
@@ -69,6 +67,15 @@ export function AppShell({ children, aside, title }: AppShellProps) {
               {item.label}
             </Link>
           ))}
+
+          <button
+            onClick={() => {
+              if (window.confirm("Reset demo data?")) artemis.resetDemo();
+            }}
+            className="mt-4 w-full rounded-md px-3 py-2 text-left text-muted-foreground/70 hover:text-foreground"
+          >
+            Reset demo data
+          </button>
         </div>
 
         <div className="flex items-center gap-3 border-t border-border p-6">
@@ -82,7 +89,6 @@ export function AppShell({ children, aside, title }: AppShellProps) {
         </div>
       </nav>
 
-      {/* Main */}
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-border bg-background/30 px-8 backdrop-blur-md">
           <div className="flex flex-1 items-center gap-4">
@@ -99,11 +105,11 @@ export function AppShell({ children, aside, title }: AppShellProps) {
             />
           </div>
           <div className="flex items-center gap-6 font-instrument text-[11px] text-muted-foreground">
+            <RoleSwitcher />
             <span className="flex items-center gap-2">
               <span className="size-1.5 animate-pulse rounded-full bg-accent" /> SYSTEM
               OPERATIONAL
             </span>
-            <span className="rounded border border-border px-2 py-0.5 uppercase">Cmd + K</span>
           </div>
         </header>
 

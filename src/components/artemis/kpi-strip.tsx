@@ -1,38 +1,31 @@
-import { KPI } from "@/lib/artemis-data";
-
-interface KpiCell {
-  label: string;
-  value: string;
-  note: string;
-  tone?: "default" | "accent";
-}
-
-const cells: KpiCell[] = [
-  {
-    label: "Waiting for Designer",
-    value: String(KPI.waiting).padStart(2, "0"),
-    note: KPI.waitingDelta,
-    tone: "accent",
-  },
-  {
-    label: "In Progress",
-    value: String(KPI.inProgress).padStart(2, "0"),
-    note: KPI.progressNote,
-  },
-  {
-    label: "Design Complete",
-    value: String(KPI.completed).padStart(2, "0"),
-    note: KPI.completedNote,
-  },
-  {
-    label: "Turnaround",
-    value: `${KPI.turnaroundHours}h`,
-    note: KPI.turnaroundNote,
-    tone: "accent",
-  },
-];
+import { select, useArtemis } from "@/lib/artemis-store";
 
 export function KpiStrip() {
+  const k = useArtemis(select.kpis);
+  const cells: { label: string; value: string; note: string; tone?: "accent" }[] = [
+    {
+      label: "Waiting for Designer",
+      value: String(k.waiting).padStart(2, "0"),
+      note: "Live queue",
+      tone: "accent",
+    },
+    {
+      label: "In Progress",
+      value: String(k.inProgress).padStart(2, "0"),
+      note: "One active per designer",
+    },
+    {
+      label: "Design Complete",
+      value: String(k.completed).padStart(2, "0"),
+      note: "Ready for sales",
+    },
+    {
+      label: "Proposals Out",
+      value: String(k.proposals).padStart(2, "0"),
+      note: "Awaiting decision",
+      tone: "accent",
+    },
+  ];
   return (
     <section className="animate-reveal grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-4">
       {cells.map((c) => (
