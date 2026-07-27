@@ -72,6 +72,20 @@ export function AppShell({ children, aside, title }: AppShellProps) {
           ))}
 
           <div className="px-3 pb-2 pt-4 text-[10px] font-medium uppercase tracking-widest text-muted-foreground/60">
+            Permits
+          </div>
+          {permitsNav.map((item) => (
+            <Link
+              key={item.to} to={item.to}
+              className={`flex items-center rounded-md px-3 py-2 transition-colors ${
+                isActive(item.to) ? "bg-white/5 text-foreground" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+
+          <div className="px-3 pb-2 pt-4 text-[10px] font-medium uppercase tracking-widest text-muted-foreground/60">
             System
           </div>
           {systemNav.map((item) => (
