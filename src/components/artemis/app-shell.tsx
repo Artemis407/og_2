@@ -11,6 +11,16 @@ const primaryNav = [
   { label: "Reports", to: "/reports" },
 ];
 
+const permitsNav = [
+  { label: "Permit Dashboard", to: "/permits" },
+  { label: "All Permits", to: "/permits/all" },
+  { label: "Action Required", to: "/permits/action-required" },
+  { label: "Inspections", to: "/permits/inspections" },
+  { label: "Jurisdictions", to: "/permits/jurisdictions" },
+  { label: "Permit Templates", to: "/permits/templates" },
+  { label: "Reports", to: "/permits/reports" },
+];
+
 const systemNav = [
   { label: "API Configuration", to: "/api-config" },
   { label: "Webhooks", to: "/webhooks" },

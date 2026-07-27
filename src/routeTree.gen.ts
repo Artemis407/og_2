@@ -22,8 +22,13 @@ import { Route as ApiV1IndexRouteImport } from './routes/api/v1/index'
 import { Route as ApiV1QueueRouteImport } from './routes/api/v1/queue'
 import { Route as ApiV1ProposalsRouteImport } from './routes/api/v1/proposals'
 import { Route as ApiV1ProjectsRouteImport } from './routes/api/v1/projects'
+import { Route as ApiV1PermitsRouteImport } from './routes/api/v1/permits'
+import { Route as ApiV1JurisdictionsRouteImport } from './routes/api/v1/jurisdictions'
+import { Route as ApiV1JurisdictionTemplatesRouteImport } from './routes/api/v1/jurisdiction-templates'
 import { Route as ApiV1DesignRequestsRouteImport } from './routes/api/v1/design-requests'
 import { Route as ApiV1ProjectsIdRouteImport } from './routes/api/v1/projects.$id'
+import { Route as ApiV1PermitsDashboardRouteImport } from './routes/api/v1/permits.dashboard'
+import { Route as ApiV1PermitsIdRouteImport } from './routes/api/v1/permits.$id'
 import { Route as ApiV1OpenapiJsonRouteImport } from './routes/api/v1/openapi.json'
 import { Route as ApiV1QueueIdReleaseRouteImport } from './routes/api/v1/queue.$id.release'
 import { Route as ApiV1QueueIdCompleteRouteImport } from './routes/api/v1/queue.$id.complete'
@@ -34,6 +39,9 @@ import { Route as ApiV1ProposalsIdAcceptRouteImport } from './routes/api/v1/prop
 import { Route as ApiV1ProjectsIdStatusRouteImport } from './routes/api/v1/projects.$id.status'
 import { Route as ApiV1ProjectsIdEventsRouteImport } from './routes/api/v1/projects.$id.events'
 import { Route as ApiV1ProjectsIdArchiveRouteImport } from './routes/api/v1/projects.$id.archive'
+import { Route as ApiV1PermitsIdStageRouteImport } from './routes/api/v1/permits.$id.stage'
+import { Route as ApiV1PermitsIdInspectionsRouteImport } from './routes/api/v1/permits.$id.inspections'
+import { Route as ApiV1PermitsIdFeesRouteImport } from './routes/api/v1/permits.$id.fees'
 
 const WebhooksRoute = WebhooksRouteImport.update({
   id: '/webhooks',
@@ -100,6 +108,22 @@ const ApiV1ProjectsRoute = ApiV1ProjectsRouteImport.update({
   path: '/api/v1/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1PermitsRoute = ApiV1PermitsRouteImport.update({
+  id: '/api/v1/permits',
+  path: '/api/v1/permits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1JurisdictionsRoute = ApiV1JurisdictionsRouteImport.update({
+  id: '/api/v1/jurisdictions',
+  path: '/api/v1/jurisdictions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1JurisdictionTemplatesRoute =
+  ApiV1JurisdictionTemplatesRouteImport.update({
+    id: '/api/v1/jurisdiction-templates',
+    path: '/api/v1/jurisdiction-templates',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiV1DesignRequestsRoute = ApiV1DesignRequestsRouteImport.update({
   id: '/api/v1/design-requests',
   path: '/api/v1/design-requests',
@@ -109,6 +133,16 @@ const ApiV1ProjectsIdRoute = ApiV1ProjectsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => ApiV1ProjectsRoute,
+} as any)
+const ApiV1PermitsDashboardRoute = ApiV1PermitsDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => ApiV1PermitsRoute,
+} as any)
+const ApiV1PermitsIdRoute = ApiV1PermitsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1PermitsRoute,
 } as any)
 const ApiV1OpenapiJsonRoute = ApiV1OpenapiJsonRouteImport.update({
   id: '/api/v1/openapi/json',
@@ -160,6 +194,22 @@ const ApiV1ProjectsIdArchiveRoute = ApiV1ProjectsIdArchiveRouteImport.update({
   path: '/archive',
   getParentRoute: () => ApiV1ProjectsIdRoute,
 } as any)
+const ApiV1PermitsIdStageRoute = ApiV1PermitsIdStageRouteImport.update({
+  id: '/stage',
+  path: '/stage',
+  getParentRoute: () => ApiV1PermitsIdRoute,
+} as any)
+const ApiV1PermitsIdInspectionsRoute =
+  ApiV1PermitsIdInspectionsRouteImport.update({
+    id: '/inspections',
+    path: '/inspections',
+    getParentRoute: () => ApiV1PermitsIdRoute,
+  } as any)
+const ApiV1PermitsIdFeesRoute = ApiV1PermitsIdFeesRouteImport.update({
+  id: '/fees',
+  path: '/fees',
+  getParentRoute: () => ApiV1PermitsIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -172,12 +222,20 @@ export interface FileRoutesByFullPath {
   '/webhooks': typeof WebhooksRoute
   '/projects/$id': typeof ProjectsIdRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
+  '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
+  '/api/v1/jurisdictions': typeof ApiV1JurisdictionsRoute
+  '/api/v1/permits': typeof ApiV1PermitsRouteWithChildren
   '/api/v1/projects': typeof ApiV1ProjectsRouteWithChildren
   '/api/v1/proposals': typeof ApiV1ProposalsRouteWithChildren
   '/api/v1/queue': typeof ApiV1QueueRouteWithChildren
   '/api/v1/': typeof ApiV1IndexRoute
   '/api/v1/openapi/json': typeof ApiV1OpenapiJsonRoute
+  '/api/v1/permits/$id': typeof ApiV1PermitsIdRouteWithChildren
+  '/api/v1/permits/dashboard': typeof ApiV1PermitsDashboardRoute
   '/api/v1/projects/$id': typeof ApiV1ProjectsIdRouteWithChildren
+  '/api/v1/permits/$id/fees': typeof ApiV1PermitsIdFeesRoute
+  '/api/v1/permits/$id/inspections': typeof ApiV1PermitsIdInspectionsRoute
+  '/api/v1/permits/$id/stage': typeof ApiV1PermitsIdStageRoute
   '/api/v1/projects/$id/archive': typeof ApiV1ProjectsIdArchiveRoute
   '/api/v1/projects/$id/events': typeof ApiV1ProjectsIdEventsRoute
   '/api/v1/projects/$id/status': typeof ApiV1ProjectsIdStatusRoute
@@ -199,12 +257,20 @@ export interface FileRoutesByTo {
   '/webhooks': typeof WebhooksRoute
   '/projects/$id': typeof ProjectsIdRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
+  '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
+  '/api/v1/jurisdictions': typeof ApiV1JurisdictionsRoute
+  '/api/v1/permits': typeof ApiV1PermitsRouteWithChildren
   '/api/v1/projects': typeof ApiV1ProjectsRouteWithChildren
   '/api/v1/proposals': typeof ApiV1ProposalsRouteWithChildren
   '/api/v1/queue': typeof ApiV1QueueRouteWithChildren
   '/api/v1': typeof ApiV1IndexRoute
   '/api/v1/openapi/json': typeof ApiV1OpenapiJsonRoute
+  '/api/v1/permits/$id': typeof ApiV1PermitsIdRouteWithChildren
+  '/api/v1/permits/dashboard': typeof ApiV1PermitsDashboardRoute
   '/api/v1/projects/$id': typeof ApiV1ProjectsIdRouteWithChildren
+  '/api/v1/permits/$id/fees': typeof ApiV1PermitsIdFeesRoute
+  '/api/v1/permits/$id/inspections': typeof ApiV1PermitsIdInspectionsRoute
+  '/api/v1/permits/$id/stage': typeof ApiV1PermitsIdStageRoute
   '/api/v1/projects/$id/archive': typeof ApiV1ProjectsIdArchiveRoute
   '/api/v1/projects/$id/events': typeof ApiV1ProjectsIdEventsRoute
   '/api/v1/projects/$id/status': typeof ApiV1ProjectsIdStatusRoute
@@ -227,12 +293,20 @@ export interface FileRoutesById {
   '/webhooks': typeof WebhooksRoute
   '/projects/$id': typeof ProjectsIdRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
+  '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
+  '/api/v1/jurisdictions': typeof ApiV1JurisdictionsRoute
+  '/api/v1/permits': typeof ApiV1PermitsRouteWithChildren
   '/api/v1/projects': typeof ApiV1ProjectsRouteWithChildren
   '/api/v1/proposals': typeof ApiV1ProposalsRouteWithChildren
   '/api/v1/queue': typeof ApiV1QueueRouteWithChildren
   '/api/v1/': typeof ApiV1IndexRoute
   '/api/v1/openapi/json': typeof ApiV1OpenapiJsonRoute
+  '/api/v1/permits/$id': typeof ApiV1PermitsIdRouteWithChildren
+  '/api/v1/permits/dashboard': typeof ApiV1PermitsDashboardRoute
   '/api/v1/projects/$id': typeof ApiV1ProjectsIdRouteWithChildren
+  '/api/v1/permits/$id/fees': typeof ApiV1PermitsIdFeesRoute
+  '/api/v1/permits/$id/inspections': typeof ApiV1PermitsIdInspectionsRoute
+  '/api/v1/permits/$id/stage': typeof ApiV1PermitsIdStageRoute
   '/api/v1/projects/$id/archive': typeof ApiV1ProjectsIdArchiveRoute
   '/api/v1/projects/$id/events': typeof ApiV1ProjectsIdEventsRoute
   '/api/v1/projects/$id/status': typeof ApiV1ProjectsIdStatusRoute
@@ -256,12 +330,20 @@ export interface FileRouteTypes {
     | '/webhooks'
     | '/projects/$id'
     | '/api/v1/design-requests'
+    | '/api/v1/jurisdiction-templates'
+    | '/api/v1/jurisdictions'
+    | '/api/v1/permits'
     | '/api/v1/projects'
     | '/api/v1/proposals'
     | '/api/v1/queue'
     | '/api/v1/'
     | '/api/v1/openapi/json'
+    | '/api/v1/permits/$id'
+    | '/api/v1/permits/dashboard'
     | '/api/v1/projects/$id'
+    | '/api/v1/permits/$id/fees'
+    | '/api/v1/permits/$id/inspections'
+    | '/api/v1/permits/$id/stage'
     | '/api/v1/projects/$id/archive'
     | '/api/v1/projects/$id/events'
     | '/api/v1/projects/$id/status'
@@ -283,12 +365,20 @@ export interface FileRouteTypes {
     | '/webhooks'
     | '/projects/$id'
     | '/api/v1/design-requests'
+    | '/api/v1/jurisdiction-templates'
+    | '/api/v1/jurisdictions'
+    | '/api/v1/permits'
     | '/api/v1/projects'
     | '/api/v1/proposals'
     | '/api/v1/queue'
     | '/api/v1'
     | '/api/v1/openapi/json'
+    | '/api/v1/permits/$id'
+    | '/api/v1/permits/dashboard'
     | '/api/v1/projects/$id'
+    | '/api/v1/permits/$id/fees'
+    | '/api/v1/permits/$id/inspections'
+    | '/api/v1/permits/$id/stage'
     | '/api/v1/projects/$id/archive'
     | '/api/v1/projects/$id/events'
     | '/api/v1/projects/$id/status'
@@ -310,12 +400,20 @@ export interface FileRouteTypes {
     | '/webhooks'
     | '/projects/$id'
     | '/api/v1/design-requests'
+    | '/api/v1/jurisdiction-templates'
+    | '/api/v1/jurisdictions'
+    | '/api/v1/permits'
     | '/api/v1/projects'
     | '/api/v1/proposals'
     | '/api/v1/queue'
     | '/api/v1/'
     | '/api/v1/openapi/json'
+    | '/api/v1/permits/$id'
+    | '/api/v1/permits/dashboard'
     | '/api/v1/projects/$id'
+    | '/api/v1/permits/$id/fees'
+    | '/api/v1/permits/$id/inspections'
+    | '/api/v1/permits/$id/stage'
     | '/api/v1/projects/$id/archive'
     | '/api/v1/projects/$id/events'
     | '/api/v1/projects/$id/status'
@@ -338,6 +436,9 @@ export interface RootRouteChildren {
   WebhooksRoute: typeof WebhooksRoute
   ProjectsIdRoute: typeof ProjectsIdRoute
   ApiV1DesignRequestsRoute: typeof ApiV1DesignRequestsRoute
+  ApiV1JurisdictionTemplatesRoute: typeof ApiV1JurisdictionTemplatesRoute
+  ApiV1JurisdictionsRoute: typeof ApiV1JurisdictionsRoute
+  ApiV1PermitsRoute: typeof ApiV1PermitsRouteWithChildren
   ApiV1ProjectsRoute: typeof ApiV1ProjectsRouteWithChildren
   ApiV1ProposalsRoute: typeof ApiV1ProposalsRouteWithChildren
   ApiV1QueueRoute: typeof ApiV1QueueRouteWithChildren
@@ -438,6 +539,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1ProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/permits': {
+      id: '/api/v1/permits'
+      path: '/api/v1/permits'
+      fullPath: '/api/v1/permits'
+      preLoaderRoute: typeof ApiV1PermitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/jurisdictions': {
+      id: '/api/v1/jurisdictions'
+      path: '/api/v1/jurisdictions'
+      fullPath: '/api/v1/jurisdictions'
+      preLoaderRoute: typeof ApiV1JurisdictionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/jurisdiction-templates': {
+      id: '/api/v1/jurisdiction-templates'
+      path: '/api/v1/jurisdiction-templates'
+      fullPath: '/api/v1/jurisdiction-templates'
+      preLoaderRoute: typeof ApiV1JurisdictionTemplatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/design-requests': {
       id: '/api/v1/design-requests'
       path: '/api/v1/design-requests'
@@ -451,6 +573,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/v1/projects/$id'
       preLoaderRoute: typeof ApiV1ProjectsIdRouteImport
       parentRoute: typeof ApiV1ProjectsRoute
+    }
+    '/api/v1/permits/dashboard': {
+      id: '/api/v1/permits/dashboard'
+      path: '/dashboard'
+      fullPath: '/api/v1/permits/dashboard'
+      preLoaderRoute: typeof ApiV1PermitsDashboardRouteImport
+      parentRoute: typeof ApiV1PermitsRoute
+    }
+    '/api/v1/permits/$id': {
+      id: '/api/v1/permits/$id'
+      path: '/$id'
+      fullPath: '/api/v1/permits/$id'
+      preLoaderRoute: typeof ApiV1PermitsIdRouteImport
+      parentRoute: typeof ApiV1PermitsRoute
     }
     '/api/v1/openapi/json': {
       id: '/api/v1/openapi/json'
@@ -522,8 +658,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1ProjectsIdArchiveRouteImport
       parentRoute: typeof ApiV1ProjectsIdRoute
     }
+    '/api/v1/permits/$id/stage': {
+      id: '/api/v1/permits/$id/stage'
+      path: '/stage'
+      fullPath: '/api/v1/permits/$id/stage'
+      preLoaderRoute: typeof ApiV1PermitsIdStageRouteImport
+      parentRoute: typeof ApiV1PermitsIdRoute
+    }
+    '/api/v1/permits/$id/inspections': {
+      id: '/api/v1/permits/$id/inspections'
+      path: '/inspections'
+      fullPath: '/api/v1/permits/$id/inspections'
+      preLoaderRoute: typeof ApiV1PermitsIdInspectionsRouteImport
+      parentRoute: typeof ApiV1PermitsIdRoute
+    }
+    '/api/v1/permits/$id/fees': {
+      id: '/api/v1/permits/$id/fees'
+      path: '/fees'
+      fullPath: '/api/v1/permits/$id/fees'
+      preLoaderRoute: typeof ApiV1PermitsIdFeesRouteImport
+      parentRoute: typeof ApiV1PermitsIdRoute
+    }
   }
 }
+
+interface ApiV1PermitsIdRouteChildren {
+  ApiV1PermitsIdFeesRoute: typeof ApiV1PermitsIdFeesRoute
+  ApiV1PermitsIdInspectionsRoute: typeof ApiV1PermitsIdInspectionsRoute
+  ApiV1PermitsIdStageRoute: typeof ApiV1PermitsIdStageRoute
+}
+
+const ApiV1PermitsIdRouteChildren: ApiV1PermitsIdRouteChildren = {
+  ApiV1PermitsIdFeesRoute: ApiV1PermitsIdFeesRoute,
+  ApiV1PermitsIdInspectionsRoute: ApiV1PermitsIdInspectionsRoute,
+  ApiV1PermitsIdStageRoute: ApiV1PermitsIdStageRoute,
+}
+
+const ApiV1PermitsIdRouteWithChildren = ApiV1PermitsIdRoute._addFileChildren(
+  ApiV1PermitsIdRouteChildren,
+)
+
+interface ApiV1PermitsRouteChildren {
+  ApiV1PermitsIdRoute: typeof ApiV1PermitsIdRouteWithChildren
+  ApiV1PermitsDashboardRoute: typeof ApiV1PermitsDashboardRoute
+}
+
+const ApiV1PermitsRouteChildren: ApiV1PermitsRouteChildren = {
+  ApiV1PermitsIdRoute: ApiV1PermitsIdRouteWithChildren,
+  ApiV1PermitsDashboardRoute: ApiV1PermitsDashboardRoute,
+}
+
+const ApiV1PermitsRouteWithChildren = ApiV1PermitsRoute._addFileChildren(
+  ApiV1PermitsRouteChildren,
+)
 
 interface ApiV1ProjectsIdRouteChildren {
   ApiV1ProjectsIdArchiveRoute: typeof ApiV1ProjectsIdArchiveRoute
@@ -596,6 +783,9 @@ const rootRouteChildren: RootRouteChildren = {
   WebhooksRoute: WebhooksRoute,
   ProjectsIdRoute: ProjectsIdRoute,
   ApiV1DesignRequestsRoute: ApiV1DesignRequestsRoute,
+  ApiV1JurisdictionTemplatesRoute: ApiV1JurisdictionTemplatesRoute,
+  ApiV1JurisdictionsRoute: ApiV1JurisdictionsRoute,
+  ApiV1PermitsRoute: ApiV1PermitsRouteWithChildren,
   ApiV1ProjectsRoute: ApiV1ProjectsRouteWithChildren,
   ApiV1ProposalsRoute: ApiV1ProposalsRouteWithChildren,
   ApiV1QueueRoute: ApiV1QueueRouteWithChildren,
