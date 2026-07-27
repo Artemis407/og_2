@@ -204,3 +204,89 @@ function ProjectDetail() {
     </AppShell>
   );
 }
+
+function PermitsPanel({ projectId }: { projectId: string }) {
+  const qc = useQueryClient();
+  const q = useQuery({
+    queryKey: ["permits", "byProject", projectId],
+    queryFn: () => api.permits.list({ project_id: projectId }) as Promise<PermitRow[]>,
+  });
+  const [showForm, setShowForm] = useState(false);
+  const [permitType, setPermitType] = useState<string>("pool");
+  const [permitNumber, setPermitNumber] = useState("");
+
+  const create = useMutation({
+    mutationFn: () => api.permits.create({
+      project_id: projectId,
+      permit_type: permitType as never,
+      permit_number: permitNumber || undefined,
+    }),
+    onSuccess: () => {
+      setShowForm(false); setPermitNumber("");
+      qc.invalidateQueries({ queryKey: ["permits", "byProject", projectId] });
+    },
+    onError: (e) => window.alert((e as Error).message),
+  });
+
+  return (
+    <div className="space-y-3 rounded-lg bg-surface p-6 architectural-shadow">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="font-instrument text-[10px] uppercase tracking-widest text-muted-foreground">Permits</div>
+          <div className="text-[11px] text-muted-foreground">Every permit filed against this project.</div>
+        </div>
+        <button onClick={() => setShowForm((s) => !s)}
+          className="rounded-sm border border-border px-3 py-1 text-[11px] hover:bg-surface-raised">
+          {showForm ? "Cancel" : "+ New permit"}
+        </button>
+      </div>
+
+      {showForm && (
+        <form onSubmit={(e) => { e.preventDefault(); create.mutate(); }}
+          className="flex flex-wrap items-end gap-2 rounded border border-border p-3">
+          <label className="flex flex-col text-[11px]">
+            <span className="font-instrument uppercase tracking-widest text-muted-foreground">Type</span>
+            <select value={permitType} onChange={(e) => setPermitType(e.target.value)}
+              className="rounded-sm border border-border bg-surface px-3 py-2 text-[12px]">
+              {PERMIT_TYPES.map((t) => <option key={t} value={t}>{PERMIT_TYPE_LABELS[t]}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-col text-[11px]">
+            <span className="font-instrument uppercase tracking-widest text-muted-foreground">Permit number (optional)</span>
+            <input value={permitNumber} onChange={(e) => setPermitNumber(e.target.value)}
+              className="rounded-sm border border-border bg-surface px-3 py-2 text-[12px]" />
+          </label>
+          <button className="rounded-sm bg-accent px-4 py-2 text-[12px] font-semibold text-accent-foreground">Create</button>
+        </form>
+      )}
+
+      <div className="overflow-hidden rounded border border-border">
+        <table className="w-full text-left text-[12px]">
+          <thead className="bg-surface-raised font-instrument text-[10px] uppercase tracking-widest text-muted-foreground">
+            <tr><th className="px-3 py-2">Type</th><th className="px-3 py-2">Number</th><th className="px-3 py-2">Jurisdiction</th><th className="px-3 py-2">Stage</th><th></th></tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {(q.data ?? []).map((p) => (
+              <tr key={p.id}>
+                <td className="px-3 py-2">{PERMIT_TYPE_LABELS[p.permit_type] ?? p.permit_type}</td>
+                <td className="px-3 py-2">{p.permit_number ?? "—"}</td>
+                <td className="px-3 py-2">{p.jurisdiction?.name ?? "Unassigned"}</td>
+                <td className="px-3 py-2">
+                  <span className={`inline-block rounded px-2 py-0.5 text-[10px] uppercase tracking-widest ${BUCKET_CLASS[p.status_bucket] ?? BUCKET_CLASS.gray}`}>
+                    {STAGE_LABELS[p.stage] ?? p.stage}
+                  </span>
+                </td>
+                <td className="px-3 py-2 text-right">
+                  <Link to="/permits/$id" params={{ id: p.id }} className="text-accent hover:underline">Open →</Link>
+                </td>
+              </tr>
+            ))}
+            {q.isSuccess && (q.data?.length ?? 0) === 0 && (
+              <tr><td colSpan={5} className="px-3 py-4 text-center text-muted-foreground">No permits filed yet.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
