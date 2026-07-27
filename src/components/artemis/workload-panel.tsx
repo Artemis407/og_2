@@ -1,6 +1,13 @@
-import { ACTIVITY, DESIGNERS } from "@/lib/artemis-data";
+import { select, useArtemis } from "@/lib/artemis-store";
+import { Timeline } from "./timeline";
 
 export function WorkloadPanel() {
+  const designers = useArtemis(select.designers);
+  const events = useArtemis(select.allEvents);
+  const capacity =
+    designers.reduce((a, d) => a + d.activeSlots, 0) /
+    Math.max(1, designers.reduce((a, d) => a + d.totalSlots, 0));
+
   return (
     <>
       <div className="border-b border-border p-6">
@@ -9,7 +16,7 @@ export function WorkloadPanel() {
         </h2>
       </div>
       <div className="flex-1 space-y-6 overflow-y-auto p-6">
-        {DESIGNERS.map((d) => {
+        {designers.map((d) => {
           const pct = Math.round((d.activeSlots / d.totalSlots) * 100);
           const critical = d.status === "at_capacity";
           return (
@@ -45,10 +52,12 @@ export function WorkloadPanel() {
 
         <div className="pt-2">
           <div className="space-y-2 rounded-lg border border-accent/20 bg-accent/5 p-4">
-            <span className="text-[10px] font-bold uppercase text-accent">Capacity Alert</span>
+            <span className="text-[10px] font-bold uppercase text-accent">
+              Capacity Alert
+            </span>
             <p className="text-xs leading-relaxed text-foreground/80">
-              Overall designer capacity is at 88%. Recommend onboarding one freelance
-              contractor for the surge queue.
+              Overall designer capacity is at {Math.round(capacity * 100)}%. One-active-project
+              rule enforced across the roster.
             </p>
           </div>
         </div>
@@ -57,21 +66,7 @@ export function WorkloadPanel() {
           <h3 className="font-display text-[11px] uppercase tracking-widest text-muted-foreground">
             Activity Feed
           </h3>
-          <div className="ml-1 space-y-4 border-l-2 border-border pl-4">
-            {ACTIVITY.map((e) => (
-              <div key={e.id} className="relative">
-                <div
-                  className={`absolute -left-[21px] top-1 size-2 rounded-full ${
-                    e.type === "proposal_sent" || e.type === "completed"
-                      ? "bg-accent"
-                      : "bg-muted-foreground/50"
-                  }`}
-                />
-                <p className="text-[11px] leading-normal">{e.message}</p>
-                <p className="text-[10px] text-muted-foreground">{e.timestamp}</p>
-              </div>
-            ))}
-          </div>
+          <Timeline events={events} />
         </div>
       </div>
     </>

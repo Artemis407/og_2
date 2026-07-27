@@ -1,5 +1,7 @@
+import { Link, useNavigate } from "@tanstack/react-router";
 import type { Project } from "@/lib/artemis-data";
 import { STATUS_LABELS } from "@/lib/artemis-data";
+import { artemis, select, useArtemis } from "@/lib/artemis-store";
 
 interface ProjectCardProps {
   project: Project;
@@ -13,11 +15,28 @@ const scoreTone = (score: number) => {
 };
 
 export function ProjectCard({ project, delayMs = 0 }: ProjectCardProps) {
+  const navigate = useNavigate();
+  const role = useArtemis(select.role);
+  const currentDesigner = useArtemis(select.currentDesigner);
   const isReady = project.readinessScore >= 85;
-  const isClaimable = project.status === "waiting_for_designer";
+  const isClaimable =
+    project.status === "waiting_for_designer" && role === "designer";
+
+  const handleClaim = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const res = artemis.claimProject(project.id, currentDesigner.id);
+    if (!res.ok) {
+      window.alert(res.reason);
+      return;
+    }
+    navigate({ to: "/projects/$id", params: { id: project.id } });
+  };
 
   return (
-    <div
+    <Link
+      to="/projects/$id"
+      params={{ id: project.id }}
       className="animate-reveal group flex items-center gap-8 rounded-lg bg-surface p-5 ring-1 ring-white/5 transition-all duration-300 hover:bg-surface-raised architectural-shadow"
       style={{ animationDelay: `${delayMs}ms` }}
     >
@@ -74,17 +93,19 @@ export function ProjectCard({ project, delayMs = 0 }: ProjectCardProps) {
           </span>
           <span className="text-[12px] font-medium">{project.dueDate}</span>
         </div>
-        <button
-          disabled={!isClaimable}
-          className={
-            isClaimable
-              ? "cursor-pointer rounded-sm bg-foreground px-5 py-2.5 font-semibold text-background transition-all hover:bg-accent hover:text-accent-foreground"
-              : "cursor-not-allowed rounded-sm border border-white/10 bg-white/5 px-5 py-2.5 font-medium text-foreground/50"
-          }
-        >
-          {isClaimable ? "Claim Project" : "View Data"}
-        </button>
+        {isClaimable ? (
+          <button
+            onClick={handleClaim}
+            className="cursor-pointer rounded-sm bg-foreground px-5 py-2.5 font-semibold text-background transition-all hover:bg-accent hover:text-accent-foreground"
+          >
+            Claim Project
+          </button>
+        ) : (
+          <span className="rounded-sm border border-white/10 bg-white/5 px-5 py-2.5 font-medium text-foreground/70">
+            View
+          </span>
+        )}
       </div>
-    </div>
+    </Link>
   );
 }
