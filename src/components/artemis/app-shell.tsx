@@ -11,6 +11,16 @@ const primaryNav = [
   { label: "Reports", to: "/reports" },
 ];
 
+const permitsNav = [
+  { label: "Permit Dashboard", to: "/permits" },
+  { label: "All Permits", to: "/permits/all" },
+  { label: "Action Required", to: "/permits/action-required" },
+  { label: "Inspections", to: "/permits/inspections" },
+  { label: "Jurisdictions", to: "/permits/jurisdictions" },
+  { label: "Permit Templates", to: "/permits/templates" },
+  { label: "Reports", to: "/permits/reports" },
+];
+
 const systemNav = [
   { label: "API Configuration", to: "/api-config" },
   { label: "Webhooks", to: "/webhooks" },
@@ -25,7 +35,8 @@ interface AppShellProps {
 export function AppShell({ children, aside, title }: AppShellProps) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [email, setEmail] = useState<string | null>(null);
-  const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
+  const isActive = (to: string) =>
+    to === "/" || to === "/permits" ? pathname === to : pathname === to || pathname.startsWith(to + "/");
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
@@ -57,6 +68,20 @@ export function AppShell({ children, aside, title }: AppShellProps) {
               }`}
             >
               <span>{item.label}</span>
+            </Link>
+          ))}
+
+          <div className="px-3 pb-2 pt-4 text-[10px] font-medium uppercase tracking-widest text-muted-foreground/60">
+            Permits
+          </div>
+          {permitsNav.map((item) => (
+            <Link
+              key={item.to} to={item.to}
+              className={`flex items-center rounded-md px-3 py-2 transition-colors ${
+                isActive(item.to) ? "bg-white/5 text-foreground" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {item.label}
             </Link>
           ))}
 
