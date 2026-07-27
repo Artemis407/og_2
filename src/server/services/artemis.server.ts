@@ -64,7 +64,7 @@ export const eventService = {
         type: params.type,
         actor_id: params.actor.userId,
         actor_label: params.actor.label,
-        payload: params.payload ?? {},
+        payload: (params.payload ?? {}) as never,
       })
       .select()
       .single();
@@ -104,7 +104,7 @@ export const notificationService = {
       user_id: params.userId,
       type: params.type,
       project_id: params.projectId ?? null,
-      payload: params.payload ?? {},
+      payload: (params.payload ?? {}) as never,
     });
     // Email dispatch would go here (Lovable managed email) — skipped in V1.
   },
@@ -138,7 +138,7 @@ export const webhookService = {
         endpoint_id: e.id,
         event_type: eventType,
         event_id: eventId,
-        payload,
+        payload: payload as never,
         status: "pending",
         next_retry_at: new Date().toISOString(),
       }));
@@ -335,10 +335,10 @@ export const projectService = {
 
   async update(id: string, patch: Record<string, unknown>, actor: Actor) {
     const { data, error } = await supabaseAdmin
-      .from("projects").update(patch).eq("id", id).select().single();
+      .from("projects").update(patch as never).eq("id", id).select().single();
     if (error) throw error;
     await eventService.record({
-      projectId: id, type: "Project.Updated", actor, payload: patch,
+      projectId: id, type: "Project.Updated", actor, payload: patch as Record<string, unknown>,
     });
     return data;
   },
