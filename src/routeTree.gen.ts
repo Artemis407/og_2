@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WebhooksRouteImport } from './routes/webhooks'
+import { Route as TechnologiesRouteImport } from './routes/technologies'
 import { Route as SalesRouteImport } from './routes/sales'
 import { Route as RequestRouteImport } from './routes/request'
 import { Route as ReportsRouteImport } from './routes/reports'
@@ -17,10 +18,13 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as DesignersRouteImport } from './routes/designers'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApiConfigRouteImport } from './routes/api-config'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WorkIndexRouteImport } from './routes/work.index'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as PermitsIndexRouteImport } from './routes/permits.index'
 import { Route as ConsoleIndexRouteImport } from './routes/console.index'
+import { Route as WorkSlugRouteImport } from './routes/work.$slug'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as PermitsTemplatesRouteImport } from './routes/permits.templates'
@@ -60,6 +64,11 @@ const WebhooksRoute = WebhooksRouteImport.update({
   path: '/webhooks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TechnologiesRoute = TechnologiesRouteImport.update({
+  id: '/technologies',
+  path: '/technologies',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SalesRoute = SalesRouteImport.update({
   id: '/sales',
   path: '/sales',
@@ -95,9 +104,19 @@ const ApiConfigRoute = ApiConfigRouteImport.update({
   path: '/api-config',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkIndexRoute = WorkIndexRouteImport.update({
+  id: '/work/',
+  path: '/work/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServicesIndexRoute = ServicesIndexRouteImport.update({
@@ -113,6 +132,11 @@ const PermitsIndexRoute = PermitsIndexRouteImport.update({
 const ConsoleIndexRoute = ConsoleIndexRouteImport.update({
   id: '/console/',
   path: '/console/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkSlugRoute = WorkSlugRouteImport.update({
+  id: '/work/$slug',
+  path: '/work/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServicesSlugRoute = ServicesSlugRouteImport.update({
@@ -285,6 +309,7 @@ const ApiV1PermitsIdFeesRoute = ApiV1PermitsIdFeesRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/api-config': typeof ApiConfigRoute
   '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
@@ -292,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
+  '/technologies': typeof TechnologiesRoute
   '/webhooks': typeof WebhooksRoute
   '/permits/$id': typeof PermitsIdRoute
   '/permits/action-required': typeof PermitsActionRequiredRoute
@@ -302,9 +328,11 @@ export interface FileRoutesByFullPath {
   '/permits/templates': typeof PermitsTemplatesRoute
   '/projects/$id': typeof ProjectsIdRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/work/$slug': typeof WorkSlugRoute
   '/console/': typeof ConsoleIndexRoute
   '/permits/': typeof PermitsIndexRoute
   '/services/': typeof ServicesIndexRoute
+  '/work/': typeof WorkIndexRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
   '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
   '/api/v1/jurisdictions': typeof ApiV1JurisdictionsRoute
@@ -332,6 +360,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/api-config': typeof ApiConfigRoute
   '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
@@ -339,6 +368,7 @@ export interface FileRoutesByTo {
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
+  '/technologies': typeof TechnologiesRoute
   '/webhooks': typeof WebhooksRoute
   '/permits/$id': typeof PermitsIdRoute
   '/permits/action-required': typeof PermitsActionRequiredRoute
@@ -349,9 +379,11 @@ export interface FileRoutesByTo {
   '/permits/templates': typeof PermitsTemplatesRoute
   '/projects/$id': typeof ProjectsIdRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/work/$slug': typeof WorkSlugRoute
   '/console': typeof ConsoleIndexRoute
   '/permits': typeof PermitsIndexRoute
   '/services': typeof ServicesIndexRoute
+  '/work': typeof WorkIndexRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
   '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
   '/api/v1/jurisdictions': typeof ApiV1JurisdictionsRoute
@@ -380,6 +412,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/api-config': typeof ApiConfigRoute
   '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
@@ -387,6 +420,7 @@ export interface FileRoutesById {
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
+  '/technologies': typeof TechnologiesRoute
   '/webhooks': typeof WebhooksRoute
   '/permits/$id': typeof PermitsIdRoute
   '/permits/action-required': typeof PermitsActionRequiredRoute
@@ -397,9 +431,11 @@ export interface FileRoutesById {
   '/permits/templates': typeof PermitsTemplatesRoute
   '/projects/$id': typeof ProjectsIdRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/work/$slug': typeof WorkSlugRoute
   '/console/': typeof ConsoleIndexRoute
   '/permits/': typeof PermitsIndexRoute
   '/services/': typeof ServicesIndexRoute
+  '/work/': typeof WorkIndexRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
   '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
   '/api/v1/jurisdictions': typeof ApiV1JurisdictionsRoute
@@ -429,6 +465,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/api-config'
     | '/auth'
     | '/designers'
@@ -436,6 +473,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/request'
     | '/sales'
+    | '/technologies'
     | '/webhooks'
     | '/permits/$id'
     | '/permits/action-required'
@@ -446,9 +484,11 @@ export interface FileRouteTypes {
     | '/permits/templates'
     | '/projects/$id'
     | '/services/$slug'
+    | '/work/$slug'
     | '/console/'
     | '/permits/'
     | '/services/'
+    | '/work/'
     | '/api/v1/design-requests'
     | '/api/v1/jurisdiction-templates'
     | '/api/v1/jurisdictions'
@@ -476,6 +516,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/api-config'
     | '/auth'
     | '/designers'
@@ -483,6 +524,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/request'
     | '/sales'
+    | '/technologies'
     | '/webhooks'
     | '/permits/$id'
     | '/permits/action-required'
@@ -493,9 +535,11 @@ export interface FileRouteTypes {
     | '/permits/templates'
     | '/projects/$id'
     | '/services/$slug'
+    | '/work/$slug'
     | '/console'
     | '/permits'
     | '/services'
+    | '/work'
     | '/api/v1/design-requests'
     | '/api/v1/jurisdiction-templates'
     | '/api/v1/jurisdictions'
@@ -523,6 +567,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/api-config'
     | '/auth'
     | '/designers'
@@ -530,6 +575,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/request'
     | '/sales'
+    | '/technologies'
     | '/webhooks'
     | '/permits/$id'
     | '/permits/action-required'
@@ -540,9 +586,11 @@ export interface FileRouteTypes {
     | '/permits/templates'
     | '/projects/$id'
     | '/services/$slug'
+    | '/work/$slug'
     | '/console/'
     | '/permits/'
     | '/services/'
+    | '/work/'
     | '/api/v1/design-requests'
     | '/api/v1/jurisdiction-templates'
     | '/api/v1/jurisdictions'
@@ -571,6 +619,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   ApiConfigRoute: typeof ApiConfigRoute
   AuthRoute: typeof AuthRoute
   DesignersRoute: typeof DesignersRoute
@@ -578,6 +627,7 @@ export interface RootRouteChildren {
   ReportsRoute: typeof ReportsRoute
   RequestRoute: typeof RequestRoute
   SalesRoute: typeof SalesRoute
+  TechnologiesRoute: typeof TechnologiesRoute
   WebhooksRoute: typeof WebhooksRoute
   PermitsIdRoute: typeof PermitsIdRoute
   PermitsActionRequiredRoute: typeof PermitsActionRequiredRoute
@@ -588,9 +638,11 @@ export interface RootRouteChildren {
   PermitsTemplatesRoute: typeof PermitsTemplatesRoute
   ProjectsIdRoute: typeof ProjectsIdRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
+  WorkSlugRoute: typeof WorkSlugRoute
   ConsoleIndexRoute: typeof ConsoleIndexRoute
   PermitsIndexRoute: typeof PermitsIndexRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
+  WorkIndexRoute: typeof WorkIndexRoute
   ApiV1DesignRequestsRoute: typeof ApiV1DesignRequestsRoute
   ApiV1JurisdictionTemplatesRoute: typeof ApiV1JurisdictionTemplatesRoute
   ApiV1JurisdictionsRoute: typeof ApiV1JurisdictionsRoute
@@ -609,6 +661,13 @@ declare module '@tanstack/react-router' {
       path: '/webhooks'
       fullPath: '/webhooks'
       preLoaderRoute: typeof WebhooksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/technologies': {
+      id: '/technologies'
+      path: '/technologies'
+      fullPath: '/technologies'
+      preLoaderRoute: typeof TechnologiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sales': {
@@ -660,11 +719,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiConfigRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/work/': {
+      id: '/work/'
+      path: '/work'
+      fullPath: '/work/'
+      preLoaderRoute: typeof WorkIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services/': {
@@ -686,6 +759,13 @@ declare module '@tanstack/react-router' {
       path: '/console'
       fullPath: '/console/'
       preLoaderRoute: typeof ConsoleIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/work/$slug': {
+      id: '/work/$slug'
+      path: '/work/$slug'
+      fullPath: '/work/$slug'
+      preLoaderRoute: typeof WorkSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services/$slug': {
@@ -1014,6 +1094,7 @@ const ApiV1QueueRouteWithChildren = ApiV1QueueRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   ApiConfigRoute: ApiConfigRoute,
   AuthRoute: AuthRoute,
   DesignersRoute: DesignersRoute,
@@ -1021,6 +1102,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReportsRoute: ReportsRoute,
   RequestRoute: RequestRoute,
   SalesRoute: SalesRoute,
+  TechnologiesRoute: TechnologiesRoute,
   WebhooksRoute: WebhooksRoute,
   PermitsIdRoute: PermitsIdRoute,
   PermitsActionRequiredRoute: PermitsActionRequiredRoute,
@@ -1031,9 +1113,11 @@ const rootRouteChildren: RootRouteChildren = {
   PermitsTemplatesRoute: PermitsTemplatesRoute,
   ProjectsIdRoute: ProjectsIdRoute,
   ServicesSlugRoute: ServicesSlugRoute,
+  WorkSlugRoute: WorkSlugRoute,
   ConsoleIndexRoute: ConsoleIndexRoute,
   PermitsIndexRoute: PermitsIndexRoute,
   ServicesIndexRoute: ServicesIndexRoute,
+  WorkIndexRoute: WorkIndexRoute,
   ApiV1DesignRequestsRoute: ApiV1DesignRequestsRoute,
   ApiV1JurisdictionTemplatesRoute: ApiV1JurisdictionTemplatesRoute,
   ApiV1JurisdictionsRoute: ApiV1JurisdictionsRoute,
