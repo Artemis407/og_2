@@ -154,3 +154,116 @@
 @utility animate-reveal {
   animation: artemis-reveal 0.6s var(--ease-out-expo) both;
 }
+
+/* ─────────────────────────────────────────────────────────────
+   Artemis public website — "Neon Obsidian" marketing design system
+   Near-black navy base, electric violet → indigo → cyan accents.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --site-bg: hsl(230 40% 3.5%);
+  --site-bg-alt: hsl(230 38% 5.5%);
+  --site-line: hsl(240 40% 90% / 0.08);
+  --brand-violet: hsl(262 90% 66%);
+  --brand-indigo: hsl(232 90% 62%);
+  --brand-blue: hsl(214 95% 60%);
+  --brand-cyan: hsl(188 92% 60%);
+}
+
+@theme inline {
+  --color-site: var(--site-bg);
+  --color-site-alt: var(--site-bg-alt);
+  --color-site-line: var(--site-line);
+  --color-violet-brand: var(--brand-violet);
+  --color-indigo-brand: var(--brand-indigo);
+  --color-blue-brand: var(--brand-blue);
+  --color-cyan-brand: var(--brand-cyan);
+}
+
+@utility text-gradient-brand {
+  background-image: linear-gradient(100deg, var(--brand-blue), var(--brand-violet) 55%, var(--brand-cyan));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+@utility glow-brand {
+  box-shadow:
+    0 0 0 1px hsl(262 90% 66% / 0.35),
+    0 0 24px -6px hsl(262 90% 66% / 0.45),
+    inset 0 0 24px -14px hsl(214 95% 60% / 0.6);
+}
+
+@utility glow-brand-strong {
+  box-shadow:
+    0 0 0 1px hsl(262 90% 70% / 0.6),
+    0 0 34px -4px hsl(262 90% 66% / 0.6),
+    inset 0 0 30px -12px hsl(188 92% 60% / 0.6);
+}
+
+@utility site-card {
+  border: 1px solid var(--site-line);
+  background:
+    linear-gradient(180deg, hsl(240 40% 90% / 0.035), transparent 60%),
+    hsl(230 38% 6% / 0.8);
+  backdrop-filter: blur(10px);
+  transition:
+    transform 0.4s var(--ease-out-expo),
+    border-color 0.3s ease,
+    box-shadow 0.4s ease;
+}
+
+@utility grid-backdrop {
+  background-image:
+    linear-gradient(to right, hsl(240 40% 90% / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(240 40% 90% / 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@utility scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    hsl(240 40% 90% / 0.028) 0px,
+    hsl(240 40% 90% / 0.028) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+@keyframes artemis-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@utility animate-marquee {
+  animation: artemis-marquee var(--marquee-duration, 42s) linear infinite;
+}
+
+@keyframes artemis-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@utility animate-caret {
+  animation: artemis-blink 1.05s steps(1) infinite;
+}
+
+@keyframes artemis-drift {
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -14px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@utility animate-drift {
+  animation: artemis-drift 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-drift,
+  .animate-caret,
+  .animate-reveal,
+  .animate-pulse {
+    animation: none !important;
+  }
+}

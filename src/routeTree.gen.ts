@@ -16,8 +16,8 @@ import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as DesignersRouteImport } from './routes/designers'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApiConfigRouteImport } from './routes/api-config'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as PermitsIndexRouteImport } from './routes/permits.index'
+import { Route as ConsoleIndexRouteImport } from './routes/console.index'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as PermitsTemplatesRouteImport } from './routes/permits.templates'
 import { Route as PermitsReportsRouteImport } from './routes/permits.reports'
@@ -86,14 +86,14 @@ const ApiConfigRoute = ApiConfigRouteImport.update({
   path: '/api-config',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PermitsIndexRoute = PermitsIndexRouteImport.update({
   id: '/permits/',
   path: '/permits/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsoleIndexRoute = ConsoleIndexRouteImport.update({
+  id: '/console/',
+  path: '/console/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsIdRoute = ProjectsIdRouteImport.update({
@@ -260,7 +260,6 @@ const ApiV1PermitsIdFeesRoute = ApiV1PermitsIdFeesRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
   '/api-config': typeof ApiConfigRoute
   '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
@@ -276,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/permits/reports': typeof PermitsReportsRoute
   '/permits/templates': typeof PermitsTemplatesRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/console/': typeof ConsoleIndexRoute
   '/permits/': typeof PermitsIndexRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
   '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
@@ -303,7 +303,6 @@ export interface FileRoutesByFullPath {
   '/api/v1/queue/$id/release': typeof ApiV1QueueIdReleaseRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/api-config': typeof ApiConfigRoute
   '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
@@ -319,6 +318,7 @@ export interface FileRoutesByTo {
   '/permits/reports': typeof PermitsReportsRoute
   '/permits/templates': typeof PermitsTemplatesRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/console': typeof ConsoleIndexRoute
   '/permits': typeof PermitsIndexRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
   '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
@@ -347,7 +347,6 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/api-config': typeof ApiConfigRoute
   '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
@@ -363,6 +362,7 @@ export interface FileRoutesById {
   '/permits/reports': typeof PermitsReportsRoute
   '/permits/templates': typeof PermitsTemplatesRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/console/': typeof ConsoleIndexRoute
   '/permits/': typeof PermitsIndexRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
   '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
@@ -392,7 +392,6 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
     | '/api-config'
     | '/auth'
     | '/designers'
@@ -408,6 +407,7 @@ export interface FileRouteTypes {
     | '/permits/reports'
     | '/permits/templates'
     | '/projects/$id'
+    | '/console/'
     | '/permits/'
     | '/api/v1/design-requests'
     | '/api/v1/jurisdiction-templates'
@@ -435,7 +435,6 @@ export interface FileRouteTypes {
     | '/api/v1/queue/$id/release'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
     | '/api-config'
     | '/auth'
     | '/designers'
@@ -451,6 +450,7 @@ export interface FileRouteTypes {
     | '/permits/reports'
     | '/permits/templates'
     | '/projects/$id'
+    | '/console'
     | '/permits'
     | '/api/v1/design-requests'
     | '/api/v1/jurisdiction-templates'
@@ -478,7 +478,6 @@ export interface FileRouteTypes {
     | '/api/v1/queue/$id/release'
   id:
     | '__root__'
-    | '/'
     | '/api-config'
     | '/auth'
     | '/designers'
@@ -494,6 +493,7 @@ export interface FileRouteTypes {
     | '/permits/reports'
     | '/permits/templates'
     | '/projects/$id'
+    | '/console/'
     | '/permits/'
     | '/api/v1/design-requests'
     | '/api/v1/jurisdiction-templates'
@@ -522,7 +522,6 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   ApiConfigRoute: typeof ApiConfigRoute
   AuthRoute: typeof AuthRoute
   DesignersRoute: typeof DesignersRoute
@@ -538,6 +537,7 @@ export interface RootRouteChildren {
   PermitsReportsRoute: typeof PermitsReportsRoute
   PermitsTemplatesRoute: typeof PermitsTemplatesRoute
   ProjectsIdRoute: typeof ProjectsIdRoute
+  ConsoleIndexRoute: typeof ConsoleIndexRoute
   PermitsIndexRoute: typeof PermitsIndexRoute
   ApiV1DesignRequestsRoute: typeof ApiV1DesignRequestsRoute
   ApiV1JurisdictionTemplatesRoute: typeof ApiV1JurisdictionTemplatesRoute
@@ -601,18 +601,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiConfigRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/permits/': {
       id: '/permits/'
       path: '/permits'
       fullPath: '/permits/'
       preLoaderRoute: typeof PermitsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/console/': {
+      id: '/console/'
+      path: '/console'
+      fullPath: '/console/'
+      preLoaderRoute: typeof ConsoleIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/$id': {
@@ -933,7 +933,6 @@ const ApiV1QueueRouteWithChildren = ApiV1QueueRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   ApiConfigRoute: ApiConfigRoute,
   AuthRoute: AuthRoute,
   DesignersRoute: DesignersRoute,
@@ -949,6 +948,7 @@ const rootRouteChildren: RootRouteChildren = {
   PermitsReportsRoute: PermitsReportsRoute,
   PermitsTemplatesRoute: PermitsTemplatesRoute,
   ProjectsIdRoute: ProjectsIdRoute,
+  ConsoleIndexRoute: ConsoleIndexRoute,
   PermitsIndexRoute: PermitsIndexRoute,
   ApiV1DesignRequestsRoute: ApiV1DesignRequestsRoute,
   ApiV1JurisdictionTemplatesRoute: ApiV1JurisdictionTemplatesRoute,
@@ -963,13 +963,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
