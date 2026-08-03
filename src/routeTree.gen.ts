@@ -16,6 +16,7 @@ import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as DesignersRouteImport } from './routes/designers'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApiConfigRouteImport } from './routes/api-config'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as PermitsIndexRouteImport } from './routes/permits.index'
 import { Route as ConsoleIndexRouteImport } from './routes/console.index'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
@@ -84,6 +85,11 @@ const AuthRoute = AuthRouteImport.update({
 const ApiConfigRoute = ApiConfigRouteImport.update({
   id: '/api-config',
   path: '/api-config',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PermitsIndexRoute = PermitsIndexRouteImport.update({
@@ -260,6 +266,7 @@ const ApiV1PermitsIdFeesRoute = ApiV1PermitsIdFeesRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof IndexRoute
   '/api-config': typeof ApiConfigRoute
   '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
@@ -303,6 +310,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/queue/$id/release': typeof ApiV1QueueIdReleaseRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/api-config': typeof ApiConfigRoute
   '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
@@ -347,6 +355,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/api-config': typeof ApiConfigRoute
   '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
@@ -392,6 +401,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/'
     | '/api-config'
     | '/auth'
     | '/designers'
@@ -435,6 +445,7 @@ export interface FileRouteTypes {
     | '/api/v1/queue/$id/release'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/api-config'
     | '/auth'
     | '/designers'
@@ -478,6 +489,7 @@ export interface FileRouteTypes {
     | '/api/v1/queue/$id/release'
   id:
     | '__root__'
+    | '/'
     | '/api-config'
     | '/auth'
     | '/designers'
@@ -522,6 +534,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   ApiConfigRoute: typeof ApiConfigRoute
   AuthRoute: typeof AuthRoute
   DesignersRoute: typeof DesignersRoute
@@ -599,6 +612,13 @@ declare module '@tanstack/react-router' {
       path: '/api-config'
       fullPath: '/api-config'
       preLoaderRoute: typeof ApiConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/permits/': {
@@ -933,6 +953,7 @@ const ApiV1QueueRouteWithChildren = ApiV1QueueRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   ApiConfigRoute: ApiConfigRoute,
   AuthRoute: AuthRoute,
   DesignersRoute: DesignersRoute,
