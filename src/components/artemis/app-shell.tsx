@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 const primaryNav = [
-  { label: "Console", to: "/" },
+  { label: "Console", to: "/console" },
   { label: "New Request", to: "/request" },
   { label: "Designers", to: "/designers" },
   { label: "Sales Pipeline", to: "/sales" },
@@ -36,7 +36,7 @@ export function AppShell({ children, aside, title }: AppShellProps) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [email, setEmail] = useState<string | null>(null);
   const isActive = (to: string) =>
-    to === "/" || to === "/permits" ? pathname === to : pathname === to || pathname.startsWith(to + "/");
+    to === "/console" || to === "/permits" ? pathname === to : pathname === to || pathname.startsWith(to + "/");
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
