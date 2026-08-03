@@ -13,12 +13,15 @@ import { Route as WebhooksRouteImport } from './routes/webhooks'
 import { Route as SalesRouteImport } from './routes/sales'
 import { Route as RequestRouteImport } from './routes/request'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as DesignersRouteImport } from './routes/designers'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ApiConfigRouteImport } from './routes/api-config'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as PermitsIndexRouteImport } from './routes/permits.index'
 import { Route as ConsoleIndexRouteImport } from './routes/console.index'
+import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as PermitsTemplatesRouteImport } from './routes/permits.templates'
 import { Route as PermitsReportsRouteImport } from './routes/permits.reports'
@@ -72,6 +75,11 @@ const ReportsRoute = ReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DesignersRoute = DesignersRouteImport.update({
   id: '/designers',
   path: '/designers',
@@ -92,6 +100,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesIndexRoute = ServicesIndexRouteImport.update({
+  id: '/services/',
+  path: '/services/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PermitsIndexRoute = PermitsIndexRouteImport.update({
   id: '/permits/',
   path: '/permits/',
@@ -100,6 +113,11 @@ const PermitsIndexRoute = PermitsIndexRouteImport.update({
 const ConsoleIndexRoute = ConsoleIndexRouteImport.update({
   id: '/console/',
   path: '/console/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesSlugRoute = ServicesSlugRouteImport.update({
+  id: '/services/$slug',
+  path: '/services/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsIdRoute = ProjectsIdRouteImport.update({
@@ -270,6 +288,7 @@ export interface FileRoutesByFullPath {
   '/api-config': typeof ApiConfigRoute
   '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
+  '/login': typeof LoginRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
@@ -282,8 +301,10 @@ export interface FileRoutesByFullPath {
   '/permits/reports': typeof PermitsReportsRoute
   '/permits/templates': typeof PermitsTemplatesRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/services/$slug': typeof ServicesSlugRoute
   '/console/': typeof ConsoleIndexRoute
   '/permits/': typeof PermitsIndexRoute
+  '/services/': typeof ServicesIndexRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
   '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
   '/api/v1/jurisdictions': typeof ApiV1JurisdictionsRoute
@@ -314,6 +335,7 @@ export interface FileRoutesByTo {
   '/api-config': typeof ApiConfigRoute
   '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
+  '/login': typeof LoginRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
@@ -326,8 +348,10 @@ export interface FileRoutesByTo {
   '/permits/reports': typeof PermitsReportsRoute
   '/permits/templates': typeof PermitsTemplatesRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/services/$slug': typeof ServicesSlugRoute
   '/console': typeof ConsoleIndexRoute
   '/permits': typeof PermitsIndexRoute
+  '/services': typeof ServicesIndexRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
   '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
   '/api/v1/jurisdictions': typeof ApiV1JurisdictionsRoute
@@ -359,6 +383,7 @@ export interface FileRoutesById {
   '/api-config': typeof ApiConfigRoute
   '/auth': typeof AuthRoute
   '/designers': typeof DesignersRoute
+  '/login': typeof LoginRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/sales': typeof SalesRoute
@@ -371,8 +396,10 @@ export interface FileRoutesById {
   '/permits/reports': typeof PermitsReportsRoute
   '/permits/templates': typeof PermitsTemplatesRoute
   '/projects/$id': typeof ProjectsIdRoute
+  '/services/$slug': typeof ServicesSlugRoute
   '/console/': typeof ConsoleIndexRoute
   '/permits/': typeof PermitsIndexRoute
+  '/services/': typeof ServicesIndexRoute
   '/api/v1/design-requests': typeof ApiV1DesignRequestsRoute
   '/api/v1/jurisdiction-templates': typeof ApiV1JurisdictionTemplatesRoute
   '/api/v1/jurisdictions': typeof ApiV1JurisdictionsRoute
@@ -405,6 +432,7 @@ export interface FileRouteTypes {
     | '/api-config'
     | '/auth'
     | '/designers'
+    | '/login'
     | '/reports'
     | '/request'
     | '/sales'
@@ -417,8 +445,10 @@ export interface FileRouteTypes {
     | '/permits/reports'
     | '/permits/templates'
     | '/projects/$id'
+    | '/services/$slug'
     | '/console/'
     | '/permits/'
+    | '/services/'
     | '/api/v1/design-requests'
     | '/api/v1/jurisdiction-templates'
     | '/api/v1/jurisdictions'
@@ -449,6 +479,7 @@ export interface FileRouteTypes {
     | '/api-config'
     | '/auth'
     | '/designers'
+    | '/login'
     | '/reports'
     | '/request'
     | '/sales'
@@ -461,8 +492,10 @@ export interface FileRouteTypes {
     | '/permits/reports'
     | '/permits/templates'
     | '/projects/$id'
+    | '/services/$slug'
     | '/console'
     | '/permits'
+    | '/services'
     | '/api/v1/design-requests'
     | '/api/v1/jurisdiction-templates'
     | '/api/v1/jurisdictions'
@@ -493,6 +526,7 @@ export interface FileRouteTypes {
     | '/api-config'
     | '/auth'
     | '/designers'
+    | '/login'
     | '/reports'
     | '/request'
     | '/sales'
@@ -505,8 +539,10 @@ export interface FileRouteTypes {
     | '/permits/reports'
     | '/permits/templates'
     | '/projects/$id'
+    | '/services/$slug'
     | '/console/'
     | '/permits/'
+    | '/services/'
     | '/api/v1/design-requests'
     | '/api/v1/jurisdiction-templates'
     | '/api/v1/jurisdictions'
@@ -538,6 +574,7 @@ export interface RootRouteChildren {
   ApiConfigRoute: typeof ApiConfigRoute
   AuthRoute: typeof AuthRoute
   DesignersRoute: typeof DesignersRoute
+  LoginRoute: typeof LoginRoute
   ReportsRoute: typeof ReportsRoute
   RequestRoute: typeof RequestRoute
   SalesRoute: typeof SalesRoute
@@ -550,8 +587,10 @@ export interface RootRouteChildren {
   PermitsReportsRoute: typeof PermitsReportsRoute
   PermitsTemplatesRoute: typeof PermitsTemplatesRoute
   ProjectsIdRoute: typeof ProjectsIdRoute
+  ServicesSlugRoute: typeof ServicesSlugRoute
   ConsoleIndexRoute: typeof ConsoleIndexRoute
   PermitsIndexRoute: typeof PermitsIndexRoute
+  ServicesIndexRoute: typeof ServicesIndexRoute
   ApiV1DesignRequestsRoute: typeof ApiV1DesignRequestsRoute
   ApiV1JurisdictionTemplatesRoute: typeof ApiV1JurisdictionTemplatesRoute
   ApiV1JurisdictionsRoute: typeof ApiV1JurisdictionsRoute
@@ -593,6 +632,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/designers': {
       id: '/designers'
       path: '/designers'
@@ -621,6 +667,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services/': {
+      id: '/services/'
+      path: '/services'
+      fullPath: '/services/'
+      preLoaderRoute: typeof ServicesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/permits/': {
       id: '/permits/'
       path: '/permits'
@@ -633,6 +686,13 @@ declare module '@tanstack/react-router' {
       path: '/console'
       fullPath: '/console/'
       preLoaderRoute: typeof ConsoleIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/$slug': {
+      id: '/services/$slug'
+      path: '/services/$slug'
+      fullPath: '/services/$slug'
+      preLoaderRoute: typeof ServicesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/$id': {
@@ -957,6 +1017,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiConfigRoute: ApiConfigRoute,
   AuthRoute: AuthRoute,
   DesignersRoute: DesignersRoute,
+  LoginRoute: LoginRoute,
   ReportsRoute: ReportsRoute,
   RequestRoute: RequestRoute,
   SalesRoute: SalesRoute,
@@ -969,8 +1030,10 @@ const rootRouteChildren: RootRouteChildren = {
   PermitsReportsRoute: PermitsReportsRoute,
   PermitsTemplatesRoute: PermitsTemplatesRoute,
   ProjectsIdRoute: ProjectsIdRoute,
+  ServicesSlugRoute: ServicesSlugRoute,
   ConsoleIndexRoute: ConsoleIndexRoute,
   PermitsIndexRoute: PermitsIndexRoute,
+  ServicesIndexRoute: ServicesIndexRoute,
   ApiV1DesignRequestsRoute: ApiV1DesignRequestsRoute,
   ApiV1JurisdictionTemplatesRoute: ApiV1JurisdictionTemplatesRoute,
   ApiV1JurisdictionsRoute: ApiV1JurisdictionsRoute,
