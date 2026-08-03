@@ -10,15 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WebhooksRouteImport } from './routes/webhooks'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TechnologiesRouteImport } from './routes/technologies'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as SalesRouteImport } from './routes/sales'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RequestRouteImport } from './routes/request'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as DocsRouteImport } from './routes/docs'
 import { Route as DesignersRouteImport } from './routes/designers'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CareersRouteImport } from './routes/careers'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ApiReferenceRouteImport } from './routes/api-reference'
 import { Route as ApiConfigRouteImport } from './routes/api-config'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
@@ -68,14 +74,29 @@ const WebhooksRoute = WebhooksRouteImport.update({
   path: '/webhooks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TechnologiesRoute = TechnologiesRouteImport.update({
   id: '/technologies',
   path: '/technologies',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SalesRoute = SalesRouteImport.update({
   id: '/sales',
   path: '/sales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RequestRoute = RequestRouteImport.update({
@@ -88,9 +109,19 @@ const ReportsRoute = ReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsRoute = DocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DesignersRoute = DesignersRouteImport.update({
@@ -111,6 +142,11 @@ const CareersRoute = CareersRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiReferenceRoute = ApiReferenceRouteImport.update({
+  id: '/api-reference',
+  path: '/api-reference',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiConfigRoute = ApiConfigRouteImport.update({
@@ -335,15 +371,21 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/api-config': typeof ApiConfigRoute
+  '/api-reference': typeof ApiReferenceRoute
   '/auth': typeof AuthRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
   '/designers': typeof DesignersRoute
+  '/docs': typeof DocsRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
+  '/support': typeof SupportRoute
   '/technologies': typeof TechnologiesRoute
+  '/terms': typeof TermsRoute
   '/webhooks': typeof WebhooksRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/permits/$id': typeof PermitsIdRoute
@@ -390,15 +432,21 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/api-config': typeof ApiConfigRoute
+  '/api-reference': typeof ApiReferenceRoute
   '/auth': typeof AuthRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
   '/designers': typeof DesignersRoute
+  '/docs': typeof DocsRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
+  '/support': typeof SupportRoute
   '/technologies': typeof TechnologiesRoute
+  '/terms': typeof TermsRoute
   '/webhooks': typeof WebhooksRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/permits/$id': typeof PermitsIdRoute
@@ -446,15 +494,21 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/api-config': typeof ApiConfigRoute
+  '/api-reference': typeof ApiReferenceRoute
   '/auth': typeof AuthRoute
   '/careers': typeof CareersRoute
   '/contact': typeof ContactRoute
   '/designers': typeof DesignersRoute
+  '/docs': typeof DocsRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
+  '/support': typeof SupportRoute
   '/technologies': typeof TechnologiesRoute
+  '/terms': typeof TermsRoute
   '/webhooks': typeof WebhooksRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/permits/$id': typeof PermitsIdRoute
@@ -503,15 +557,21 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/api-config'
+    | '/api-reference'
     | '/auth'
     | '/careers'
     | '/contact'
     | '/designers'
+    | '/docs'
     | '/login'
+    | '/privacy'
     | '/reports'
     | '/request'
+    | '/reset-password'
     | '/sales'
+    | '/support'
     | '/technologies'
+    | '/terms'
     | '/webhooks'
     | '/blog/$slug'
     | '/permits/$id'
@@ -558,15 +618,21 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/api-config'
+    | '/api-reference'
     | '/auth'
     | '/careers'
     | '/contact'
     | '/designers'
+    | '/docs'
     | '/login'
+    | '/privacy'
     | '/reports'
     | '/request'
+    | '/reset-password'
     | '/sales'
+    | '/support'
     | '/technologies'
+    | '/terms'
     | '/webhooks'
     | '/blog/$slug'
     | '/permits/$id'
@@ -613,15 +679,21 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/api-config'
+    | '/api-reference'
     | '/auth'
     | '/careers'
     | '/contact'
     | '/designers'
+    | '/docs'
     | '/login'
+    | '/privacy'
     | '/reports'
     | '/request'
+    | '/reset-password'
     | '/sales'
+    | '/support'
     | '/technologies'
+    | '/terms'
     | '/webhooks'
     | '/blog/$slug'
     | '/permits/$id'
@@ -669,15 +741,21 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ApiConfigRoute: typeof ApiConfigRoute
+  ApiReferenceRoute: typeof ApiReferenceRoute
   AuthRoute: typeof AuthRoute
   CareersRoute: typeof CareersRoute
   ContactRoute: typeof ContactRoute
   DesignersRoute: typeof DesignersRoute
+  DocsRoute: typeof DocsRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
   ReportsRoute: typeof ReportsRoute
   RequestRoute: typeof RequestRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SalesRoute: typeof SalesRoute
+  SupportRoute: typeof SupportRoute
   TechnologiesRoute: typeof TechnologiesRoute
+  TermsRoute: typeof TermsRoute
   WebhooksRoute: typeof WebhooksRoute
   BlogSlugRoute: typeof BlogSlugRoute
   PermitsIdRoute: typeof PermitsIdRoute
@@ -715,6 +793,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WebhooksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/technologies': {
       id: '/technologies'
       path: '/technologies'
@@ -722,11 +807,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TechnologiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sales': {
       id: '/sales'
       path: '/sales'
       fullPath: '/sales'
       preLoaderRoute: typeof SalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/request': {
@@ -743,11 +842,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs': {
+      id: '/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof DocsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/designers': {
@@ -776,6 +889,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api-reference': {
+      id: '/api-reference'
+      path: '/api-reference'
+      fullPath: '/api-reference'
+      preLoaderRoute: typeof ApiReferenceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api-config': {
@@ -1176,15 +1296,21 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ApiConfigRoute: ApiConfigRoute,
+  ApiReferenceRoute: ApiReferenceRoute,
   AuthRoute: AuthRoute,
   CareersRoute: CareersRoute,
   ContactRoute: ContactRoute,
   DesignersRoute: DesignersRoute,
+  DocsRoute: DocsRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
   ReportsRoute: ReportsRoute,
   RequestRoute: RequestRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SalesRoute: SalesRoute,
+  SupportRoute: SupportRoute,
   TechnologiesRoute: TechnologiesRoute,
+  TermsRoute: TermsRoute,
   WebhooksRoute: WebhooksRoute,
   BlogSlugRoute: BlogSlugRoute,
   PermitsIdRoute: PermitsIdRoute,
