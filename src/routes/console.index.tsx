@@ -9,7 +9,7 @@ import {
   listProjects, getQueue, claimProject, getMe,
 } from "@/lib/artemis.functions";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/console/")({
   head: () => ({
     meta: [
       { title: "Console · Artemis Design Portal" },
