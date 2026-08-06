@@ -60,16 +60,19 @@ export async function readAgentSession(): Promise<ArtemisAgentSessionData | null
   try {
     const session = await getSession<ArtemisAgentSessionData>(config());
     const data = session.data;
-    if (!data?.artemisSessionId || !data.startedAt || !data.user?.user) return null;
+    if (!data?.artemisSessionId || !data.startedAt) return null;
     return {
       artemisSessionId: data.artemisSessionId,
       startedAt: data.startedAt,
-      user: data.user,
+      phoneStage: data.phoneStage ?? null,
+      user: data.user?.user ? data.user : null,
+      campaignId: data.campaignId ?? null,
     };
   } catch {
     return null;
   }
 }
+
 
 export async function writeAgentSession(data: ArtemisAgentSessionData): Promise<void> {
   await updateSession(config(), data);
