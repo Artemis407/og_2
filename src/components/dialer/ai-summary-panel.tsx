@@ -31,7 +31,7 @@ export function AiSummaryPanel() {
             <button
               type="button"
               onClick={() => setDemoMode(live ? "neutral" : "live")}
-              className="font-instrument text-[9px] uppercase tracking-[0.12em] text-gold hover:underline"
+              className="font-instrument text-[9px] uppercase tracking-[0.07em] text-gold hover:underline"
             >
               {live ? "Neutral" : "Live Example"}
             </button>
@@ -39,7 +39,7 @@ export function AiSummaryPanel() {
         }
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {!live ? (
           <p className="text-[12px] leading-relaxed text-muted-foreground">
             No summary yet. Once the conversation begins, sentiment, interests, objections, and the
@@ -78,7 +78,7 @@ export function AiSummaryPanel() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="font-instrument text-[9px] uppercase tracking-[0.12em] text-gold hover:underline"
+          className="font-instrument text-[9px] uppercase tracking-[0.07em] text-gold hover:underline"
         >
           View Full Summary
         </button>
@@ -142,7 +142,7 @@ export function AiSummaryPanel() {
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-sm border border-border bg-panel-raised p-3">
+    <section className="rounded-lg border border-border bg-panel-raised p-3">
       <h3 className="label-caps mb-1.5 text-gold">{title}</h3>
       <div className="text-[12.5px] leading-relaxed text-foreground">{children}</div>
     </section>

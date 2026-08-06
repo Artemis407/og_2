@@ -98,7 +98,7 @@ export function AppointmentDrawer({
 
         {confirmed ? (
           <div className="p-5">
-            <div className="rounded-sm border border-live/45 bg-live/10 p-5 text-center">
+            <div className="rounded-lg border border-live/45 bg-live/10 p-5 text-center">
               <span className="mx-auto grid size-10 place-items-center rounded-full bg-live/20 text-live">
                 <Check className="size-5" />
               </span>
@@ -107,7 +107,7 @@ export function AppointmentDrawer({
                 {confirmed.dateLabel} at {confirmed.time} with {territoryRep.name}
               </p>
             </div>
-            <dl className="mt-4 rounded-sm border border-border bg-panel-raised p-3">
+            <dl className="mt-4 rounded-lg border border-border bg-panel-raised p-3">
               <MetaRow label="Customer" value={lead.name} />
               <MetaRow label="Phone" value={lead.phone} />
               <MetaRow label="Email" value={lead.email} />
@@ -148,7 +148,7 @@ export function AppointmentDrawer({
                   <button
                     type="button"
                     onClick={() => setView(view === "month" ? "week" : "month")}
-                    className="rounded-sm border border-border bg-panel-raised px-2 py-1 font-instrument text-[10px] uppercase tracking-[0.12em] text-muted-foreground hover:text-gold"
+                    className="rounded-lg border border-border bg-panel-raised px-2 py-1 font-instrument text-[10px] uppercase tracking-[0.07em] text-muted-foreground hover:text-gold"
                   >
                     {view === "month" ? "Week view" : "Month view"}
                   </button>
@@ -156,7 +156,7 @@ export function AppointmentDrawer({
                     type="button"
                     aria-label="Previous"
                     onClick={() => shift(-1)}
-                    className="grid size-7 place-items-center rounded-sm border border-border bg-panel-raised text-muted-foreground hover:text-gold"
+                    className="grid size-7 place-items-center rounded-lg border border-border bg-panel-raised text-muted-foreground hover:text-gold"
                   >
                     <ChevronLeft className="size-3.5" />
                   </button>
@@ -164,7 +164,7 @@ export function AppointmentDrawer({
                     type="button"
                     aria-label="Next"
                     onClick={() => shift(1)}
-                    className="grid size-7 place-items-center rounded-sm border border-border bg-panel-raised text-muted-foreground hover:text-gold"
+                    className="grid size-7 place-items-center rounded-lg border border-border bg-panel-raised text-muted-foreground hover:text-gold"
                   >
                     <ChevronRight className="size-3.5" />
                   </button>
@@ -192,7 +192,7 @@ export function AppointmentDrawer({
                         setSelectedSlot(null);
                       }}
                       className={cn(
-                        "aspect-square rounded-sm border text-[12px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "aspect-square rounded-lg border text-[12px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         past
                           ? "border-transparent text-muted-foreground/40"
                           : selected
@@ -222,7 +222,7 @@ export function AppointmentDrawer({
                           aria-pressed={selectedSlot === s}
                           onClick={() => setSelectedSlot(s)}
                           className={cn(
-                            "rounded-sm border py-2 font-instrument text-[11px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            "rounded-lg border py-2 font-instrument text-[11px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                             unavailable
                               ? "border-border/60 text-muted-foreground/40 line-through"
                               : selectedSlot === s
@@ -244,7 +244,7 @@ export function AppointmentDrawer({
             </div>
 
             <aside className="space-y-3">
-              <div className="rounded-sm border border-border bg-panel-raised p-3">
+              <div className="rounded-lg border border-border bg-panel-raised p-3">
                 <div className="label-caps mb-1.5 flex items-center gap-1.5">
                   <User className="size-3" /> Territory rep
                 </div>
@@ -252,13 +252,13 @@ export function AppointmentDrawer({
                 <div className="text-[11.5px] text-muted-foreground">{territoryRep.role}</div>
                 <div className="mt-2 flex items-center gap-1.5">
                   <StatusDot tone="live" />
-                  <span className="font-instrument text-[10px] uppercase tracking-[0.12em] text-live">
+                  <span className="font-instrument text-[10px] uppercase tracking-[0.07em] text-live">
                     Accepting bookings
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-sm border border-border bg-panel-raised p-3">
+              <div className="rounded-lg border border-border bg-panel-raised p-3">
                 <div className="label-caps mb-1.5 flex items-center gap-1.5">
                   <MapPin className="size-3" /> Customer
                 </div>
@@ -270,7 +270,7 @@ export function AppointmentDrawer({
                 </dl>
               </div>
 
-              <div className="rounded-sm border border-border bg-panel-raised p-3">
+              <div className="rounded-lg border border-border bg-panel-raised p-3">
                 <div className="label-caps mb-1.5">Selected</div>
                 <div className="text-[13px] text-foreground">
                   {selectedDay ? dateLabel(selectedDay) : "No date"}

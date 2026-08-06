@@ -30,14 +30,14 @@ export function StatusBar() {
         <span className="label-caps">Dialer Status</span>
         <span
           className={cn(
-            "flex items-center gap-1.5 rounded-sm border px-2 py-1",
+            "flex items-center gap-1.5 rounded-lg border px-2 py-1",
             connected ? "border-live/45 bg-live/10" : "border-border bg-panel-raised",
           )}
         >
           <StatusDot tone={connected ? "live" : "idle"} />
           <span
             className={cn(
-              "font-instrument text-[10px] uppercase tracking-[0.12em]",
+              "font-instrument text-[10px] uppercase tracking-[0.07em]",
               connected ? "text-live" : "text-muted-foreground",
             )}
           >

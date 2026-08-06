@@ -67,7 +67,7 @@ export function CockpitHeader() {
         <Waveform active={live && !onHold} bars={34} tone={live ? "live" : "gold"} />
         <div
           className={cn(
-            "flex shrink-0 items-center gap-2 rounded-sm border px-2.5 py-1",
+            "flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1",
             live && !onHold
               ? "border-live/45 bg-live/10"
               : "border-border bg-panel-raised",
@@ -76,7 +76,7 @@ export function CockpitHeader() {
           <StatusDot tone={live && !onHold ? "live" : onHold ? "warn" : "idle"} />
           <span
             className={cn(
-              "font-instrument text-[10px] uppercase tracking-[0.14em]",
+              "font-instrument text-[10px] uppercase tracking-[0.08em]",
               live && !onHold ? "text-live" : "text-muted-foreground",
             )}
           >
@@ -145,7 +145,7 @@ export function CockpitHeader() {
                 aria-pressed={lines === n}
                 onClick={() => setLines(n)}
                 className={cn(
-                  "size-7 rounded-sm border font-instrument text-[11px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "size-7 rounded-lg border font-instrument text-[11px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   lines === n
                     ? "border-gold/60 bg-gold/15 text-gold"
                     : "border-border bg-panel-raised text-muted-foreground hover:text-foreground",

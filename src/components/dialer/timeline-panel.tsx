@@ -43,13 +43,13 @@ export function TimelinePanel() {
           <button
             type="button"
             onClick={() => setAllOpen(true)}
-            className="font-instrument text-[10px] uppercase tracking-[0.12em] text-gold hover:underline"
+            className="font-instrument text-[10px] uppercase tracking-[0.07em] text-gold hover:underline"
           >
             View All Activity
           </button>
         }
       />
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
         <TimelineList />
       </div>
 
@@ -78,7 +78,7 @@ export function TimelineList({ expanded = false }: { expanded?: boolean }) {
 
   if (events.length === 0) {
     return (
-      <p className="text-[12px] leading-relaxed text-muted-foreground">
+      <p className="text-[13px] leading-[1.65] text-muted-foreground">
         No activity recorded yet.{" "}
         {callStatus === "idle"
           ? "Start dialing, send a message, or set a disposition and events will appear here."
@@ -89,37 +89,43 @@ export function TimelineList({ expanded = false }: { expanded?: boolean }) {
 
   return (
     <>
-      <ol className={cn("space-y-1.5", expanded && "space-y-2")}>
+      <ol className={cn("space-y-2", expanded && "space-y-2.5")}>
         {events.map((e) => {
           const Icon = KIND_ICON[e.kind] ?? Tag;
           return (
             <li
               key={e.id}
-              className="flex animate-fade-up items-start gap-2.5 rounded-sm border border-border bg-panel-raised p-2"
+              className="group/event hover-lift flex animate-fade-up items-start gap-3 rounded-xl border border-border panel-raised-surface p-3 hover:border-gold/20"
             >
               <span
                 className={cn(
-                  "mt-0.5 grid size-6 shrink-0 place-items-center rounded-sm border",
+                  "mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg border",
                   e.kind === "disposition"
-                    ? "border-gold/40 bg-gold/10 text-gold"
-                    : "border-live/35 bg-live/10 text-live",
+                    ? "border-gold/35 bg-gold/10 text-gold"
+                    : e.kind === "appointment"
+                      ? "border-gold/25 bg-gold/[0.07] text-gold-soft"
+                      : "border-live/30 bg-live/10 text-live",
                 )}
               >
-                <Icon className="size-3" />
+                <Icon className="size-3.5" strokeWidth={1.75} />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-[12.5px] text-foreground">{e.title}</span>
+                  <span className="truncate text-[13px] font-medium text-foreground">{e.title}</span>
                   <button
                     type="button"
                     onClick={() => setDetail(e)}
-                    className="shrink-0 font-instrument text-[9px] uppercase tracking-[0.12em] text-gold hover:underline"
+                    className="shrink-0 font-instrument text-[9.5px] uppercase tracking-[0.07em] text-gold opacity-0 transition-opacity hover:underline focus-visible:opacity-100 group-hover/event:opacity-100 md:opacity-60"
                   >
                     View
                   </button>
                 </div>
-                <p className="truncate text-[11.5px] text-muted-foreground">{e.detail}</p>
-                <span className="label-caps">{e.at}</span>
+                <p className="mt-0.5 truncate text-[12px] leading-relaxed text-muted-foreground">
+                  {e.detail}
+                </p>
+                <span className="mt-1 block font-numeric text-[10px] text-muted-foreground/70">
+                  {e.at}
+                </span>
               </div>
             </li>
           );
@@ -133,7 +139,7 @@ export function TimelineList({ expanded = false }: { expanded?: boolean }) {
             <DialogTitle className="font-display text-lg">{detail?.title}</DialogTitle>
             <DialogDescription>{detail?.at}</DialogDescription>
           </DialogHeader>
-          <p className="rounded-sm border border-border bg-panel-raised p-3 text-[12.5px] leading-relaxed text-foreground">
+          <p className="rounded-lg border border-border bg-panel-raised p-3 text-[12.5px] leading-relaxed text-foreground">
             {detail?.detail}
           </p>
           <DialogFooter>
@@ -156,7 +162,7 @@ export function LiveBadge({ active }: { active: boolean }) {
       <StatusDot tone={active ? "live" : "idle"} />
       <span
         className={cn(
-          "font-instrument text-[9px] uppercase tracking-[0.14em]",
+          "font-instrument text-[9px] uppercase tracking-[0.08em]",
           active ? "text-live" : "text-muted-foreground",
         )}
       >
