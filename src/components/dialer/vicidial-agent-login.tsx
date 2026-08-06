@@ -52,9 +52,11 @@ export function VicidialAgentLoginForm() {
       className="mt-5 space-y-3"
       onSubmit={(event) => {
         event.preventDefault();
+        if (mutation.isPending || !ready) return;
         setError(null);
         mutation.mutate({ user: user.trim(), password });
       }}
+
     >
       <div className="space-y-1.5">
         <Label htmlFor="vicidial-user" className="label-caps">
