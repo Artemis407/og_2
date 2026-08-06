@@ -13,7 +13,7 @@ import {
 
 import { FULL_REPORT } from "@/lib/dialer/data";
 import { useDialer } from "@/lib/dialer/store";
-import { geocodeAddress, useGoogleMapsReady } from "@/lib/dialer/google-maps";
+import { useGoogleMapsReady } from "@/lib/dialer/google-maps";
 import { DemoTag, MetaRow, ToolButton } from "./primitives";
 import { AddressAutocomplete } from "./address-autocomplete";
 import { PropertyMap, type MapHandle } from "./property-map";
@@ -36,7 +36,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 const FALLBACK_CENTER = { lat: 33.4484, lng: -112.074 };
 
 export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "street" }) {
-  const { lead, selectedProperty, propertyIntel, selectProperty } = useDialer();
+  const { lead, selectedProperty, propertyIntel, selectProperty, effectiveAddress, resolveEffectiveAddress } =
+    useDialer();
   const [zoom, setZoom] = useState(19);
   const [satellite, setSatellite] = useState(true);
   const [labels, setLabels] = useState(true);
@@ -52,22 +53,11 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
     setStreet(mode === "street");
   }, [mode]);
 
-  /* Resolve the lead's stored address to coordinates the first time. */
+  /* Resolve the effective address to coordinates once per address. */
   useEffect(() => {
-    if (selectedProperty || !mapsReady) return;
-    let cancelled = false;
-    void (async () => {
-      try {
-        const geo = await geocodeAddress(lead.addressQuery);
-        if (!cancelled && geo) selectProperty(geo);
-      } catch {
-        /* fallback placeholder stays visible */
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [lead.addressQuery, selectedProperty, selectProperty, mapsReady]);
+    if (!mapsReady) return;
+    resolveEffectiveAddress();
+  }, [mapsReady, effectiveAddress, resolveEffectiveAddress]);
 
   const center = selectedProperty
     ? { lat: selectedProperty.lat, lng: selectedProperty.lng }
@@ -87,7 +77,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
     <div className="flex min-h-0 flex-1 flex-col gap-2 p-2.5">
       <div className="flex flex-wrap items-center gap-2">
         <AddressAutocomplete
-          value={selectedProperty?.formattedAddress ?? lead.addressQuery}
+          value={selectedProperty?.formattedAddress ?? effectiveAddress}
           onSelect={(p) => {
             selectProperty(p);
             setStreet(false);
@@ -225,7 +215,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
         {labels ? (
           <div className="pointer-events-none absolute left-3 top-3 max-w-[60%] truncate rounded-lg border border-border bg-background/80 px-2 py-1 font-instrument text-[10px] uppercase tracking-[0.07em] text-foreground backdrop-blur">
             {street ? "Street View" : satellite ? "Satellite" : "Map"} ·{" "}
-            {selectedProperty?.formattedAddress ?? lead.address}
+            {selectedProperty?.formattedAddress ?? effectiveAddress}
           </div>
         ) : null}
 
