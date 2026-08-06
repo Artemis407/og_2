@@ -1,0 +1,112 @@
+import { useState } from "react";
+import { CalendarDays, ChevronLeft, ChevronRight, PhoneOff } from "lucide-react";
+
+import { useDialer } from "@/lib/dialer/store";
+import { StatusDot, ToolButton, Waveform } from "./primitives";
+import { AppointmentDrawer } from "./appointment-drawer";
+import { cn } from "@/lib/utils";
+
+export function StatusBar() {
+  const {
+    callStatus,
+    lines,
+    callsToday,
+    lead,
+    leadIndex,
+    leads,
+    getNextLead,
+    getPreviousLead,
+    endCall,
+    recording,
+    onHold,
+    appointmentsToday,
+    openComingSoon,
+  } = useDialer();
+  const [apptOpen, setApptOpen] = useState(false);
+
+  const connected = callStatus === "connected";
+
+  return (
+    <footer className="flex h-12 shrink-0 items-center gap-4 border-t border-border bg-panel px-4">
+      <div className="flex shrink-0 items-center gap-2">
+        <span className="label-caps">Dialer Status</span>
+        <span
+          className={cn(
+            "flex items-center gap-1.5 rounded-sm border px-2 py-1",
+            connected ? "border-live/45 bg-live/10" : "border-border bg-panel-raised",
+          )}
+        >
+          <StatusDot tone={connected ? "live" : "idle"} />
+          <span
+            className={cn(
+              "font-instrument text-[10px] uppercase tracking-[0.12em]",
+              connected ? "text-live" : "text-muted-foreground",
+            )}
+          >
+            {connected ? "Connected" : callStatus === "dialing" ? "Dialing" : "Standby"}
+          </span>
+        </span>
+      </div>
+
+      <dl className="flex shrink-0 items-center gap-4 border-l border-border pl-4">
+        <Metric label="Active Lines" value={`${connected ? lines : 0} / ${lines}`} />
+        <Metric label="Calls Today" value={String(callsToday)} />
+        <Metric label="Call Rank" value={lead.rank} />
+        <Metric label="Attempt" value={`#${lead.attempt}`} />
+        <Metric label="Last Contact" value={lead.lastContact} />
+        <Metric label="Lead" value={`${leadIndex + 1} of ${leads.length}`} />
+      </dl>
+
+      <div className="flex min-w-0 flex-1 items-center justify-center gap-3">
+        <Waveform active={recording && !onHold} bars={30} tone="live" />
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2">
+        <ToolButton onClick={getPreviousLead} title="Previous lead">
+          <ChevronLeft className="size-3.5" /> Previous
+        </ToolButton>
+        <ToolButton
+          tone="danger"
+          onClick={endCall}
+          disabled={callStatus === "idle" || callStatus === "ended"}
+        >
+          <PhoneOff className="size-3.5" /> End Call
+        </ToolButton>
+        <ToolButton onClick={getNextLead} title="Next lead">
+          Next <ChevronRight className="size-3.5" />
+        </ToolButton>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2 border-l border-border pl-4">
+        <div>
+          <span className="label-caps">Appointments Today</span>
+          <div className="font-instrument text-[13px] text-gold">{appointmentsToday}</div>
+        </div>
+        <ToolButton onClick={() => setApptOpen(true)} tone="gold">
+          <CalendarDays className="size-3.5" /> Book
+        </ToolButton>
+        <ToolButton
+          onClick={() =>
+            openComingSoon(
+              "Team Calendar",
+              "A full week/month calendar across every rep is planned. The booking flow for the active lead is live today.",
+            )
+          }
+        >
+          View Calendar
+        </ToolButton>
+      </div>
+
+      <AppointmentDrawer open={apptOpen} onOpenChange={setApptOpen} />
+    </footer>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="shrink-0">
+      <dt className="label-caps">{label}</dt>
+      <dd className="font-instrument text-[12px] text-foreground">{value}</dd>
+    </div>
+  );
+}
