@@ -53,23 +53,30 @@ export function RightRail() {
           icon={<UserRound className="size-3.5" />}
           right={<DemoTag>Demo</DemoTag>}
         />
-        <div className="p-3">
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-gold/30 bg-gold/10 font-instrument text-[13px] text-gold">
+        <div className="p-4">
+          <div className="flex items-center gap-3.5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-gold/25 bg-gold/[0.08] font-display text-[15px] font-medium text-gold shadow-raised">
               {lead.name
                 .split(" ")
                 .map((p) => p[0])
                 .join("")}
             </span>
             <div className="min-w-0">
-              <div className="truncate font-display text-[15px] text-foreground">{lead.name}</div>
-              <div className="truncate text-[11.5px] text-muted-foreground">
-                {lead.city}, {lead.state} · Score {lead.score}
+              <div className="truncate font-display text-[17px] font-medium tracking-[-0.01em] text-foreground">
+                {lead.name}
+              </div>
+              <div className="mt-0.5 flex items-center gap-2 truncate text-[12px] text-muted-foreground">
+                <span className="truncate">
+                  {lead.city}, {lead.state}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-live/25 bg-live/10 px-2 py-0.5 font-numeric text-[10px] text-live">
+                  {lead.score}
+                </span>
               </div>
             </div>
           </div>
 
-          <dl className="mt-3 border-t border-border pt-2">
+          <dl className="mt-4 divide-y divide-border/60 border-t border-border pt-1">
             <MetaRow label="Phone" value={lead.phone} />
             <MetaRow label="Alt" value={lead.altPhone} />
             <MetaRow label="Email" value={lead.email} />
@@ -78,18 +85,18 @@ export function RightRail() {
             <MetaRow label="Best time" value={lead.bestTime} />
           </dl>
 
-          <div className="mt-2 flex flex-wrap gap-1">
+          <div className="mt-3.5 flex flex-wrap gap-1.5">
             {lead.tags.map((t) => (
               <span
                 key={t}
-                className="rounded-lg border border-border bg-panel-raised px-1.5 py-0.5 font-instrument text-[9px] uppercase tracking-[0.1em] text-muted-foreground"
+                className="rounded-md border border-border panel-raised-surface px-2 py-0.5 font-instrument text-[9.5px] uppercase tracking-[0.07em] text-muted-foreground"
               >
                 {t}
               </span>
             ))}
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-1.5">
+          <div className="mt-4 grid grid-cols-2 gap-2">
             <ToolButton onClick={() => sendSMS("Savings summary link delivered")}>
               <MessageSquare className="size-3.5" /> SMS
             </ToolButton>
@@ -106,7 +113,7 @@ export function RightRail() {
       {/* Journey */}
       <Panel className="shrink-0">
         <PanelHeader title="Customer Journey" />
-        <ol className="p-3">
+        <ol className="p-4">
           {JOURNEY_STAGES.map((stage, i) => {
             const done = i < stageIndex;
             const current = i === stageIndex;
@@ -115,7 +122,7 @@ export function RightRail() {
                 <div className="flex flex-col items-center">
                   <span
                     className={cn(
-                      "grid size-5 shrink-0 place-items-center rounded-full border text-[10px]",
+                      "press grid size-6 shrink-0 place-items-center rounded-full border font-numeric text-[10px]",
                       done
                         ? "border-live/60 bg-live/15 text-live"
                         : current
@@ -135,7 +142,7 @@ export function RightRail() {
                 <div className="pb-0.5">
                   <div
                     className={cn(
-                      "text-[12.5px]",
+                      "text-[13px] font-medium",
                       current ? "text-gold" : done ? "text-foreground" : "text-muted-foreground",
                     )}
                   >
