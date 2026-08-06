@@ -173,7 +173,7 @@ export function SidebarCallControls({ railCollapsed }: { railCollapsed: boolean 
           <TooltipTrigger asChild>
             <button
               type="button"
-              onClick={() => setDispoOpen(false) || startDialing()}
+              onClick={startDialing}
               className="press grid h-9 w-full place-items-center rounded-[10px] border border-gold/40 bg-gradient-to-b from-gold/[0.16] to-gold/[0.07] text-gold outline-none hover:border-gold/60 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
             >
               <Phone className="size-4" />
