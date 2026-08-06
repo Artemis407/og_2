@@ -60,7 +60,7 @@ function LoginPage() {
         </div>
 
 
-        <div className="rounded-md border border-border bg-panel p-6 shadow-panel">
+        <div className="rounded-xl border border-border bg-panel/75 p-6 shadow-panel backdrop-blur-md">
           <div className="label-caps">Select access</div>
           <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
             This prototype does not require credentials. Real authentication will slot into these two
