@@ -152,7 +152,7 @@ export function PropertyIntelligenceCard({
                     size="sm"
                     variant="outline"
                     onClick={onOpenReport}
-                    className="press h-8 w-full rounded-lg border-gold/40 bg-gold/12 font-instrument text-[10px] uppercase tracking-[0.07em] text-gold shadow-raised hover:border-gold/60 hover:bg-gold/20 active:scale-[0.985]"
+                    className="press h-8 w-full rounded-lg border-gold/40 bg-gold/12 text-[11px] font-medium text-gold shadow-raised hover:border-gold/60 hover:bg-gold/20 active:scale-[0.985]"
                   >
                     View Full Report
                   </Button>

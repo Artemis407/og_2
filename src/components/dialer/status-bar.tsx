@@ -25,19 +25,19 @@ export function StatusBar() {
   const connected = callStatus === "connected";
 
   return (
-    <footer className="flex h-12 shrink-0 items-center gap-4 border-t border-border bg-panel px-4">
+    <footer className="flex h-12 shrink-0 items-center gap-4 border-t border-border bg-[#101317] px-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
       <div className="flex shrink-0 items-center gap-2">
         <span className="label-caps">Dialer Status</span>
         <span
           className={cn(
-            "flex items-center gap-1.5 rounded-lg border px-2 py-1",
-            connected ? "border-live/45 bg-live/10" : "border-border bg-panel-raised",
+            "flex items-center gap-1.5 rounded-full border px-2.5 py-1",
+            connected ? "border-live/40 bg-live/[0.09]" : "border-border/80 bg-white/[0.025]",
           )}
         >
           <StatusDot tone={connected ? "live" : "idle"} />
           <span
             className={cn(
-              "font-instrument text-[10px] uppercase tracking-[0.07em]",
+              "text-[11px] font-medium",
               connected ? "text-live" : "text-muted-foreground",
             )}
           >
@@ -77,7 +77,7 @@ export function StatusBar() {
       <div className="flex shrink-0 items-center gap-2 border-l border-border pl-4">
         <div className="hidden 2xl:block">
           <span className="label-caps">Appts Today</span>
-          <div className="font-instrument text-[13px] text-gold">{appointmentsToday}</div>
+          <div className="font-numeric text-[15px] font-semibold text-gold">{appointmentsToday}</div>
         </div>
         <ToolButton onClick={() => setApptOpen(true)} tone="gold">
           <CalendarDays className="size-3.5" /> Book
@@ -103,7 +103,7 @@ function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="shrink-0">
       <dt className="label-caps">{label}</dt>
-      <dd className="font-instrument text-[12px] text-foreground">{value}</dd>
+      <dd className="font-numeric text-[12.5px] text-foreground">{value}</dd>
     </div>
   );
 }

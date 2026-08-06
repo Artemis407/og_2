@@ -89,7 +89,7 @@ export function RightRail() {
             {lead.tags.map((t) => (
               <span
                 key={t}
-                className="rounded-md border border-border panel-raised-surface px-2 py-0.5 font-instrument text-[9.5px] uppercase tracking-[0.07em] text-muted-foreground"
+                className="rounded-md border border-border panel-raised-surface px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
               >
                 {t}
               </span>
@@ -206,7 +206,7 @@ export function RightRail() {
             <button
               type="button"
               onClick={() => setNotesOpen(true)}
-              className="font-instrument text-[10px] uppercase tracking-[0.07em] text-gold hover:underline"
+              className="text-[11px] font-medium text-gold hover:underline"
             >
               View All Notes
             </button>
@@ -385,7 +385,7 @@ export function RightRail() {
                     <button
                       type="button"
                       onClick={() => deleteNote(n.id)}
-                      className="font-instrument text-[10px] uppercase tracking-[0.07em] text-destructive hover:underline"
+                      className="text-[11px] font-medium text-destructive hover:underline"
                     >
                       Delete
                     </button>

@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { ChevronRight, PanelLeftClose } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -18,14 +19,7 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section
-      className={cn(
-        "flex min-h-0 flex-col rounded-xl border border-border bg-panel shadow-panel",
-        className,
-      )}
-    >
-      {children}
-    </section>
+    <section className={cn("panel flex min-h-0 flex-col", className)}>{children}</section>
   );
 }
 
@@ -48,8 +42,8 @@ export function PanelHeader({
       )}
     >
       <div className="flex min-w-0 items-center gap-2.5">
-        {icon ? <span className="text-gold/75">{icon}</span> : null}
-        <h2 className="truncate font-display text-[12.5px] font-medium tracking-[-0.005em] text-foreground/85">
+        {icon ? <span className="text-gold/70">{icon}</span> : null}
+        <h2 className="truncate text-[13px] font-medium tracking-[-0.005em] text-foreground/90">
           {title}
         </h2>
       </div>
@@ -57,6 +51,124 @@ export function PanelHeader({
     </header>
   );
 }
+
+/** Persisted collapse state for a workspace panel. */
+export function usePanelCollapse(storageKey: string, initial = false) {
+  const key = `artemis.panel.${storageKey}`;
+  const [collapsed, setCollapsed] = useState(initial);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (raw !== null) setCollapsed(raw === "1");
+    } catch {
+      /* ignore */
+    }
+  }, [key]);
+
+  const toggle = useCallback(() => {
+    setCollapsed((c) => {
+      const next = !c;
+      try {
+        window.localStorage.setItem(key, next ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  }, [key]);
+
+  return [collapsed, toggle] as const;
+}
+
+/** Small, refined square control used in panel headers. */
+export function IconControl({
+  children,
+  onClick,
+  label,
+  active,
+  className,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  label: string;
+  active?: boolean;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={label}
+      aria-label={label}
+      className={cn(
+        "press grid size-6 place-items-center rounded-md border text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
+        active
+          ? "border-gold/45 bg-gold/10 text-gold"
+          : "border-border/70 bg-white/[0.02] hover:border-border",
+        className,
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+/**
+ * A workspace panel that can collapse into a slim vertical rail,
+ * freeing horizontal space without removing the feature.
+ */
+export function CollapsiblePanel({
+  storageKey,
+  title,
+  icon,
+  right,
+  className,
+  children,
+}: {
+  storageKey: string;
+  title: string;
+  icon?: ReactNode;
+  right?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
+  const [collapsed, toggle] = usePanelCollapse(storageKey);
+
+  if (collapsed) {
+    return (
+      <Panel className="w-10 shrink-0 items-center gap-3 py-2.5 transition-[width] duration-[220ms] ease-[var(--ease-out-expo)]">
+        <IconControl label={`Expand ${title}`} onClick={toggle}>
+          <ChevronRight className="size-3.5" />
+        </IconControl>
+        {icon ? <span className="text-gold/70">{icon}</span> : null}
+        <span className="mt-1 select-none text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground [writing-mode:vertical-rl]">
+          {title}
+        </span>
+      </Panel>
+    );
+  }
+
+  return (
+    <Panel className={cn("transition-[width] duration-[220ms] ease-[var(--ease-out-expo)]", className)}>
+      <PanelHeader
+        title={title}
+        icon={icon}
+        right={
+          <>
+            {right}
+            <IconControl label={`Collapse ${title}`} onClick={toggle}>
+              <PanelLeftClose className="size-3.5" />
+            </IconControl>
+          </>
+        }
+      />
+      {children}
+    </Panel>
+  );
+}
+
+
 
 export function StatusDot({
   tone = "idle",
@@ -95,7 +207,7 @@ export function MetaRow({ label, value }: { label: string; value: ReactNode }) {
 
 export function DemoTag({ children = "Demo data" }: { children?: ReactNode }) {
   return (
-    <span className="rounded-lg border border-border px-1.5 py-0.5 font-instrument text-[9px] uppercase tracking-[0.08em] text-muted-foreground">
+    <span className="rounded-lg border border-border px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
       {children}
     </span>
   );
@@ -123,7 +235,7 @@ export function ToolButton({
 }) {
   const tones = {
     default:
-      "border-border panel-raised-surface text-foreground/90 hover:border-gold/35 hover:text-gold hover:shadow-raised",
+      "border-border/80 panel-raised-surface text-foreground/85 hover:border-border hover:text-foreground hover:shadow-raised",
     gold: "border-gold/45 bg-gold/10 text-gold hover:bg-gold/16 hover:border-gold/60 hover:shadow-raised",
     danger:
       "border-destructive/45 bg-destructive/10 text-destructive hover:bg-destructive/18 hover:border-destructive/60",
@@ -137,7 +249,7 @@ export function ToolButton({
       disabled={disabled}
       aria-pressed={ariaPressed}
       className={cn(
-        "press inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 font-instrument text-[10.5px] uppercase tracking-[0.07em] outline-none active:translate-y-[0.5px] active:scale-[0.985] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:active:translate-y-0 disabled:active:scale-100",
+        "press inline-flex items-center justify-center gap-1.5 rounded-[10px] border px-3 py-2 text-[11.5px] font-medium tracking-[0.005em] outline-none active:translate-y-[0.5px] active:scale-[0.985] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:active:translate-y-0 disabled:active:scale-100",
         tones[tone],
         active && "border-gold/70 bg-gold/15 text-gold",
         className,
@@ -206,7 +318,7 @@ export function ComingSoonDialog({
           <DialogTitle className="font-display text-xl">{title}</DialogTitle>
           <DialogDescription className="text-[13px] leading-relaxed">{body}</DialogDescription>
         </DialogHeader>
-        <div className="rounded-lg border border-border panel-raised-surface p-3.5 font-instrument text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+        <div className="rounded-lg border border-border panel-raised-surface p-3.5 text-[11px] font-medium text-muted-foreground">
           Status · Coming soon
         </div>
         <DialogFooter>

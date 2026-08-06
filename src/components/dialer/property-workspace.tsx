@@ -103,7 +103,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-panel-raised px-2.5 py-1.5 font-instrument text-[10px] uppercase tracking-[0.07em] text-foreground transition-colors hover:border-gold/40 hover:text-gold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="press inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-border/80 bg-white/[0.03] px-3 text-[12px] font-medium text-foreground/90 shadow-raised hover:border-border hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Layers className="size-3.5" /> Layers
               </button>
@@ -213,7 +213,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
         ) : null}
 
         {labels ? (
-          <div className="pointer-events-none absolute left-3 top-3 max-w-[60%] truncate rounded-lg border border-border bg-background/80 px-2 py-1 font-instrument text-[10px] uppercase tracking-[0.07em] text-foreground backdrop-blur">
+          <div className="pointer-events-none absolute left-3 top-3 max-w-[60%] truncate rounded-lg border border-border bg-background/80 px-2 py-1 text-[11px] font-medium text-foreground backdrop-blur">
             {street ? "Street View" : satellite ? "Satellite" : "Map"} ·{" "}
             {selectedProperty?.formattedAddress ?? effectiveAddress}
           </div>
@@ -249,7 +249,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
                   className="rounded-lg border border-border bg-panel-raised px-3 py-2.5 text-[12.5px] text-foreground"
                 >
                   {o}
-                  <span className="ml-2 font-instrument text-[9px] uppercase tracking-[0.08em] text-muted-foreground">
+                  <span className="ml-2 text-[11px] font-medium text-muted-foreground">
                     Coming soon
                   </span>
                 </div>
@@ -349,7 +349,7 @@ export function FullReportDialog({ open, onClose }: { open: boolean; onClose: ()
           </div>
         </ScrollArea>
         <DialogFooter className="sm:justify-between">
-          <span className="flex items-center gap-1.5 font-instrument text-[10px] uppercase tracking-[0.07em] text-muted-foreground">
+          <span className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
             <ExternalLink className="size-3" /> Public sources are simulated
           </span>
           <Button onClick={onClose} className="bg-gold text-primary-foreground hover:bg-gold-soft">

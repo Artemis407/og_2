@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Captions } from "lucide-react";
 
 import { useDialer } from "@/lib/dialer/store";
-import { Panel, PanelHeader } from "./primitives";
+import { CollapsiblePanel } from "./primitives";
 import { LiveBadge } from "./timeline-panel";
 import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
@@ -16,24 +16,25 @@ export function TranscriptPanel() {
   }, [transcript, autoScroll]);
 
   return (
-    <Panel className="min-w-0 flex-1">
-      <PanelHeader
-        title="Live Transcript"
-        icon={<Captions className="size-3.5" />}
-        right={
-          <span className="flex items-center gap-2.5">
-            <LiveBadge active={isLive} />
-            <label className="flex items-center gap-1.5 font-instrument text-[9px] uppercase tracking-[0.07em] text-muted-foreground">
-              Auto Scroll
-              <Switch
-                checked={autoScroll}
-                onCheckedChange={setAutoScroll}
-                aria-label="Auto scroll transcript"
-              />
-            </label>
-          </span>
-        }
-      />
+    <CollapsiblePanel
+      storageKey="transcript"
+      className="min-w-0 flex-1"
+      title="Live Transcript"
+      icon={<Captions className="size-3.5" />}
+      right={
+        <span className="flex items-center gap-2.5">
+          <LiveBadge active={isLive} />
+          <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            Auto scroll
+            <Switch
+              checked={autoScroll}
+              onCheckedChange={setAutoScroll}
+              aria-label="Auto scroll transcript"
+            />
+          </label>
+        </span>
+      }
+    >
       <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto p-4">
         {transcript.length === 0 ? (
           <p className="max-w-md text-[13px] leading-relaxed text-muted-foreground">
@@ -48,32 +49,26 @@ export function TranscriptPanel() {
               <div
                 key={l.id}
                 className={cn(
-                  "group animate-fade-up rounded-lg border px-3 py-2.5 transition-colors",
+                  "group animate-fade-up border-l-2 pl-3 pr-1 py-1.5 transition-colors rounded-r-md hover:bg-white/[0.018]",
                   l.highlighted
-                    ? "border-gold/35 bg-gold/[0.07]"
+                    ? "border-l-gold/70 bg-gold/[0.05]"
                     : agent
-                      ? "border-border/70 panel-raised-surface"
-                      : "border-transparent bg-live/[0.045] hover:border-live/20",
+                      ? "border-l-gold/35"
+                      : "border-l-[#6f91b8]/45",
                 )}
               >
                 <div className="mb-1 flex items-center gap-2">
                   <span
                     className={cn(
-                      "inline-flex items-center gap-1.5 font-instrument text-[10px] uppercase tracking-[0.07em]",
-                      agent ? "text-gold/90" : "text-live/90",
+                      "inline-flex items-center gap-1.5 text-[11px] font-medium",
+                      agent ? "text-gold/85" : "text-[#8fa9c6]",
                     )}
                   >
-                    <span
-                      className={cn(
-                        "size-1 rounded-full",
-                        agent ? "bg-gold/80" : "bg-live/80",
-                      )}
-                    />
                     {l.speaker}
                   </span>
                   <span className="font-numeric text-[10px] text-muted-foreground/70">{l.at}</span>
                   {l.highlighted ? (
-                    <span className="ml-auto rounded-md border border-gold/30 bg-gold/10 px-1.5 py-0.5 font-instrument text-[9px] uppercase tracking-[0.07em] text-gold">
+                    <span className="ml-auto rounded-md border border-gold/25 bg-gold/10 px-1.5 py-0.5 text-[10px] font-medium text-gold">
                       Copilot
                     </span>
                   ) : null}
@@ -81,7 +76,7 @@ export function TranscriptPanel() {
                 <p
                   className={cn(
                     "text-[13px] leading-[1.65]",
-                    l.highlighted ? "text-gold" : "text-foreground/90",
+                    l.highlighted ? "text-gold-soft" : "text-foreground/85",
                   )}
                 >
                   {l.text}
@@ -92,6 +87,6 @@ export function TranscriptPanel() {
         )}
         <div ref={endRef} />
       </div>
-    </Panel>
+    </CollapsiblePanel>
   );
 }

@@ -44,13 +44,13 @@ export function CockpitHeader() {
           : "Idle";
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-4 border-b border-border bg-panel px-4">
+    <header className="relative flex h-14 shrink-0 items-center gap-5 border-b border-border bg-[#101317] px-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
       {/* Current call */}
       <div className="flex min-w-0 items-center gap-3">
         <div className="shrink-0">
           <div className="label-caps">Current Call</div>
           <div className="flex items-center gap-2">
-            <span className="truncate font-display text-[15px] font-semibold text-foreground">
+            <span className="truncate font-display text-[16px] font-semibold text-foreground">
               {lead.name}
             </span>
             <span className="text-[12px] text-muted-foreground">{lead.city}</span>
@@ -67,22 +67,22 @@ export function CockpitHeader() {
         <Waveform active={live && !onHold} bars={34} tone={live ? "live" : "gold"} />
         <div
           className={cn(
-            "flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1",
+            "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1",
             live && !onHold
-              ? "border-live/45 bg-live/10"
-              : "border-border bg-panel-raised",
+              ? "border-live/40 bg-live/[0.09]"
+              : "border-border/80 bg-white/[0.025]",
           )}
         >
           <StatusDot tone={live && !onHold ? "live" : onHold ? "warn" : "idle"} />
           <span
             className={cn(
-              "font-instrument text-[10px] uppercase tracking-[0.08em]",
+              "text-[11px] font-medium tracking-[0.01em]",
               live && !onHold ? "text-live" : "text-muted-foreground",
             )}
           >
             {stateLabel}
           </span>
-          <span className="font-instrument text-[12px] tabular-nums text-foreground">
+          <span className="font-numeric text-[12.5px] text-foreground">
             {formatDuration(seconds)}
           </span>
         </div>
@@ -95,7 +95,7 @@ export function CockpitHeader() {
           <div className="label-caps">Next Call</div>
           <div className="text-[12px] text-foreground">
             {nextLead.name}{" "}
-            <span className="font-instrument text-[11px] text-gold">
+            <span className="font-numeric text-[11px] text-gold">
               in {String(nextCallIn).padStart(2, "0")}s
             </span>
           </div>
@@ -121,7 +121,7 @@ export function CockpitHeader() {
           <Select value={dialingMode} onValueChange={(v) => setDialingMode(v as never)}>
             <SelectTrigger
               id="dialing-mode"
-              className="h-7 w-[150px] border-border bg-panel-raised font-instrument text-[10px] uppercase tracking-[0.1em]"
+              className="h-7 w-[150px] rounded-[10px] border-border/80 bg-white/[0.025] text-[11.5px]"
             >
               <SelectValue />
             </SelectTrigger>
@@ -145,10 +145,10 @@ export function CockpitHeader() {
                 aria-pressed={lines === n}
                 onClick={() => setLines(n)}
                 className={cn(
-                  "size-7 rounded-lg border font-instrument text-[11px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "press size-7 rounded-[9px] border font-numeric text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
                   lines === n
-                    ? "border-gold/60 bg-gold/15 text-gold"
-                    : "border-border bg-panel-raised text-muted-foreground hover:text-foreground",
+                    ? "border-gold/50 bg-gold/[0.12] text-gold"
+                    : "border-border/80 bg-white/[0.025] text-muted-foreground hover:text-foreground",
                 )}
               >
                 {n}

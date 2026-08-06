@@ -3,6 +3,8 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   BarChart3,
   ChevronUp,
+  PanelLeftClose,
+  PanelLeftOpen,
   History,
   LayoutDashboard,
   LogOut,
@@ -17,7 +19,8 @@ import {
 
 import { cn } from "@/lib/utils";
 import { useDialer } from "@/lib/dialer/store";
-import { StatusDot } from "./primitives";
+import { StatusDot, usePanelCollapse } from "./primitives";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -53,28 +56,58 @@ export function SideNav() {
   const { agent, openComingSoon } = useDialer();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [collapsed, toggleCollapsed] = usePanelCollapse("sidenav");
 
   return (
+    <TooltipProvider delayDuration={120}>
     <nav
       aria-label="Primary"
-      className="flex w-[188px] shrink-0 flex-col border-r border-border bg-sidebar"
+      data-collapsed={collapsed ? "true" : "false"}
+      className={cn(
+        "flex shrink-0 flex-col border-r border-border bg-sidebar transition-[width] duration-[240ms] ease-[var(--ease-out-expo)]",
+        collapsed ? "w-[60px]" : "w-[196px]",
+      )}
     >
-      <div className="flex h-14 items-center gap-2.5 border-b border-border px-4">
+      <div
+        className={cn(
+          "flex h-14 items-center gap-2.5 border-b border-border",
+          collapsed ? "justify-center px-2" : "px-4",
+        )}
+      >
         <ArtemisMark />
-        <div className="min-w-0">
-          <div className="truncate font-display text-[15px] font-semibold tracking-[0.09em] text-gold">
-            ARTEMIS
+        {!collapsed ? (
+          <div className="min-w-0">
+            <div className="truncate font-display text-[15px] font-semibold tracking-[0.12em] text-gold">
+              ARTEMIS
+            </div>
+            <div className="label-caps">Sales Cockpit</div>
           </div>
-          <div className="label-caps">Sales Cockpit</div>
-        </div>
+        ) : null}
+      </div>
+
+      <div className={cn("px-2 pt-2", collapsed && "flex justify-center")}>
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+          title={collapsed ? "Expand navigation" : "Collapse navigation"}
+          className="press flex w-full items-center justify-center gap-2 rounded-[10px] border border-border/70 bg-white/[0.02] px-2 py-1.5 text-[11.5px] text-muted-foreground outline-none hover:border-border hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
+        >
+          {collapsed ? (
+            <PanelLeftOpen className="size-4" />
+          ) : (
+            <>
+              <PanelLeftClose className="size-4" /> Collapse
+            </>
+          )}
+        </button>
       </div>
 
       <ul className="flex-1 space-y-0.5 p-2">
         {ITEMS.map((item) => {
           const Icon = ICONS[item.icon];
           const active = item.id === "power-dialer";
-          return (
-            <li key={item.id}>
+          const button = (
               <button
                 type="button"
                 aria-current={active ? "page" : undefined}
@@ -87,16 +120,35 @@ export function SideNav() {
                       )
                 }
                 className={cn(
-                  "group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "press group relative flex w-full items-center gap-2.5 rounded-[10px] py-2 text-left text-[12.5px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  collapsed ? "justify-center px-0" : "px-2.5",
                   active
-                    ? "bg-gold/12 text-gold ring-1 ring-gold/25"
+                    ? "bg-gold/[0.09] text-gold"
                     : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
                 )}
               >
+                {active ? (
+                  <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-gold" />
+                ) : null}
                 <Icon className="size-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-                {active ? <StatusDot tone="live" className="ml-auto" /> : null}
+                {!collapsed ? (
+                  <>
+                    <span className="truncate">{item.label}</span>
+                    {active ? <StatusDot tone="live" className="ml-auto" /> : null}
+                  </>
+                ) : null}
               </button>
+          );
+          return (
+            <li key={item.id}>
+              {collapsed ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>{button}</TooltipTrigger>
+                  <TooltipContent side="right">{item.label}</TooltipContent>
+                </Tooltip>
+              ) : (
+                button
+              )}
             </li>
           );
         })}
@@ -107,16 +159,25 @@ export function SideNav() {
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn(
+                "press flex w-full items-center gap-2.5 rounded-[10px] py-2 text-left hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                collapsed ? "justify-center px-0" : "px-2",
+              )}
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-gold/30 bg-gold/10 font-instrument text-[11px] text-gold">
+              <span className="grid size-8 shrink-0 place-items-center rounded-[10px] border border-gold/25 bg-gold/[0.08] text-[11px] font-medium text-gold">
                 MR
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12.5px] text-foreground">{agent.name}</span>
-                <span className="block truncate label-caps">{agent.role}</span>
-              </span>
-              <ChevronUp className="size-3.5 shrink-0 text-muted-foreground" />
+              {!collapsed ? (
+                <>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12.5px] text-foreground">
+                      {agent.name}
+                    </span>
+                    <span className="block truncate label-caps">{agent.role}</span>
+                  </span>
+                  <ChevronUp className="size-3.5 shrink-0 text-muted-foreground" />
+                </>
+              ) : null}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" className="w-56 border-border bg-popover">
@@ -125,7 +186,7 @@ export function SideNav() {
               <div className="label-caps">{agent.role}</div>
               <div className="flex items-center gap-1.5 pt-1">
                 <StatusDot tone="live" />
-                <span className="font-instrument text-[10px] uppercase tracking-[0.08em] text-live">
+                <span className="text-[11px] font-medium text-live">
                   {agent.status} · Ext {agent.extension}
                 </span>
               </div>
@@ -148,6 +209,7 @@ export function SideNav() {
         </DropdownMenu>
       </div>
     </nav>
+    </TooltipProvider>
   );
 }
 

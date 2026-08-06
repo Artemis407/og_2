@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CalendarCheck, Mail, MessageSquare, Phone, Tag } from "lucide-react";
 
 import { useDialer } from "@/lib/dialer/store";
-import { Panel, PanelHeader, StatusDot } from "./primitives";
+import { CollapsiblePanel, StatusDot } from "./primitives";
 import { cn } from "@/lib/utils";
 import {
   Sheet,
@@ -36,19 +36,20 @@ export function TimelinePanel() {
   const { lead, leadState } = useDialer();
 
   return (
-    <Panel className="min-w-0 flex-1">
-      <PanelHeader
-        title="Customer Timeline"
-        right={
-          <button
-            type="button"
-            onClick={() => setAllOpen(true)}
-            className="font-instrument text-[10px] uppercase tracking-[0.07em] text-gold hover:underline"
-          >
-            View All Activity
-          </button>
-        }
-      />
+    <CollapsiblePanel
+      storageKey="timeline"
+      className="min-w-0 flex-1"
+      title="Customer Timeline"
+      right={
+        <button
+          type="button"
+          onClick={() => setAllOpen(true)}
+          className="text-[11px] font-medium text-gold/90 hover:text-gold"
+        >
+          View all
+        </button>
+      }
+    >
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         <TimelineList />
       </div>
@@ -67,7 +68,7 @@ export function TimelinePanel() {
           </div>
         </SheetContent>
       </Sheet>
-    </Panel>
+    </CollapsiblePanel>
   );
 }
 
@@ -115,7 +116,7 @@ export function TimelineList({ expanded = false }: { expanded?: boolean }) {
                   <button
                     type="button"
                     onClick={() => setDetail(e)}
-                    className="shrink-0 font-instrument text-[9.5px] uppercase tracking-[0.07em] text-gold opacity-0 transition-opacity hover:underline focus-visible:opacity-100 group-hover/event:opacity-100 md:opacity-60"
+                    className="shrink-0 text-[11px] font-medium text-gold opacity-0 transition-opacity hover:underline focus-visible:opacity-100 group-hover/event:opacity-100 md:opacity-60"
                   >
                     View
                   </button>
@@ -162,7 +163,7 @@ export function LiveBadge({ active }: { active: boolean }) {
       <StatusDot tone={active ? "live" : "idle"} />
       <span
         className={cn(
-          "font-instrument text-[9px] uppercase tracking-[0.08em]",
+          "text-[11px] font-medium",
           active ? "text-live" : "text-muted-foreground",
         )}
       >

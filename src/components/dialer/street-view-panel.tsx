@@ -63,7 +63,7 @@ export function StreetViewPanel({
 
       {state === "loading" ? (
         <div className="absolute inset-0 grid place-items-center bg-background/75 backdrop-blur-sm">
-          <span className="flex items-center gap-2 font-instrument text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+          <span className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
             <Loader2 className="size-3.5 animate-spin text-gold" /> Checking Street View imagery…
           </span>
         </div>

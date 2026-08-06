@@ -61,14 +61,15 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   --shadow-panel:
-    0 1px 0 0 hsl(40 20% 96% / 0.03) inset,
-    0 18px 40px -28px rgba(0, 0, 0, 0.9);
+    0 10px 30px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
   --shadow-raised:
-    0 1px 0 0 hsl(40 20% 96% / 0.04) inset,
-    0 10px 24px -18px rgba(0, 0, 0, 0.75);
+    0 6px 18px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
   --shadow-float:
-    0 1px 0 0 hsl(40 20% 96% / 0.05) inset,
-    0 24px 60px -24px rgba(0, 0, 0, 0.95);
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -76,50 +77,52 @@
 :root {
   --radius: 0.75rem;
 
-  --background: hsl(220 8% 4.5%);
-  --foreground: hsl(40 12% 92%);
-  --panel: hsl(220 8% 7.5%);
-  --panel-raised: hsl(220 7% 11%);
+  /* Artemis premium charcoal + metallic gold */
+  --background: #0e1013;
+  --foreground: #f5f3ee;
+  --panel: #14171b;
+  --panel-raised: #191c21;
 
-  --card: hsl(220 8% 7%);
-  --card-foreground: hsl(40 12% 92%);
-  --popover: hsl(220 8% 8%);
-  --popover-foreground: hsl(40 12% 92%);
+  --card: #14171b;
+  --card-foreground: #f5f3ee;
+  --popover: #191c21;
+  --popover-foreground: #f5f3ee;
 
-  --gold: hsl(43 62% 55%);
-  --gold-soft: hsl(43 45% 70%);
+  --gold: #d4a94e;
+  --gold-soft: #e5c16c;
 
-  --primary: hsl(43 62% 55%);
-  --primary-foreground: hsl(220 10% 6%);
+  --primary: #d4a94e;
+  --primary-foreground: #0e1013;
 
-  --secondary: hsl(220 7% 12%);
-  --secondary-foreground: hsl(40 10% 88%);
+  --secondary: #20242a;
+  --secondary-foreground: #f5f3ee;
 
-  --muted: hsl(220 7% 12%);
-  --muted-foreground: hsl(220 7% 64%);
+  --muted: #20242a;
+  --muted-foreground: #aaa9a4;
 
-  --accent: hsl(43 62% 55%);
-  --accent-foreground: hsl(220 10% 6%);
+  --accent: #20242a;
+  --accent-foreground: #f5f3ee;
 
-  --live: hsl(151 55% 45%);
-  --warn: hsl(38 80% 55%);
+  --live: #4faf7b;
+  --warn: #d5a24a;
 
-  --destructive: hsl(0 62% 48%);
-  --destructive-foreground: hsl(40 12% 95%);
+  --destructive: #c95b5b;
+  --destructive-foreground: #f5f3ee;
 
-  --border: hsl(40 12% 92% / 0.07);
-  --input: hsl(40 12% 92% / 0.12);
-  --ring: hsl(43 62% 55% / 0.45);
+  --border: rgba(255, 255, 255, 0.07);
+  --input: rgba(255, 255, 255, 0.11);
+  --ring: rgba(212, 169, 78, 0.4);
 
-  --sidebar: hsl(220 8% 5.5%);
-  --sidebar-foreground: hsl(40 12% 90%);
-  --sidebar-primary: hsl(43 62% 55%);
-  --sidebar-primary-foreground: hsl(220 10% 6%);
-  --sidebar-accent: hsl(220 7% 11%);
-  --sidebar-accent-foreground: hsl(40 12% 92%);
-  --sidebar-border: hsl(40 12% 92% / 0.08);
-  --sidebar-ring: hsl(43 62% 55% / 0.45);
+  --sidebar: #0b0d10;
+  --sidebar-foreground: #f5f3ee;
+  --sidebar-primary: #d4a94e;
+  --sidebar-primary-foreground: #0e1013;
+  --sidebar-accent: #191c21;
+  --sidebar-accent-foreground: #f5f3ee;
+  --sidebar-border: rgba(255, 255, 255, 0.07);
+  --sidebar-ring: rgba(212, 169, 78, 0.4);
 }
+
 
 .dark {
   color-scheme: dark;
@@ -176,26 +179,46 @@
 }
 
 @utility panel {
-  background-color: var(--panel);
   background-image: linear-gradient(
-    180deg,
-    hsl(40 20% 96% / 0.022),
-    hsl(40 20% 96% / 0)
+    145deg,
+    rgba(31, 34, 40, 0.96),
+    rgba(19, 21, 25, 0.98)
   );
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-panel);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+/* Barely-there warm environmental light behind a major workspace. */
+@utility ambient-gold {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      radial-gradient(
+        60% 55% at 50% 0%,
+        rgba(212, 169, 78, 0.055),
+        transparent 70%
+      );
+  }
 }
 
 @utility label-caps {
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: 0.07em;
+  line-height: 1.4;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: color-mix(in oklab, var(--muted-foreground) 82%, transparent);
+  color: #73757a;
 }
+
 
 /* Softer, non-shouting secondary label. */
 @utility label-soft {
