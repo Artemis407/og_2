@@ -50,16 +50,16 @@ function Cockpit() {
       <div className="flex min-w-0 flex-1 flex-col">
         <CockpitHeader />
 
-        <main className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden p-2.5">
+        <main className="ambient-gold flex min-h-0 flex-1 flex-col gap-3 overflow-hidden bg-background p-3">
           <h1 className="sr-only">Artemis Power Dialer cockpit</h1>
 
-          <div className="flex min-h-0 flex-[1.6] gap-2.5">
+          <div className="relative flex min-h-0 flex-[1.6] gap-3">
             <LiveCallPanel />
             <CenterWorkspace />
             <RightRail />
           </div>
 
-          <div className="flex min-h-[236px] flex-1 gap-2.5">
+          <div className="relative flex min-h-[236px] flex-1 gap-3">
             <AiCopilotPanel />
             <TranscriptPanel />
             <AiSummaryPanel />
