@@ -168,7 +168,7 @@ export function SidebarCallControls({ railCollapsed }: { railCollapsed: boolean 
   /* Rail collapsed: single icon that reveals the workspace drawer on click. */
   if (railCollapsed) {
     return (
-      <div className="px-2 pb-1">
+      <div className="shrink-0 px-2 pb-1">
         <Tooltip>
           <TooltipTrigger asChild>
             <button
@@ -187,7 +187,7 @@ export function SidebarCallControls({ railCollapsed }: { railCollapsed: boolean 
   }
 
   return (
-    <div className="px-2 pb-1">
+    <div className="max-h-[58vh] shrink-0 overflow-y-auto px-2 pb-1">
       <div className="rounded-[12px] border border-border/70 bg-white/[0.015] p-1.5">
         <button
           type="button"
