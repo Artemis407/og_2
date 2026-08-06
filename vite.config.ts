@@ -7,9 +7,17 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  // Production target: a persistent Node.js server (DigitalOcean / Ubuntu, Node 22).
+  // Override with NITRO_PRESET if a different target is ever needed.
+  // Inside the Lovable sandbox the wrapper forces its own preview preset; this
+  // affects the real production build only.
+  nitro: {
+    preset: process.env.NITRO_PRESET ?? "node-server",
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
   },
 });
+
