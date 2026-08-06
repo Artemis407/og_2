@@ -102,6 +102,9 @@ export const PROPERTY_VIEWS = [
   { id: "document", label: "Document", src: frontExterior },
 ];
 
+/** Fallback demonstration property used whenever a lead has no valid address. */
+export const DEFAULT_DEMO_ADDRESS = "15327 Sandfield Loop, Windermere, FL 34786";
+
 export const LEADS: Lead[] = [
   {
     id: "lead-james-carter",
@@ -109,10 +112,10 @@ export const LEADS: Lead[] = [
     phone: "(602) 555-0184",
     altPhone: "(602) 555-0117",
     email: "james.carter@demomail.com",
-    city: "Phoenix",
-    state: "AZ",
-    address: "1201 W Washington St, Phoenix, AZ 85007",
-    addressQuery: "1201 W Washington St, Phoenix, AZ 85007",
+    city: "Windermere",
+    state: "FL",
+    address: "15327 Sandfield Loop, Windermere, FL 34786",
+    addressQuery: "15327 Sandfield Loop, Windermere, FL 34786",
     list: "AZ Solar / Roof — Tier 1",
     source: "Paid Search — Demo",
     owner: "Marcus Reed",
