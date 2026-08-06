@@ -1,0 +1,111 @@
+/**
+ * Artemis ⇄ VICIdial API contracts (browser-safe).
+ *
+ * The login contract is deliberately *capability driven*: Artemis asks the
+ * server which fields the live VICIdial installation actually requires, then
+ * renders only those. Nothing about the VICIdial login query is hard-coded in
+ * the browser, and no field is invented client-side.
+ */
+import type {
+  VicidialAgentSession,
+  VicidialCampaign,
+  VicidialPhone,
+  VicidialServer,
+} from "./types";
+
+/** Fields the login form may need to collect, resolved server-side. */
+export type VicidialLoginFieldKey =
+  | "user"
+  | "password"
+  | "phoneLogin"
+  | "phonePassword"
+  | "extension"
+  | "campaignId"
+  | "serverId";
+
+export type VicidialLoginField = {
+  key: VicidialLoginFieldKey;
+  label: string;
+  /** Rendered as a password input and never persisted client-side. */
+  secret: boolean;
+  required: boolean;
+  helpText?: string;
+  /** Present for select-style fields (campaign, server). */
+  options?: { value: string; label: string }[];
+};
+
+/**
+ * Why a field is being asked for, or why it is not. Used by the UI to explain
+ * "Artemis determined this for you" instead of exposing technical detail.
+ */
+export type VicidialResolvedValue = {
+  key: VicidialLoginFieldKey;
+  source: "system_default" | "derived" | "single_option" | "agent_input";
+  label: string;
+};
+
+export type VicidialIntegrationReadiness =
+  | "not_configured"
+  | "schema_inspection_pending"
+  | "ready";
+
+/** Response of the login-capabilities probe. */
+export type VicidialLoginCapabilities = {
+  readiness: VicidialIntegrationReadiness;
+  /** Fields the agent must fill in, in render order. */
+  fields: VicidialLoginField[];
+  /** Values Artemis resolves without agent input. */
+  resolved: VicidialResolvedValue[];
+  /** Safe, user-facing explanation of the current readiness state. */
+  message: string;
+  /** Server Artemis will bind the session to, when already determinable. */
+  server: Pick<VicidialServer, "serverId" | "serverIp" | "active"> | null;
+};
+
+export type VicidialLoginRequest = {
+  /** Only keys advertised in `capabilities.fields` are accepted server-side. */
+  values: Partial<Record<VicidialLoginFieldKey, string>>;
+};
+
+export type VicidialLoginResult =
+  | { ok: true; session: VicidialAgentSession }
+  | {
+      ok: false;
+      /** Safe generic reasons only — never schema or SQL detail. */
+      reason:
+        | "invalid_credentials"
+        | "inactive_user"
+        | "no_permitted_campaign"
+        | "phone_unavailable"
+        | "campaign_selection_required"
+        | "not_configured"
+        | "not_implemented"
+        | "unavailable";
+      message: string;
+      /** When further input is needed, the next fields to render. */
+      nextFields?: VicidialLoginField[];
+      /** Campaign choices when selection is required. */
+      campaigns?: VicidialCampaign[];
+      phones?: VicidialPhone[];
+    };
+
+/** Cockpit bootstrap payload — everything the cockpit needs to initialize. */
+export type VicidialCockpitBootstrap = {
+  mode: "vicidial" | "prototype";
+  session: VicidialAgentSession | null;
+  /** Reference data the cockpit hydrates its selectors from. */
+  reference: {
+    campaigns: VicidialCampaign[];
+    dispositions: { status: string; label: string }[];
+    pauseCodes: { pauseCode: string; label: string }[];
+  };
+  message: string;
+};
+
+export const EMPTY_COCKPIT_BOOTSTRAP: VicidialCockpitBootstrap = {
+  mode: "prototype",
+  session: null,
+  reference: { campaigns: [], dispositions: [], pauseCodes: [] },
+  message:
+    "Running in Artemis prototype mode. VICIdial agent session bootstrap is not active yet.",
+};
