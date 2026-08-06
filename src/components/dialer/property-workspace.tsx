@@ -30,6 +30,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -334,8 +341,7 @@ export function FullReportDialog({ open, onClose }: { open: boolean; onClose: ()
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
       <SheetContent
         side="bottom"
-        showClose={false}
-        className="h-[42vh] rounded-t-2xl border-border bg-panel/95 p-0 shadow-float backdrop-blur-xl"
+        className="h-[42vh] rounded-t-2xl [&>button:first-of-type]:hidden border-border bg-panel/95 p-0 shadow-float backdrop-blur-xl"
       >
         <SheetHeader className="flex-row items-start justify-between gap-4 border-b border-border px-5 py-3.5">
           <div className="min-w-0">
