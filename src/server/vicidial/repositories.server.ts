@@ -23,7 +23,7 @@ import type {
   VicidialLiveAgentState,
 } from "@/lib/vicidial/types";
 import { vicidialQuery, vicidialServerIp, yn } from "./db.server";
-import { verifyVicidialPassword } from "./password.server";
+import { verifyVicidialPassword, verifyVicidialPhonePassword } from "./password.server";
 
 export class VicidialSchemaPendingError extends Error {
   constructor(what: string) {
@@ -346,7 +346,7 @@ export async function authenticatePhone(input: {
   const row = rows[0];
   if (!row) return null;
 
-  const ok = await verifyVicidialPassword(input.password, row.phone_secret ?? null);
+  const ok = verifyVicidialPhonePassword(input.password, row.phone_secret ?? null);
   row.phone_secret = null;
   if (!ok) return null;
 
