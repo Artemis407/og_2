@@ -89,10 +89,30 @@ export type VicidialLoginResult =
       phones?: VicidialPhone[];
     };
 
+/** Telephony/dialing readiness reported to the cockpit. */
+export type VicidialOperationalState = {
+  /** True once an agent is authenticated against VICIdial. */
+  authenticated: boolean;
+  /** Whether the agent must pick a campaign before dialing. */
+  campaignSelectionRequired: boolean;
+  /** Whether Artemis can start dialing (needs an active campaign + phone). */
+  dialingAvailable: boolean;
+  /** Whether a phone/extension association was resolved for this agent. */
+  phoneAssociated: boolean;
+  /** Machine-readable reasons dialing is unavailable. */
+  blockers: (
+    | "no_active_campaign"
+    | "no_phone_association"
+    | "live_agent_session_not_started"
+    | "not_authenticated"
+  )[];
+};
+
 /** Cockpit bootstrap payload — everything the cockpit needs to initialize. */
 export type VicidialCockpitBootstrap = {
   mode: "vicidial" | "prototype";
   session: VicidialAgentSession | null;
+  operational: VicidialOperationalState;
   /** Reference data the cockpit hydrates its selectors from. */
   reference: {
     campaigns: VicidialCampaign[];
@@ -105,6 +125,13 @@ export type VicidialCockpitBootstrap = {
 export const EMPTY_COCKPIT_BOOTSTRAP: VicidialCockpitBootstrap = {
   mode: "prototype",
   session: null,
+  operational: {
+    authenticated: false,
+    campaignSelectionRequired: false,
+    dialingAvailable: false,
+    phoneAssociated: false,
+    blockers: ["not_authenticated"],
+  },
   reference: { campaigns: [], dispositions: [], pauseCodes: [] },
   message:
     "Running in Artemis prototype mode. VICIdial agent session bootstrap is not active yet.",
