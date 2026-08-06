@@ -30,7 +30,6 @@ export type ArtemisAgentSessionData = {
   campaignId: string | null;
 };
 
-
 /**
  * Session encryption key. Prefers an explicit server secret; otherwise derives a
  * stable key from server-only VICIdial config so deployments work without extra
@@ -72,7 +71,6 @@ export async function readAgentSession(): Promise<ArtemisAgentSessionData | null
     return null;
   }
 }
-
 
 export async function writeAgentSession(data: ArtemisAgentSessionData): Promise<void> {
   await updateSession(config(), data);

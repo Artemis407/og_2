@@ -116,7 +116,6 @@ export type VicidialLoginResult =
       phones?: VicidialPhone[];
     };
 
-
 /** Telephony/dialing readiness reported to the cockpit. */
 export type VicidialOperationalState = {
   /** True once an agent is authenticated against VICIdial. */

@@ -81,4 +81,3 @@ export const vicidialAgentLogout = createServerFn({ method: "POST" }).handler(
     return endAgentSession();
   },
 );
-

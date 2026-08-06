@@ -21,7 +21,11 @@ import type {
   VicidialPhoneAuthResult,
   VicidialResolvedValue,
 } from "@/lib/vicidial/contracts";
-import type { VicidialAgentSession, VicidialAgentUser, VicidialCampaign } from "@/lib/vicidial/types";
+import type {
+  VicidialAgentSession,
+  VicidialAgentUser,
+  VicidialCampaign,
+} from "@/lib/vicidial/types";
 import { isVicidialConfigured } from "./db.server";
 import {
   authenticateAgent,

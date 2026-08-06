@@ -364,7 +364,6 @@ export async function authenticatePhone(input: {
   };
 }
 
-
 /* --------------------------------- Campaigns ------------------------------- */
 
 type CampaignRow = RowDataPacket & {

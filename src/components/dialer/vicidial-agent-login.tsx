@@ -57,7 +57,8 @@ export function VicidialAgentLoginForm() {
   };
 
   const phoneStage = useMutation({
-    mutationFn: (values: { phoneLogin: string; phonePassword: string }) => phoneLoginFn({ data: values }),
+    mutationFn: (values: { phoneLogin: string; phonePassword: string }) =>
+      phoneLoginFn({ data: values }),
     onSuccess: (result) => {
       // The phone password is discarded the moment stage 1 resolves.
       setPhonePassword("");
@@ -207,8 +208,7 @@ export function VicidialAgentLoginForm() {
         >
           {phone && (
             <p className="rounded-md border border-border bg-panel-raised/60 px-3 py-2 text-[11.5px] text-muted-foreground">
-              Phone connected · extension{" "}
-              <span className="text-foreground">{phone.extension}</span>
+              Phone connected · extension <span className="text-foreground">{phone.extension}</span>
               {phone.protocol ? ` · ${phone.protocol}` : ""}
             </p>
           )}
