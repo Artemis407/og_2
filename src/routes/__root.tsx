@@ -9,6 +9,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -26,7 +27,7 @@ function NotFoundComponent() {
           href="/"
           className="mt-8 inline-flex items-center justify-center rounded-sm bg-foreground px-5 py-2.5 text-sm font-semibold text-background transition-colors hover:bg-accent hover:text-accent-foreground"
         >
-          Return to Console
+          Return to Login
         </a>
       </div>
     </div>
@@ -50,7 +51,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           This surface did not load
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          The instrumentation returned an unexpected state. You can retry the load or return to the console.
+          The instrumentation returned an unexpected state. You can retry the load or return to the login screen.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -66,7 +67,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             href="/"
             className="inline-flex items-center justify-center rounded-sm border border-border bg-transparent px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-raised"
           >
-            Console
+            Login
           </a>
         </div>
       </div>
@@ -80,18 +81,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#0b0d10" },
-      { title: "Artemis Design Portal" },
+      { title: "Artemis · AI Sales Dialer" },
       {
         name: "description",
         content:
-          "Artemis is the operating system for the swimming pool design process — a unified console for homeowners, designers, sales, and administrators.",
+          "Artemis is an AI-powered sales dialer cockpit — live call controls, property intelligence, real-time transcription, and instant appointment booking.",
       },
-      { name: "author", content: "DIY Pool School" },
-      { property: "og:title", content: "Artemis Design Portal" },
+      { name: "author", content: "Artemis" },
+      { property: "og:title", content: "Artemis · AI Sales Dialer" },
       {
         property: "og:description",
         content:
-          "The operating system for the swimming pool design process — API-first, MCP-ready, and built for enterprise operations.",
+          "AI-assisted outbound calling cockpit for high-performing sales teams.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

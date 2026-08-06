@@ -4,7 +4,6 @@ import {
   Check,
   Mail,
   MessageSquare,
-  Phone,
   Pencil,
   Plus,
   Trash2,
@@ -392,9 +391,6 @@ export function RightRail() {
       </Sheet>
 
       <AppointmentDrawer open={apptOpen} onOpenChange={setApptOpen} />
-      <span className="sr-only">
-        <Phone className="size-3" />
-      </span>
     </div>
   );
 }
