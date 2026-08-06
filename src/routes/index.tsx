@@ -1,17 +1,8 @@
-import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Headphones, ShieldCheck } from "lucide-react";
 
 import { ArtemisMark } from "@/components/dialer/side-nav";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -37,7 +28,6 @@ export const Route = createFileRoute("/")({
 
 function LoginPage() {
   const navigate = useNavigate();
-  const [adminOpen, setAdminOpen] = useState(false);
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-6">
@@ -89,7 +79,7 @@ function LoginPage() {
 
           <button
             type="button"
-            onClick={() => setAdminOpen(true)}
+            onClick={() => navigate({ to: "/command-center" })}
             className="mt-3 flex h-11 w-full items-center justify-between rounded-md border border-border bg-panel-raised px-4 text-foreground transition-colors hover:border-gold/40 hover:text-gold outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.09em]">
@@ -106,45 +96,13 @@ function LoginPage() {
         </div>
 
         <p className="mt-6 text-center text-[11.5px] text-muted-foreground">
-          Need the admin surface?{" "}
-          <Link to="/admin" className="text-gold hover:underline">
-            Open the admin status page
+          Administrator?{" "}
+          <Link to="/command-center" className="text-gold hover:underline">
+            Open the Command Center
           </Link>
         </p>
       </div>
 
-      <Dialog open={adminOpen} onOpenChange={setAdminOpen}>
-        <DialogContent className="border-border bg-panel sm:max-w-md">
-          <DialogHeader>
-            <div className="label-caps text-gold">Administration</div>
-            <DialogTitle className="font-display text-xl">
-              ViciDial administration connection coming soon
-            </DialogTitle>
-            <DialogDescription className="text-[13px] leading-relaxed">
-              Campaign management, list loading, agent provisioning, and recording archives will be
-              managed here once the ViciDial connection is configured.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2 sm:justify-between">
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setAdminOpen(false);
-                navigate({ to: "/admin" });
-              }}
-              className="text-muted-foreground"
-            >
-              Open full page
-            </Button>
-            <Button
-              onClick={() => setAdminOpen(false)}
-              className="bg-gold text-primary-foreground hover:bg-gold-soft"
-            >
-              Return to login
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
