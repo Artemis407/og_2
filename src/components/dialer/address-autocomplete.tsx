@@ -166,7 +166,7 @@ export function AddressAutocomplete({
             <Loader2 className="absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 animate-spin text-gold" />
           ) : null}
         </div>
-        <ToolButton type="submit">
+        <ToolButton onClick={() => void submitFreeText()}>
           <span className="sr-only">Search</span>
           Locate
         </ToolButton>
