@@ -2,7 +2,6 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
 
-
 import { DialerProvider, useDialer } from "@/lib/dialer/store";
 import { SideNav } from "@/components/dialer/side-nav";
 import { CockpitHeader } from "@/components/dialer/cockpit-header";
@@ -77,7 +76,6 @@ function AuthenticatedCockpitGate({ children }: { children: React.ReactNode }) {
 
   return <>{children}</>;
 }
-
 
 function Cockpit() {
   const { comingSoon, closeComingSoon } = useDialer();

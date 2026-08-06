@@ -46,7 +46,6 @@ export function VicidialAgentLoginForm() {
     ? "Checking telephony availability…"
     : (capabilities?.message ?? "VICIdial sign-in is not available in this environment.");
 
-
   return (
     <form
       className="mt-5 space-y-3"
@@ -56,7 +55,6 @@ export function VicidialAgentLoginForm() {
         setError(null);
         mutation.mutate({ user: user.trim(), password });
       }}
-
     >
       <div className="space-y-1.5">
         <Label htmlFor="vicidial-user" className="label-caps">
@@ -114,7 +112,6 @@ export function VicidialAgentLoginForm() {
         </span>
         <ArrowRight className="size-4" />
       </Button>
-
     </form>
   );
 }
