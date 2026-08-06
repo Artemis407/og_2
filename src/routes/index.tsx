@@ -30,27 +30,25 @@ function LoginPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-6">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.35]"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 0%, hsl(43 62% 55% / 0.14), transparent 62%)",
-        }}
-      />
+    <div
+      className="relative flex min-h-screen items-start justify-end overflow-hidden bg-background px-6 py-10 md:px-12 md:py-14"
+      style={{
+        backgroundImage: `url(${loginBg.url})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
-          backgroundImage:
-            "linear-gradient(to right, hsl(40 12% 92% / 0.03) 1px, transparent 1px), linear-gradient(to bottom, hsl(40 12% 92% / 0.03) 1px, transparent 1px)",
-          backgroundSize: "72px 72px",
+          background:
+            "linear-gradient(to bottom, hsl(220 30% 4% / 0.55), hsl(220 30% 4% / 0.75))",
         }}
       />
 
-      <div className="relative w-full max-w-md">
-        <div className="mb-8 flex flex-col items-center text-center">
+      <div className="relative w-full max-w-sm">
+        <div className="mb-6 flex flex-col items-center text-center">
           <ArtemisMark className="size-11" />
           <h1 className="mt-4 font-display text-3xl font-semibold tracking-[0.28em] text-gold">
             ARTEMIS
@@ -59,6 +57,7 @@ function LoginPage() {
             AI Sales Dialer · Agent Cockpit
           </p>
         </div>
+
 
         <div className="rounded-md border border-border bg-panel p-6 shadow-panel">
           <div className="label-caps">Select access</div>
