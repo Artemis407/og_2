@@ -178,26 +178,46 @@
 }
 
 @utility panel {
-  background-color: var(--panel);
   background-image: linear-gradient(
-    180deg,
-    hsl(40 20% 96% / 0.022),
-    hsl(40 20% 96% / 0)
+    145deg,
+    rgba(31, 34, 40, 0.96),
+    rgba(19, 21, 25, 0.98)
   );
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-panel);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+/* Barely-there warm environmental light behind a major workspace. */
+@utility ambient-gold {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      radial-gradient(
+        60% 55% at 50% 0%,
+        rgba(212, 169, 78, 0.055),
+        transparent 70%
+      );
+  }
 }
 
 @utility label-caps {
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: 0.07em;
+  line-height: 1.4;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: color-mix(in oklab, var(--muted-foreground) 82%, transparent);
+  color: #73757a;
 }
+
 
 /* Softer, non-shouting secondary label. */
 @utility label-soft {
