@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Headphones, ShieldCheck } from "lucide-react";
 
+import loginBg from "@/assets/login-bg.jpg.asset.json";
 import { ArtemisMark } from "@/components/dialer/side-nav";
 import { Button } from "@/components/ui/button";
 
