@@ -48,17 +48,17 @@ export function StatusBar() {
         </span>
       </div>
 
-      <dl className="flex shrink-0 items-center gap-4 border-l border-border pl-4">
+      <dl className="hidden shrink-0 items-center gap-3.5 border-l border-border pl-4 xl:flex">
         <Metric label="Active Lines" value={`${connected ? lines : 0} / ${lines}`} />
         <Metric label="Calls Today" value={String(callsToday)} />
         <Metric label="Call Rank" value={lead.rank} />
         <Metric label="Attempt" value={`#${lead.attempt}`} />
         <Metric label="Last Contact" value={lead.lastContact} />
-        <Metric label="Lead" value={`${leadIndex + 1} of ${leads.length}`} />
+        <Metric label="Lead" value={`${leadIndex + 1}/${leads.length}`} />
       </dl>
 
-      <div className="flex min-w-0 flex-1 items-center justify-center gap-3">
-        <Waveform active={recording && !onHold} bars={30} tone="live" />
+      <div className="hidden min-w-0 flex-1 items-center justify-center gap-3 2xl:flex">
+        <Waveform active={recording && !onHold} bars={24} tone="live" />
       </div>
 
       <div className="flex shrink-0 items-center gap-2">

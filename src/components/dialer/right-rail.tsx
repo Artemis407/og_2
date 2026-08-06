@@ -47,7 +47,7 @@ export function RightRail() {
   return (
     <div className="flex w-[292px] shrink-0 flex-col gap-2.5 overflow-y-auto">
       {/* Contact card */}
-      <Panel>
+      <Panel className="shrink-0">
         <PanelHeader
           title="Contact"
           icon={<UserRound className="size-3.5" />}
@@ -104,7 +104,7 @@ export function RightRail() {
       </Panel>
 
       {/* Journey */}
-      <Panel>
+      <Panel className="shrink-0">
         <PanelHeader title="Customer Journey" />
         <ol className="p-3">
           {JOURNEY_STAGES.map((stage, i) => {
@@ -155,7 +155,7 @@ export function RightRail() {
       </Panel>
 
       {/* Appointment */}
-      <Panel>
+      <Panel className="shrink-0">
         <PanelHeader title="Appointment" />
         <div className="p-3">
           {leadState.appointment ? (
@@ -192,7 +192,7 @@ export function RightRail() {
       </Panel>
 
       {/* Notes */}
-      <Panel className="min-h-[190px]">
+      <Panel className="min-h-[190px] shrink-0">
         <PanelHeader
           title="Notes"
           right={

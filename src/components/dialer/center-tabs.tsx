@@ -29,13 +29,13 @@ export function CenterWorkspace() {
     <Panel className="min-w-0 flex-1">
       <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-0">
         <div className="flex h-9 shrink-0 items-center justify-between gap-3 border-b border-border px-2">
-          <TabsList className="h-auto flex-wrap gap-0.5 bg-transparent p-0">
+          <TabsList className="h-auto min-w-0 flex-nowrap gap-0.5 overflow-x-auto bg-transparent p-0">
             {TABS.map((t) => (
               <TabsTrigger
                 key={t}
                 value={t}
                 className={cn(
-                  "rounded-sm border border-transparent px-2.5 py-1 font-instrument text-[10px] uppercase tracking-[0.12em] text-muted-foreground",
+                  "shrink-0 rounded-sm border border-transparent px-2 py-1 font-instrument text-[10px] uppercase tracking-[0.12em] text-muted-foreground",
                   "data-[state=active]:border-gold/40 data-[state=active]:bg-gold/12 data-[state=active]:text-gold data-[state=active]:shadow-none",
                 )}
               >
