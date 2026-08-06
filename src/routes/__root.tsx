@@ -99,10 +99,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "icon", href: "/favicon.ico?v=3", sizes: "any" },
+      { rel: "icon", type: "image/png", sizes: "16x16", href: "/icons/artemis-phone-16.png?v=3" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/icons/artemis-phone-32.png?v=3" },
+      { rel: "icon", type: "image/png", sizes: "48x48", href: "/icons/artemis-phone-48.png?v=3" },
+      { rel: "icon", type: "image/png", sizes: "96x96", href: "/icons/artemis-phone-96.png?v=3" },
+      { rel: "icon", type: "image/png", sizes: "192x192", href: "/icons/artemis-phone-192.png?v=3" },
+      { rel: "icon", type: "image/png", sizes: "512x512", href: "/icons/artemis-phone-512.png?v=3" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/icons/artemis-phone-180.png?v=3" },
+      { rel: "manifest", href: "/site.webmanifest?v=3" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap",
