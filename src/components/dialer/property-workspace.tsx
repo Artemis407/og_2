@@ -333,7 +333,9 @@ function IntelItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <dt className="label-caps">{label}</dt>
-      <dd className="truncate text-[12.5px] text-foreground">{value}</dd>
+      <dd className="mt-0.5 truncate font-display text-[14px] font-medium tracking-[-0.01em] text-foreground">
+        {value}
+      </dd>
     </div>
   );
 }
