@@ -84,27 +84,27 @@ async function ensureConfigured() {
 
 
 export async function loadMapsLibrary() {
-  ensureConfigured();
+  await ensureConfigured();
   return importLibrary("maps");
 }
 
 export async function loadMarkerLibrary() {
-  ensureConfigured();
+  await ensureConfigured();
   return importLibrary("marker");
 }
 
 export async function loadPlacesLibrary() {
-  ensureConfigured();
+  await ensureConfigured();
   return importLibrary("places");
 }
 
 export async function loadStreetViewLibrary() {
-  ensureConfigured();
+  await ensureConfigured();
   return importLibrary("streetView");
 }
 
 export async function loadCoreLibrary() {
-  ensureConfigured();
+  await ensureConfigured();
   return importLibrary("core");
 }
 
@@ -122,7 +122,7 @@ export async function newAutocompleteSession() {
 
 export async function fetchAddressSuggestions(input: string): Promise<AddressSuggestion[]> {
   const trimmed = input.trim();
-  if (!trimmed || !hasGoogleMaps()) return [];
+  if (!trimmed || !(await ensureMapsKey())) return [];
   const { AutocompleteSuggestion } = await loadPlacesLibrary();
   if (!sessionToken) await newAutocompleteSession();
 
@@ -183,8 +183,7 @@ export async function fetchPlaceDetails(placeId: string): Promise<SelectedProper
 
 /** Geocoding API — resolve a free-text address to coordinates. */
 export async function geocodeAddress(address: string): Promise<SelectedProperty | null> {
-  if (!hasGoogleMaps()) return null;
-  ensureConfigured();
+  await ensureConfigured();
   const { Geocoder } = await importLibrary("geocoding");
   const geocoder = new Geocoder();
   const { results } = await geocoder.geocode({
@@ -218,7 +217,7 @@ export async function findStreetViewPanorama(
   lng: number,
   radius = 80,
 ): Promise<StreetViewProbe> {
-  if (!hasGoogleMaps()) return { available: false };
+  if (!(await ensureMapsKey())) return { available: false };
   const { StreetViewService } = await loadStreetViewLibrary();
   const service = new StreetViewService();
   try {
