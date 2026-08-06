@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ServerCog } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, ServerCog } from "lucide-react";
 
 import { ArtemisMark } from "@/components/dialer/side-nav";
 
