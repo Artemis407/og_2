@@ -300,72 +300,10 @@ export function RightRail() {
         </div>
       </Panel>
 
-      {/* Full profile drawer */}
-      <Sheet open={profileOpen} onOpenChange={setProfileOpen}>
-        <SheetContent side="right" className="w-full border-border bg-panel sm:max-w-lg">
-          <SheetHeader className="border-b border-border pb-4">
-            <div className="label-caps text-gold">Lead profile</div>
-            <SheetTitle className="font-display text-xl">{lead.name}</SheetTitle>
-            <SheetDescription>{lead.address}</SheetDescription>
-          </SheetHeader>
-          <div className="space-y-3 overflow-y-auto p-5">
-            <section className="rounded-lg border border-border bg-panel-raised p-3">
-              <h3 className="label-caps mb-1.5 text-gold">Contact</h3>
-              <dl>
-                <MetaRow label="Primary" value={lead.phone} />
-                <MetaRow label="Alternate" value={lead.altPhone} />
-                <MetaRow label="Email" value={lead.email} />
-                <MetaRow label="Timezone" value={lead.timezone} />
-              </dl>
-            </section>
-            <section className="rounded-lg border border-border bg-panel-raised p-3">
-              <h3 className="label-caps mb-1.5 text-gold">Lead record</h3>
-              <dl>
-                <MetaRow label="List" value={lead.list} />
-                <MetaRow label="Source" value={lead.source} />
-                <MetaRow label="Owner" value={lead.owner} />
-                <MetaRow label="Rank" value={lead.rank} />
-                <MetaRow label="Attempt" value={`#${lead.attempt}`} />
-                <MetaRow label="Last contact" value={lead.lastContact} />
-                <MetaRow label="Stage" value={leadState.stage} />
-                <MetaRow label="Disposition" value={leadState.disposition ?? "—"} />
-              </dl>
-            </section>
-            <section className="rounded-lg border border-border bg-panel-raised p-3">
-              <h3 className="label-caps mb-1.5 text-gold">Property</h3>
-              <dl>
-                <MetaRow label="Lot size" value={lead.property.lotSize} />
-                <MetaRow label="Living area" value={lead.property.livingArea} />
-                <MetaRow label="Year built" value={lead.property.yearBuilt} />
-                <MetaRow label="Roof type" value={lead.property.roofType} />
-                <MetaRow label="HOA" value={lead.property.hoa} />
-                <MetaRow label="Estimated value" value={lead.property.estimatedValue} />
-              </dl>
-            </section>
-            <div className="flex justify-end gap-2">
-              <Button
-                variant="outline"
-                className="border-border"
-                onClick={() => sendSMS("Follow-up text from profile drawer")}
-              >
-                <MessageSquare className="size-4" /> Text
-              </Button>
-              <Button
-                className="bg-gold text-primary-foreground hover:bg-gold-soft"
-                onClick={() => sendEmail("Follow-up email from profile drawer")}
-              >
-                <Mail className="size-4" /> Email
-              </Button>
-            </div>
-          </div>
-        </SheetContent>
-      </Sheet>
-
       {/* All notes drawer */}
       <Sheet open={notesOpen} onOpenChange={setNotesOpen}>
         <SheetContent side="right" className="w-full border-border bg-panel sm:max-w-lg">
           <SheetHeader className="border-b border-border pb-4">
-            <div className="label-caps text-gold">Notes</div>
             <SheetTitle className="font-display text-xl">{lead.name}</SheetTitle>
             <SheetDescription>
               Notes persist in this browser for the prototype session.
@@ -376,7 +314,7 @@ export function RightRail() {
               <li className="text-[12.5px] text-muted-foreground">No notes recorded.</li>
             ) : (
               leadState.notes.map((n) => (
-                <li key={n.id} className="rounded-lg border border-border bg-panel-raised p-3">
+                <li key={n.id} className="rounded-xl border border-border panel-raised-surface p-3.5">
                   <p className="text-[13px] leading-relaxed text-foreground">{n.body}</p>
                   <div className="mt-1.5 flex items-center justify-between">
                     <span className="label-caps">
@@ -401,3 +339,4 @@ export function RightRail() {
     </div>
   );
 }
+
