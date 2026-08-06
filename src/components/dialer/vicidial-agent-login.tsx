@@ -57,7 +57,7 @@ export function VicidialAgentLoginForm() {
       className="mt-5 space-y-3"
       onSubmit={(event) => {
         event.preventDefault();
-        if (mutation.isPending || !ready) return;
+        if (!canSubmit) return;
         setError(null);
         mutation.mutate({ user: user.trim(), password });
       }}
@@ -99,13 +99,11 @@ export function VicidialAgentLoginForm() {
         </p>
       )}
 
-      {!ready && !error && (
-        <p className="text-[12px] text-muted-foreground">{unavailableMessage}</p>
-      )}
+      {notice && !error && <p className="text-[12px] text-muted-foreground">{notice}</p>}
 
       <Button
         type="submit"
-        disabled={mutation.isPending || !ready}
+        disabled={!canSubmit}
         className="h-12 w-full justify-between bg-gold text-primary-foreground hover:bg-gold-soft"
       >
         <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.09em]">
