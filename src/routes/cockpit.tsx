@@ -1,4 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { Loader2 } from "lucide-react";
+
 
 import { DialerProvider, useDialer } from "@/lib/dialer/store";
 import { SideNav } from "@/components/dialer/side-nav";
