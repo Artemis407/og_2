@@ -28,15 +28,15 @@ export function CenterWorkspace() {
   return (
     <Panel className="min-w-0 flex-1">
       <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-0">
-        <div className="flex h-9 shrink-0 items-center justify-between gap-3 border-b border-border px-2">
-          <TabsList className="h-auto min-w-0 flex-nowrap gap-0.5 bg-transparent p-0">
+        <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-border px-2.5">
+          <TabsList className="h-auto min-w-0 flex-nowrap gap-1 overflow-x-auto bg-transparent p-0">
             {TABS.map((t) => (
               <TabsTrigger
                 key={t}
                 value={t}
                 className={cn(
-                  "shrink-0 rounded-lg border border-transparent px-1 py-1 font-instrument text-[9px] uppercase tracking-[0.02em] text-muted-foreground",
-                  "data-[state=active]:border-gold/40 data-[state=active]:bg-gold/12 data-[state=active]:text-gold data-[state=active]:shadow-none",
+                  "press shrink-0 rounded-lg border border-transparent px-2.5 py-1.5 text-[12.5px] font-medium tracking-[-0.005em] text-muted-foreground transition-colors hover:bg-white/[0.03] hover:text-foreground",
+                  "data-[state=active]:border-gold/35 data-[state=active]:bg-gold/[0.12] data-[state=active]:text-gold data-[state=active]:shadow-none",
                 )}
               >
                 {t}
@@ -59,8 +59,8 @@ export function CenterWorkspace() {
 
         <TabsContent value="Lead Details" className="m-0 min-h-0 flex-1 overflow-y-auto p-4">
           <div className="grid gap-3 lg:grid-cols-3">
-            <section className="rounded-lg border border-border bg-panel-raised p-3">
-              <h3 className="label-caps mb-1.5 text-gold">Customer</h3>
+            <section className="rounded-xl border border-border panel-raised-surface p-4 shadow-panel">
+              <h3 className="label-caps mb-2 text-gold">Customer</h3>
               <dl>
                 <MetaRow label="Name" value={lead.name} />
                 <MetaRow label="Phone" value={lead.phone} />
@@ -70,8 +70,8 @@ export function CenterWorkspace() {
                 <MetaRow label="Timezone" value={lead.timezone} />
               </dl>
             </section>
-            <section className="rounded-lg border border-border bg-panel-raised p-3">
-              <h3 className="label-caps mb-1.5 text-gold">Lead record</h3>
+            <section className="rounded-xl border border-border panel-raised-surface p-4 shadow-panel">
+              <h3 className="label-caps mb-2 text-gold">Lead record</h3>
               <dl>
                 <MetaRow label="List" value={lead.list} />
                 <MetaRow label="Source" value={lead.source} />
@@ -82,8 +82,8 @@ export function CenterWorkspace() {
                 <MetaRow label="Last contact" value={lead.lastContact} />
               </dl>
             </section>
-            <section className="rounded-lg border border-border bg-panel-raised p-3">
-              <h3 className="label-caps mb-1.5 text-gold">Qualification</h3>
+            <section className="rounded-xl border border-border panel-raised-surface p-4 shadow-panel">
+              <h3 className="label-caps mb-2 text-gold">Qualification</h3>
               <dl>
                 <MetaRow label="Stage" value={leadState.stage} />
                 <MetaRow label="Disposition" value={leadState.disposition ?? "—"} />
