@@ -15,7 +15,7 @@ import { AiSummaryPanel } from "@/components/dialer/ai-summary-panel";
 import { TimelinePanel } from "@/components/dialer/timeline-panel";
 import { StatusBar } from "@/components/dialer/status-bar";
 import { ComingSoonDialog } from "@/components/dialer/primitives";
-import { VicidialSessionProvider } from "@/lib/vicidial/session-context";
+import { VicidialSessionProvider, useVicidialSession } from "@/lib/vicidial/session-context";
 import { VicidialSessionStrip } from "@/components/dialer/vicidial-session-strip";
 
 export const Route = createFileRoute("/cockpit")({
