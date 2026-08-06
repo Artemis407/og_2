@@ -35,20 +35,29 @@ function LoginPage() {
   return (
     <div
       className="relative flex min-h-screen items-start justify-end overflow-hidden bg-background px-6 py-10 md:px-12 md:py-14"
-      style={{
-        backgroundImage: `url(${loginBg.url})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
     >
+      {/* Full-bleed, undimmed background image */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
-          background:
-            "linear-gradient(to bottom, hsl(220 30% 4% / 0.55), hsl(220 30% 4% / 0.75))",
+          backgroundImage: `url(${loginBg.url})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          filter: "brightness(1.14) saturate(1.08) contrast(1.03)",
         }}
       />
+
+      {/* Soft readability halo behind the login panel only — image stays bright */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 w-full max-w-xl"
+        style={{
+          background:
+            "linear-gradient(to left, hsl(220 30% 4% / 0.42), hsl(220 30% 4% / 0))",
+        }}
+      />
+
 
       <div className="relative w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center">
