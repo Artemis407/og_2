@@ -5,7 +5,7 @@ import loginBg from "@/assets/login-bg.jpg.asset.json";
 import { ArtemisMark } from "@/components/dialer/side-nav";
 import { Button } from "@/components/ui/button";
 import { VicidialLoginStatus } from "@/components/dialer/vicidial-login-status";
-
+import { VicidialAgentLoginForm } from "@/components/dialer/vicidial-agent-login";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,8 +19,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Artemis · AI Sales Dialer" },
       {
         property: "og:description",
-        content:
-          "Premium AI-assisted outbound calling cockpit for high-performing sales teams.",
+        content: "Premium AI-assisted outbound calling cockpit for high-performing sales teams.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -33,9 +32,7 @@ function LoginPage() {
   const navigate = useNavigate();
 
   return (
-    <div
-      className="relative flex min-h-screen items-start justify-end overflow-hidden bg-background px-6 py-10 md:px-12 md:py-14"
-    >
+    <div className="relative flex min-h-screen items-start justify-end overflow-hidden bg-background px-6 py-10 md:px-12 md:py-14">
       {/* Full-bleed, undimmed background image */}
       <div
         aria-hidden="true"
@@ -53,11 +50,9 @@ function LoginPage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 right-0 w-full max-w-xl"
         style={{
-          background:
-            "linear-gradient(to left, hsl(220 30% 4% / 0.42), hsl(220 30% 4% / 0))",
+          background: "linear-gradient(to left, hsl(220 30% 4% / 0.42), hsl(220 30% 4% / 0))",
         }}
       />
-
 
       <div className="relative w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center">
@@ -70,23 +65,14 @@ function LoginPage() {
           </p>
         </div>
 
-
         <div className="rounded-xl border border-border bg-panel/75 p-6 shadow-panel backdrop-blur-md">
           <div className="label-caps">Select access</div>
           <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-            This prototype does not require credentials. Real authentication will slot into these two
-            entry points without changing the cockpit.
+            Sign in with your VICIdial agent credentials. Administrator access opens the Artemis
+            Command Center.
           </p>
 
-          <Button
-            onClick={() => navigate({ to: "/cockpit" })}
-            className="mt-5 h-12 w-full justify-between bg-gold text-primary-foreground hover:bg-gold-soft"
-          >
-            <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.09em]">
-              <Headphones className="size-4" /> Agent Login
-            </span>
-            <ArrowRight className="size-4" />
-          </Button>
+          <VicidialAgentLoginForm />
 
           <button
             type="button"
@@ -103,11 +89,10 @@ function LoginPage() {
 
           <div className="mt-5 border-t border-border pt-4">
             <p className="font-instrument text-[9px] uppercase tracking-[0.09em] text-muted-foreground">
-              Prototype build · No telephony or billing connected
+              Secure VICIdial session · Credentials are never stored in the browser
             </p>
           </div>
         </div>
-
 
         <p className="mt-6 text-center text-[11.5px] text-muted-foreground">
           Administrator?{" "}
@@ -116,7 +101,6 @@ function LoginPage() {
           </Link>
         </p>
       </div>
-
     </div>
   );
 }

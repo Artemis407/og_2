@@ -55,6 +55,15 @@ export type VicidialAgentUser = {
   userLevel: number | null;
   /** Named permission flags, normalized from Y/N columns. */
   permissions: VicidialPermissionFlags;
+  /**
+   * Raw VICIdial permission values (never credentials). Preserved because some
+   * VICIdial permission columns are multi-value enums, not Y/N booleans.
+   */
+  rawPermissions?: Record<string, string>;
+  /** True when vicidial_users.phone_login is populated. The value is safe. */
+  hasPhoneLogin: boolean;
+  /** vicidial_users.phone_login (an extension/login id, not a secret). */
+  phoneLogin: string | null;
 };
 
 /**
@@ -68,6 +77,11 @@ export type VicidialPermissionFlags = Partial<
     | "agentCallManual"
     | "manualDialOverride"
     | "agentOnlyCallbacks"
+    | "scheduledCallbacks"
+    | "changeAgentCampaign"
+    | "vicidialRecording"
+    | "vicidialTransfers"
+    | "vdcAgentApiAccess"
     | "closerCampaigns"
     | "modifyLeads"
     | "hideCustomerData"
@@ -137,7 +151,7 @@ export type VicidialAgentSession = {
   status: VicidialAgentSessionStatus;
   startedAt: string;
   user: VicidialAgentUser;
-  server: VicidialServer;
+  server: VicidialServer | null;
   phone: VicidialPhone | null;
   campaign: VicidialCampaign | null;
   availableCampaigns: VicidialCampaign[];

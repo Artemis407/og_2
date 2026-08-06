@@ -52,3 +52,10 @@ export const getVicidialCockpitBootstrap = createServerFn({ method: "GET" }).han
     return getCockpitBootstrap();
   },
 );
+
+export const vicidialAgentLogout = createServerFn({ method: "POST" }).handler(
+  async (): Promise<{ ok: true }> => {
+    const { endAgentSession } = await import("@/server/vicidial/agent-session.server");
+    return endAgentSession();
+  },
+);

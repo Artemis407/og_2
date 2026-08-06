@@ -182,9 +182,7 @@ export async function checkVicidialHealth(): Promise<VicidialHealth> {
       "SELECT TABLE_NAME AS table_name FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN (?)",
       [config.database, [...CORE_TABLES]],
     );
-    const found = new Set(
-      tableRows.map((row) => String(row["table_name"] ?? "").toLowerCase()),
-    );
+    const found = new Set(tableRows.map((row) => String(row["table_name"] ?? "").toLowerCase()));
     health.schema.tablesFound = CORE_TABLES.filter((t) => found.has(t));
     health.schema.tablesMissing = CORE_TABLES.filter((t) => !found.has(t));
     health.schema.available = health.schema.tablesFound.length > 0;
@@ -214,8 +212,7 @@ export async function checkVicidialHealth(): Promise<VicidialHealth> {
       const server = serverRows[0];
       if (server) {
         health.server.exists = true;
-        health.server.serverId =
-          server["server_id"] != null ? String(server["server_id"]) : null;
+        health.server.serverId = server["server_id"] != null ? String(server["server_id"]) : null;
         health.server.active = String(server["active"] ?? "").toUpperCase() === "Y";
         health.server.activeAsteriskServer =
           String(server["active_asterisk_server"] ?? "").toUpperCase() === "Y";
@@ -229,8 +226,7 @@ export async function checkVicidialHealth(): Promise<VicidialHealth> {
       health.message = "VICIdial database, schema, and configured server are reachable and active.";
     } else if (!health.schema.available) {
       health.status = "degraded";
-      health.message =
-        "Connected to the database, but the expected VICIdial schema was not found.";
+      health.message = "Connected to the database, but the expected VICIdial schema was not found.";
     } else if (!health.server.exists) {
       health.status = "degraded";
       health.message =
