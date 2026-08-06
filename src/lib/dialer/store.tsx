@@ -27,6 +27,8 @@ import {
   type TimelineEvent,
   type TimelineKind,
 } from "./data";
+import { deriveIntel, type PropertyIntelExtended } from "./property-intel";
+import type { SelectedProperty } from "./google-maps";
 
 export type CallStatus = "idle" | "dialing" | "connected" | "ended";
 
@@ -514,6 +516,27 @@ export function DialerProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const selectProperty = useCallback(
+    (p: SelectedProperty) => {
+      setProperties((prev) => ({ ...prev, [baseLead.id]: p }));
+      addTimelineEvent(
+        "note",
+        "Property Updated",
+        `${p.formattedAddress} · ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`,
+      );
+      toast.success("Property location updated", { description: p.formattedAddress });
+    },
+    [baseLead.id, addTimelineEvent],
+  );
+
+  const clearSelectedProperty = useCallback(() => {
+    setProperties((prev) => {
+      const next = { ...prev };
+      delete next[baseLead.id];
+      return next;
+    });
+  }, [baseLead.id]);
+
   const appointmentsToday = useMemo(
     () => Object.values(states).filter((s) => s.appointment).length + 2,
     [states],
@@ -571,6 +594,10 @@ export function DialerProvider({ children }: { children: ReactNode }) {
     openComingSoon,
     closeComingSoon: () => setComingSoon(null),
     addTimelineEvent,
+    selectedProperty,
+    propertyIntel,
+    selectProperty,
+    clearSelectedProperty,
   };
 
   return <DialerContext.Provider value={value}>{children}</DialerContext.Provider>;
