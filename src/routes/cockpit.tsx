@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DialerProvider, useDialer } from "@/lib/dialer/store";
 import { SideNav } from "@/components/dialer/side-nav";
 import { CockpitHeader } from "@/components/dialer/cockpit-header";
-import { LiveCallPanel } from "@/components/dialer/live-call-panel";
+import { ContactPanel } from "@/components/dialer/contact-panel";
 import { CenterWorkspace } from "@/components/dialer/center-tabs";
 import { RightRail } from "@/components/dialer/right-rail";
 import { AiCopilotPanel } from "@/components/dialer/ai-copilot";
