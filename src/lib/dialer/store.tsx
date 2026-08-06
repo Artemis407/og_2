@@ -16,6 +16,7 @@ import {
   APPOINTMENT_SLOTS,
   DEMO_TIMELINE,
   DEMO_TRANSCRIPT,
+  DEFAULT_DEMO_ADDRESS,
   DISPOSITION_STAGE,
   LEADS,
   TERRITORY_REP,
@@ -28,7 +29,7 @@ import {
   type TimelineKind,
 } from "./data";
 import { deriveIntel, type PropertyIntelExtended } from "./property-intel";
-import type { SelectedProperty } from "./google-maps";
+import { geocodeAddress, type SelectedProperty } from "./google-maps";
 
 export type CallStatus = "idle" | "dialing" | "connected" | "ended";
 
@@ -151,6 +152,9 @@ type DialerContextValue = {
   propertyIntel: PropertyIntelExtended;
   selectProperty: (p: SelectedProperty) => void;
   clearSelectedProperty: () => void;
+  /** active-call lead address > selected lead address > default demo address */
+  effectiveAddress: string;
+  resolveEffectiveAddress: () => void;
 };
 
 const DialerContext = createContext<DialerContextValue | null>(null);
@@ -160,6 +164,8 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   const [states, setStates] = useState<PersistShape>(initialLeadStates);
   const [hydrated, setHydrated] = useState(false);
   const [properties, setProperties] = useState<Record<string, SelectedProperty>>({});
+  const [geocoded, setGeocoded] = useState<Record<string, SelectedProperty>>({});
+  const resolvingRef = useRef<Set<string>>(new Set());
 
   const [callStatus, setCallStatus] = useState<CallStatus>("idle");
   const [seconds, setSeconds] = useState(0);
@@ -177,7 +183,12 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   const [comingSoon, setComingSoon] = useState<ComingSoon>(null);
 
   const baseLead = LEADS[leadIndex]!;
-  const selectedProperty = properties[baseLead.id] ?? null;
+  /* Precedence: the lead's own address when valid, otherwise the demo property. */
+  const effectiveAddress = useMemo(() => {
+    const a = (baseLead.addressQuery ?? baseLead.address ?? "").trim();
+    return a.length >= 8 ? a : DEFAULT_DEMO_ADDRESS;
+  }, [baseLead.addressQuery, baseLead.address]);
+  const selectedProperty = properties[baseLead.id] ?? geocoded[effectiveAddress] ?? null;
   const propertyIntel = useMemo(
     () => deriveIntel(baseLead.property, selectedProperty),
     [baseLead.property, selectedProperty],
@@ -529,6 +540,24 @@ export function DialerProvider({ children }: { children: ReactNode }) {
     [baseLead.id, addTimelineEvent],
   );
 
+  /** Geocode the effective address once and cache it by address string. */
+  const resolveEffectiveAddress = useCallback(() => {
+    if (properties[baseLead.id] || geocoded[effectiveAddress]) return;
+    if (resolvingRef.current.has(effectiveAddress)) return;
+    resolvingRef.current.add(effectiveAddress);
+    const target = effectiveAddress;
+    void geocodeAddress(target)
+      .then((geo) => {
+        if (geo) setGeocoded((prev) => (prev[target] ? prev : { ...prev, [target]: geo }));
+      })
+      .catch(() => {
+        /* keep the static fallback visible */
+      })
+      .finally(() => {
+        resolvingRef.current.delete(target);
+      });
+  }, [baseLead.id, effectiveAddress, geocoded, properties]);
+
   const clearSelectedProperty = useCallback(() => {
     setProperties((prev) => {
       const next = { ...prev };
@@ -598,6 +627,8 @@ export function DialerProvider({ children }: { children: ReactNode }) {
     propertyIntel,
     selectProperty,
     clearSelectedProperty,
+    effectiveAddress,
+    resolveEffectiveAddress,
   };
 
   return <DialerContext.Provider value={value}>{children}</DialerContext.Provider>;
