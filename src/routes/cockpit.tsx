@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DialerProvider, useDialer } from "@/lib/dialer/store";
 import { SideNav } from "@/components/dialer/side-nav";
 import { CockpitHeader } from "@/components/dialer/cockpit-header";
-import { LiveCallPanel } from "@/components/dialer/live-call-panel";
+import { ContactPanel } from "@/components/dialer/contact-panel";
 import { CenterWorkspace } from "@/components/dialer/center-tabs";
 import { RightRail } from "@/components/dialer/right-rail";
 import { AiCopilotPanel } from "@/components/dialer/ai-copilot";
@@ -50,21 +50,22 @@ function Cockpit() {
       <div className="flex min-w-0 flex-1 flex-col">
         <CockpitHeader />
 
-        <main className="ambient-gold flex min-h-0 flex-1 flex-col gap-3 overflow-hidden bg-background p-3">
+        <main className="ambient-gold flex min-h-0 flex-1 flex-col gap-3.5 overflow-hidden bg-background p-3.5">
           <h1 className="sr-only">Artemis Power Dialer cockpit</h1>
 
-          <div className="relative flex min-h-0 flex-[1.6] gap-3">
-            <LiveCallPanel />
+          <div className="relative flex min-h-0 flex-[1.75] gap-3.5">
+            <ContactPanel />
             <CenterWorkspace />
             <RightRail />
           </div>
 
-          <div className="relative flex min-h-[236px] flex-1 gap-3">
+          <div className="relative flex min-h-[228px] flex-1 gap-3.5">
             <AiCopilotPanel />
             <TranscriptPanel />
             <AiSummaryPanel />
             <TimelinePanel />
           </div>
+
         </main>
 
         <StatusBar />

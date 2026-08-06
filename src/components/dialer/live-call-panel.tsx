@@ -1,10 +1,12 @@
 import { useState } from "react";
 import {
+  ChevronDown,
   Delete,
   Grid3x3,
   Mic,
   MicOff,
   Pause,
+  Phone,
   PhoneCall,
   PhoneOff,
   Play,
@@ -14,7 +16,7 @@ import {
 
 import { DISPOSITIONS, PARTICIPANTS, TRANSFER_TARGETS } from "@/lib/dialer/data";
 import { formatDuration, useDialer } from "@/lib/dialer/store";
-import { Panel, PanelHeader, StatusDot, ToolButton, Waveform } from "./primitives";
+import { StatusDot, ToolButton, usePanelCollapse } from "./primitives";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -25,16 +27,21 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
 
-export function LiveCallPanel() {
+/**
+ * Live call controls, hosted inside the primary sidebar as an expandable drawer.
+ * All prior actions are preserved: start, end, hold, mute, keypad, transfer,
+ * add call, and dispositions (plus the post-call disposition prompt).
+ */
+export function SidebarCallControls({ railCollapsed }: { railCollapsed: boolean }) {
   const {
     callStatus,
     seconds,
     muted,
     onHold,
-    recording,
     startDialing,
     endCall,
     holdCall,
@@ -48,120 +55,18 @@ export function LiveCallPanel() {
     setDispositionPromptOpen,
   } = useDialer();
 
+  const [drawerCollapsed, toggleDrawer] = usePanelCollapse("callcontrols");
   const [keypadOpen, setKeypadOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [dispoOpen, setDispoOpen] = useState(false);
   const [digits, setDigits] = useState("");
 
   const live = callStatus === "connected";
+  const open = !drawerCollapsed && !railCollapsed;
 
-  return (
-    <Panel className="w-[236px] shrink-0">
-      <PanelHeader
-        title="Live Call Controls"
-        right={
-          <span className="flex items-center gap-1.5">
-            <StatusDot tone={live && !onHold ? "live" : onHold ? "warn" : "idle"} />
-            <span className="font-instrument text-[10px] tabular-nums text-foreground">
-              {formatDuration(seconds)}
-            </span>
-          </span>
-        }
-      />
-
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
-        <div className="rounded-lg border border-border bg-panel-raised p-2.5">
-          <div className="flex items-center justify-between">
-            <span className="label-caps">Recording</span>
-            <span
-              className={cn(
-                "text-[11px] font-medium",
-                recording ? "text-live" : "text-muted-foreground",
-              )}
-            >
-              {recording ? "On" : "Standby"}
-            </span>
-          </div>
-          <Waveform active={recording && !onHold} bars={22} className="mt-2" tone="live" />
-        </div>
-
-        <button
-          type="button"
-          onClick={startDialing}
-          disabled={live || callStatus === "dialing"}
-          className="press flex items-center justify-center gap-2 rounded-[11px] border border-gold/40 bg-gradient-to-b from-gold/[0.18] to-gold/[0.09] py-2.5 text-[12.5px] font-semibold text-gold shadow-raised hover:border-gold/60 hover:from-gold/[0.24] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <PhoneCall className="size-4" />
-          {callStatus === "dialing" ? "Dialing…" : "Start Dialing"}
-        </button>
-
-        <button
-          type="button"
-          onClick={endCall}
-          disabled={callStatus === "idle" || callStatus === "ended"}
-          className="press flex items-center justify-center gap-2 rounded-[11px] border border-destructive/45 bg-destructive/[0.1] py-2.5 text-[12.5px] font-semibold text-destructive shadow-raised hover:border-destructive/60 hover:bg-destructive/[0.16] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <PhoneOff className="size-4" />
-          End Call
-        </button>
-
-        <div className="grid grid-cols-2 gap-2">
-          <ToolButton onClick={holdCall} active={onHold} ariaPressed={onHold}>
-            {onHold ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
-            {onHold ? "Resume" : "Hold"}
-          </ToolButton>
-          <ToolButton onClick={muteCall} active={muted} ariaPressed={muted}>
-            {muted ? <MicOff className="size-3.5" /> : <Mic className="size-3.5" />}
-            {muted ? "Unmute" : "Mute"}
-          </ToolButton>
-          <ToolButton onClick={() => setKeypadOpen(true)}>
-            <Grid3x3 className="size-3.5" /> Keypad
-          </ToolButton>
-          <ToolButton onClick={() => setTransferOpen(true)}>
-            <Shuffle className="size-3.5" /> Transfer
-          </ToolButton>
-          <ToolButton onClick={() => setAddOpen(true)} className="col-span-2">
-            <UserPlus className="size-3.5" /> Add Call
-          </ToolButton>
-        </div>
-
-        <div className="mt-1">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="label-caps">Disposition</span>
-            {leadState.disposition ? (
-              <span className="text-[11px] font-medium text-live">
-                Saved
-              </span>
-            ) : null}
-          </div>
-          <div className="grid gap-1.5">
-            {DISPOSITIONS.map((d) => {
-              const selected = leadState.disposition === d;
-              const destructive = d === "Not Interested" || d === "Wrong Number";
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => selectDisposition(d)}
-                  className={cn(
-                    "flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-[11.5px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    selected
-                      ? destructive
-                        ? "border-destructive/60 bg-destructive/12 text-destructive"
-                        : "border-live/55 bg-live/12 text-live"
-                      : "border-border bg-panel-raised text-muted-foreground hover:border-gold/40 hover:text-foreground",
-                  )}
-                >
-                  {d}
-                  {selected ? <StatusDot tone={destructive ? "danger" : "live"} /> : null}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
+  const dialogs = (
+    <>
       {/* Keypad */}
       <Dialog open={keypadOpen} onOpenChange={setKeypadOpen}>
         <DialogContent className="border-border bg-panel sm:max-w-xs">
@@ -205,7 +110,6 @@ export function LiveCallPanel() {
         </DialogContent>
       </Dialog>
 
-      {/* Transfer */}
       <ChooserDialog
         open={transferOpen}
         onOpenChange={setTransferOpen}
@@ -216,7 +120,6 @@ export function LiveCallPanel() {
         onConfirm={(label) => transferCall(label)}
       />
 
-      {/* Add call */}
       <ChooserDialog
         open={addOpen}
         onOpenChange={setAddOpen}
@@ -231,7 +134,6 @@ export function LiveCallPanel() {
       <Dialog open={dispositionPromptOpen} onOpenChange={setDispositionPromptOpen}>
         <DialogContent className="border-border bg-panel sm:max-w-md">
           <DialogHeader>
-            <div className="label-caps text-gold">Wrap-up required</div>
             <DialogTitle className="font-display text-xl">Disposition this call</DialogTitle>
             <DialogDescription>
               {lead.name} · {formatDuration(seconds)} · recording saved
@@ -260,7 +162,156 @@ export function LiveCallPanel() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Panel>
+    </>
+  );
+
+  /* Rail collapsed: single icon that reveals the workspace drawer on click. */
+  if (railCollapsed) {
+    return (
+      <div className="shrink-0 px-2 pb-1">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              onClick={startDialing}
+              className="press grid h-9 w-full place-items-center rounded-[10px] border border-gold/40 bg-gradient-to-b from-gold/[0.16] to-gold/[0.07] text-gold outline-none hover:border-gold/60 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
+            >
+              <Phone className="size-4" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="right">Live Call · Start dialing</TooltipContent>
+        </Tooltip>
+        {dialogs}
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-h-[58vh] shrink-0 overflow-y-auto px-2 pb-1">
+      <div className="rounded-[12px] border border-border/70 bg-white/[0.015] p-1.5">
+        <button
+          type="button"
+          onClick={toggleDrawer}
+          aria-expanded={open}
+          className="press flex w-full items-center gap-2 rounded-[9px] px-1.5 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Phone className="size-4 shrink-0 text-gold" />
+          <span className="flex-1 text-[12.5px] font-medium text-foreground">Live Call</span>
+          <span className="font-instrument text-[10.5px] tabular-nums text-muted-foreground">
+            {formatDuration(seconds)}
+          </span>
+          <StatusDot tone={live && !onHold ? "live" : onHold ? "warn" : "idle"} />
+          <ChevronDown
+            className={cn(
+              "size-3.5 shrink-0 text-muted-foreground transition-transform duration-[240ms] ease-[var(--ease-out-expo)]",
+              open && "rotate-180",
+            )}
+          />
+        </button>
+
+        <div
+          className={cn(
+            "grid transition-all duration-[260ms] ease-[var(--ease-out-expo)]",
+            open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+          )}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="space-y-2 px-0.5 pb-1 pt-2">
+              <button
+                type="button"
+                onClick={startDialing}
+                disabled={live || callStatus === "dialing"}
+                className="press flex w-full items-center justify-center gap-2 rounded-[10px] border border-gold/40 bg-gradient-to-b from-gold/[0.18] to-gold/[0.09] py-2 text-[12px] font-semibold text-gold shadow-raised hover:border-gold/60 hover:from-gold/[0.24] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <PhoneCall className="size-3.5" />
+                {callStatus === "dialing" ? "Dialing…" : "Start Dialing"}
+              </button>
+
+              <button
+                type="button"
+                onClick={endCall}
+                disabled={callStatus === "idle" || callStatus === "ended"}
+                className="press flex w-full items-center justify-center gap-2 rounded-[10px] border border-destructive/45 bg-destructive/[0.1] py-2 text-[12px] font-semibold text-destructive hover:border-destructive/60 hover:bg-destructive/[0.16] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <PhoneOff className="size-3.5" />
+                End Call
+              </button>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                <ToolButton onClick={holdCall} active={onHold} ariaPressed={onHold}>
+                  {onHold ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
+                  {onHold ? "Resume" : "Hold"}
+                </ToolButton>
+                <ToolButton onClick={muteCall} active={muted} ariaPressed={muted}>
+                  {muted ? <MicOff className="size-3.5" /> : <Mic className="size-3.5" />}
+                  {muted ? "Unmute" : "Mute"}
+                </ToolButton>
+                <ToolButton onClick={() => setKeypadOpen(true)}>
+                  <Grid3x3 className="size-3.5" /> Keypad
+                </ToolButton>
+                <ToolButton onClick={() => setTransferOpen(true)}>
+                  <Shuffle className="size-3.5" /> Transfer
+                </ToolButton>
+                <ToolButton onClick={() => setAddOpen(true)} className="col-span-2">
+                  <UserPlus className="size-3.5" /> Add Call
+                </ToolButton>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setDispoOpen((o) => !o)}
+                aria-expanded={dispoOpen}
+                className="press flex w-full items-center gap-2 rounded-[10px] border border-border/80 px-2.5 py-2 text-[11.5px] font-medium text-foreground/85 outline-none hover:border-border hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="flex-1 text-left">Dispositions</span>
+                {leadState.disposition ? (
+                  <span className="truncate text-[10.5px] text-live">
+                    {leadState.disposition}
+                  </span>
+                ) : null}
+                <ChevronDown
+                  className={cn(
+                    "size-3.5 transition-transform duration-200",
+                    dispoOpen && "rotate-180",
+                  )}
+                />
+              </button>
+
+              {dispoOpen ? (
+                <div className="grid gap-1">
+                  {DISPOSITIONS.map((d) => {
+                    const selected = leadState.disposition === d;
+                    const destructive = d === "Not Interested" || d === "Wrong Number";
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => selectDisposition(d)}
+                        className={cn(
+                          "flex items-center justify-between rounded-[9px] border px-2.5 py-1.5 text-left text-[11px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          selected
+                            ? destructive
+                              ? "border-destructive/60 bg-destructive/12 text-destructive"
+                              : "border-live/55 bg-live/12 text-live"
+                            : "border-border/70 text-muted-foreground hover:border-gold/40 hover:text-foreground",
+                        )}
+                      >
+                        {d}
+                        {selected ? (
+                          <StatusDot tone={destructive ? "danger" : "live"} />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </div>
+      {dialogs}
+    </div>
   );
 }
 
