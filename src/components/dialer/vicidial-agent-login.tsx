@@ -18,7 +18,7 @@ import { useVicidialLoginCapabilities } from "@/lib/vicidial/use-vicidial-sessio
 export function VicidialAgentLoginForm() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: capabilities, isLoading } = useVicidialLoginCapabilities();
+  const { data: capabilities, isLoading, isError } = useVicidialLoginCapabilities();
   const login = useServerFn(vicidialAgentLogin);
 
   const [user, setUser] = useState("");
@@ -40,11 +40,17 @@ export function VicidialAgentLoginForm() {
     onError: () => setError("Sign-in is temporarily unavailable. Please try again."),
   });
 
-  // Live VICIdial sign-in is only offered once the server reports it is ready.
-  const ready = capabilities?.readiness === "ready";
-  const unavailableMessage = isLoading
+  // The form is usable as soon as the capability probe has answered. Post-auth
+  // operational state (campaigns, dialing readiness) never blocks sign-in.
+  const probeResolved = !isLoading && !isError && Boolean(capabilities);
+  const canSubmit =
+    probeResolved && user.trim().length > 0 && password.length > 0 && !mutation.isPending;
+
+  const notice = isLoading
     ? "Checking telephony availability…"
-    : (capabilities?.message ?? "VICIdial sign-in is not available in this environment.");
+    : isError
+      ? "Could not reach the Artemis telephony service. Please retry in a moment."
+      : (capabilities?.message ?? null);
 
   return (
     <form
