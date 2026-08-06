@@ -23,7 +23,7 @@ import type {
   VicidialLiveAgentState,
 } from "@/lib/vicidial/types";
 import { vicidialQuery, vicidialServerIp, yn } from "./db.server";
-import { verifyVicidialPassword } from "./password.server";
+import { verifyVicidialPassword, verifyVicidialPhonePassword } from "./password.server";
 
 export class VicidialSchemaPendingError extends Error {
   constructor(what: string) {
@@ -266,6 +266,102 @@ export async function listPhonesForUser(input: {
     protocol: row.protocol ?? null,
     autoAssigned: true,
   }));
+}
+
+/* --------------------- Phone authentication (native stage 1) --------------- */
+
+type ColumnRow = RowDataPacket & { COLUMN_NAME: string };
+
+let phonesColumnsCache: { columns: Set<string>; at: number } | null = null;
+const PHONES_COLUMNS_TTL_MS = 5 * 60_000;
+
+/**
+ * Reads the real column list of `phones` from the live installation, so the
+ * phone-login query is built from confirmed columns instead of guessed ones.
+ */
+async function phonesColumns(): Promise<Set<string>> {
+  if (phonesColumnsCache && Date.now() - phonesColumnsCache.at < PHONES_COLUMNS_TTL_MS) {
+    return phonesColumnsCache.columns;
+  }
+  const rows = await vicidialQuery<ColumnRow>(
+    "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'phones'",
+  );
+  const columns = new Set(rows.map((r) => String(r.COLUMN_NAME)));
+  phonesColumnsCache = { columns, at: Date.now() };
+  return columns;
+}
+
+/** Safe, non-secret phone columns Artemis reads when present. */
+const PHONE_SAFE_COLUMNS = [
+  "extension",
+  "login",
+  "dialplan_number",
+  "voicemail_id",
+  "server_ip",
+  "active",
+  "protocol",
+  "phone_type",
+  "phone_ip",
+  "fullname",
+] as const;
+
+/** Candidate password column names; only the one that exists is used. */
+const PHONE_SECRET_CANDIDATES = ["pass", "phone_pass", "password"] as const;
+
+export class VicidialPhoneSchemaError extends Error {
+  constructor() {
+    super("No phone credential column is available on this installation.");
+    this.name = "VicidialPhoneSchemaError";
+  }
+}
+
+/**
+ * Authenticates a VICIdial phone (native stage 1: Phone Login + Phone Password).
+ *
+ * Requires `active = 'Y'` and the configured server. Returns null for unknown
+ * login, wrong password, or inactive phone — callers must not distinguish.
+ * SECURITY: the credential column is read only inside this function, is never
+ * returned, logged, or included in an error.
+ */
+export async function authenticatePhone(input: {
+  phoneLogin: string;
+  password: string;
+  serverIp: string;
+}): Promise<VicidialPhone | null> {
+  const available = await phonesColumns();
+  const secretColumn = PHONE_SECRET_CANDIDATES.find((c) => available.has(c));
+  if (!secretColumn) throw new VicidialPhoneSchemaError();
+
+  const selected = PHONE_SAFE_COLUMNS.filter((c) => available.has(c));
+  // Column identifiers come from a fixed whitelist intersected with the live
+  // schema — never from user input. Values stay parameterized.
+  const sql =
+    `SELECT ${selected.join(", ")}, \`${secretColumn}\` AS phone_secret ` +
+    `FROM phones WHERE login = ? AND server_ip = ? AND active = 'Y' LIMIT 1`;
+
+  const rows = await vicidialQuery<
+    RowDataPacket & Record<string, string | null> & { phone_secret: string | null }
+  >(sql, [input.phoneLogin, input.serverIp]);
+
+  const row = rows[0];
+  if (!row) return null;
+
+  const ok = verifyVicidialPhonePassword(input.password, row.phone_secret ?? null);
+  row.phone_secret = null;
+  if (!ok) return null;
+
+  const protocol = row["protocol"] ?? row["phone_type"] ?? null;
+
+  return {
+    extension: String(row["extension"] ?? ""),
+    phoneLogin: String(row["login"] ?? input.phoneLogin),
+    dialplanNumber: row["dialplan_number"] ?? null,
+    voicemailId: row["voicemail_id"] ?? null,
+    serverIp: String(row["server_ip"] ?? input.serverIp),
+    active: true,
+    protocol: protocol ? String(protocol) : null,
+    autoAssigned: false,
+  };
 }
 
 /* --------------------------------- Campaigns ------------------------------- */

@@ -7,10 +7,12 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import type {
+  VicidialCampaignDiscovery,
   VicidialCockpitBootstrap,
   VicidialLoginCapabilities,
   VicidialLoginFieldKey,
   VicidialLoginResult,
+  VicidialPhoneAuthResult,
 } from "./contracts";
 
 const LOGIN_FIELD_KEYS: VicidialLoginFieldKey[] = [
@@ -30,6 +32,18 @@ export const getVicidialLoginCapabilities = createServerFn({ method: "GET" }).ha
   },
 );
 
+/** Stage 1 — real VICIdial phone authentication. The password never returns. */
+export const vicidialPhoneLogin = createServerFn({ method: "POST" })
+  .inputValidator((input: { phoneLogin: string; phonePassword: string }) => ({
+    phoneLogin: String(input?.phoneLogin ?? "").slice(0, 100),
+    phonePassword: String(input?.phonePassword ?? "").slice(0, 200),
+  }))
+  .handler(async ({ data }): Promise<VicidialPhoneAuthResult> => {
+    const { authenticatePhoneStage } = await import("@/server/vicidial/agent-session.server");
+    return authenticatePhoneStage(data);
+  });
+
+/** Stage 2 — real VICIdial agent authentication (requires stage 1). */
 export const vicidialAgentLogin = createServerFn({ method: "POST" })
   .inputValidator((input: { values: Record<string, string> }) => {
     const values: Partial<Record<VicidialLoginFieldKey, string>> = {};
@@ -45,6 +59,14 @@ export const vicidialAgentLogin = createServerFn({ method: "POST" })
     const { authenticateAgentSession } = await import("@/server/vicidial/agent-session.server");
     return authenticateAgentSession(data);
   });
+
+/** Live "Refresh Campaign List" — re-queries the VICIdial backend. */
+export const refreshVicidialCampaigns = createServerFn({ method: "POST" }).handler(
+  async (): Promise<VicidialCampaignDiscovery> => {
+    const { refreshPermittedCampaigns } = await import("@/server/vicidial/agent-session.server");
+    return refreshPermittedCampaigns();
+  },
+);
 
 export const getVicidialCockpitBootstrap = createServerFn({ method: "GET" }).handler(
   async (): Promise<VicidialCockpitBootstrap> => {

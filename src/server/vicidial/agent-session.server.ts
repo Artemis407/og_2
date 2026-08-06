@@ -1,25 +1,35 @@
 /**
  * VICIdial agent authentication + session service (server-only).
  *
- * Milestone scope: READ-ONLY against VICIdial. Authenticates the agent, loads
- * safe permissions, resolves phone association, loads active campaigns, and
- * returns a typed cockpit bootstrap. No live-agent session is created.
+ * Reproduces the VERIFIED native VICIdial two-stage login contract:
+ *   Stage 1 — phone authentication  (phones.login + phone credential)
+ *   Stage 2 — agent authentication  (vicidial_users.user + pass) + campaign
+ *
+ * Milestone scope: READ-ONLY against VICIdial. No live-agent/session row is
+ * written; that stage requires further inspection of the native implementation.
  */
 import { randomUUID } from "node:crypto";
 
 import type {
+  VicidialCampaignDiscovery,
   VicidialCockpitBootstrap,
   VicidialLoginCapabilities,
   VicidialLoginField,
   VicidialLoginRequest,
   VicidialLoginResult,
   VicidialOperationalState,
+  VicidialPhoneAuthResult,
   VicidialResolvedValue,
 } from "@/lib/vicidial/contracts";
-import type { VicidialAgentSession, VicidialCampaign } from "@/lib/vicidial/types";
+import type {
+  VicidialAgentSession,
+  VicidialAgentUser,
+  VicidialCampaign,
+} from "@/lib/vicidial/types";
 import { isVicidialConfigured } from "./db.server";
 import {
   authenticateAgent,
+  authenticatePhone,
   findConfiguredServer,
   findUserGroup,
   listPermittedCampaigns,
@@ -28,6 +38,24 @@ import {
 import { destroyAgentSession, readAgentSession, writeAgentSession } from "./session.server";
 
 const GENERIC_FAILURE = "Invalid credentials or inactive account.";
+const GENERIC_PHONE_FAILURE = "Invalid phone credentials or inactive phone.";
+const BACKEND_UNAVAILABLE = "The telephony backend is temporarily unavailable. Please try again.";
+const NO_CAMPAIGNS_MESSAGE = "Agent authenticated. No active campaigns are currently configured.";
+
+const PHONE_LOGIN_FIELD: VicidialLoginField = {
+  key: "phoneLogin",
+  label: "Phone login",
+  secret: false,
+  required: true,
+  helpText: "The phone login registered for your station.",
+};
+
+const PHONE_PASSWORD_FIELD: VicidialLoginField = {
+  key: "phonePassword",
+  label: "Phone password",
+  secret: true,
+  required: true,
+};
 
 const USER_FIELD: VicidialLoginField = {
   key: "user",
@@ -46,8 +74,8 @@ const PASSWORD_FIELD: VicidialLoginField = {
 
 /**
  * Describes what the login form should collect. Server-derived values (server,
- * phone, campaign) are reported as `resolved` so the UI can say Artemis handled
- * them without asking the agent.
+ * extension binding) are reported as `resolved` so the UI can say Artemis
+ * handled them without exposing technical detail.
  */
 export async function getLoginCapabilities(): Promise<VicidialLoginCapabilities> {
   if (!isVicidialConfigured()) {
@@ -80,19 +108,136 @@ export async function getLoginCapabilities(): Promise<VicidialLoginCapabilities>
     });
   }
   resolved.push({
-    key: "phoneLogin",
+    key: "extension",
     source: "derived",
-    label: "Phone / extension resolved from your VICIdial profile",
+    label: "Extension and dialplan resolved from your phone record",
   });
 
   return {
     readiness: "ready",
-    fields: [USER_FIELD, PASSWORD_FIELD],
+    fields: [PHONE_LOGIN_FIELD, PHONE_PASSWORD_FIELD, USER_FIELD, PASSWORD_FIELD],
     resolved,
     server,
-    message: "VICIdial is connected. Sign in with your VICIdial agent credentials.",
+    message: "VICIdial is connected. Authenticate your phone, then your agent session.",
   };
 }
+
+/* ----------------------- Stage 1 — phone authentication -------------------- */
+
+/**
+ * Real VICIdial phone authentication. The credential is verified server-side
+ * against the live `phones` table and is never stored or returned.
+ */
+export async function authenticatePhoneStage(input: {
+  phoneLogin: string;
+  phonePassword: string;
+}): Promise<VicidialPhoneAuthResult> {
+  if (!isVicidialConfigured()) {
+    return {
+      ok: false,
+      reason: "not_configured",
+      message: "VICIdial sign-in is not available in this environment.",
+    };
+  }
+
+  const phoneLogin = input.phoneLogin.trim();
+  const phonePassword = input.phonePassword;
+  if (!phoneLogin || !phonePassword) {
+    return { ok: false, reason: "invalid_phone_credentials", message: GENERIC_PHONE_FAILURE };
+  }
+
+  const server = await findConfiguredServer().catch(() => null);
+  if (!server) {
+    return { ok: false, reason: "unavailable", message: BACKEND_UNAVAILABLE };
+  }
+
+  let phone: Awaited<ReturnType<typeof authenticatePhone>>;
+  try {
+    phone = await authenticatePhone({
+      phoneLogin,
+      password: phonePassword,
+      serverIp: server.serverIp,
+    });
+  } catch {
+    return { ok: false, reason: "unavailable", message: BACKEND_UNAVAILABLE };
+  }
+
+  if (!phone) {
+    return { ok: false, reason: "invalid_phone_credentials", message: GENERIC_PHONE_FAILURE };
+  }
+
+  // Stage 1 opens an Artemis session that carries ONLY safe phone facts.
+  await writeAgentSession({
+    artemisSessionId: randomUUID(),
+    startedAt: new Date().toISOString(),
+    phoneStage: { phone, verifiedAt: new Date().toISOString() },
+    user: null,
+    campaignId: null,
+  });
+
+  return {
+    ok: true,
+    phone,
+    message: `Phone connected on extension ${phone.extension}. Continue with your agent credentials.`,
+  };
+}
+
+/* -------------------------- Campaign discovery ----------------------------- */
+
+async function discoverCampaigns(profile: VicidialAgentUser): Promise<{
+  campaigns: VicidialCampaign[];
+  userGroup: Awaited<ReturnType<typeof findUserGroup>>;
+  discovery: VicidialCampaignDiscovery;
+}> {
+  const userGroup = profile.userGroupId ? await findUserGroup(profile.userGroupId) : null;
+
+  const campaigns = await listPermittedCampaigns({
+    user: profile.user,
+    userGroupId: profile.userGroupId,
+    ...(userGroup?.allowedCampaignIds ? { allowedCampaignIds: userGroup.allowedCampaignIds } : {}),
+  }).catch(() => [] as VicidialCampaign[]);
+
+  const permittedCampaigns = campaigns.filter((c) => c.permitted && c.active);
+
+  return {
+    campaigns,
+    userGroup,
+    discovery: {
+      ok: true,
+      campaigns,
+      permittedCampaigns,
+      message:
+        permittedCampaigns.length === 0
+          ? NO_CAMPAIGNS_MESSAGE
+          : "Select a campaign to start your session.",
+    },
+  };
+}
+
+/**
+ * Re-queries the live backend for the authenticated agent's permitted campaigns
+ * ("Refresh Campaign List"). Requires an authenticated agent session.
+ */
+export async function refreshPermittedCampaigns(): Promise<VicidialCampaignDiscovery> {
+  const stored = isVicidialConfigured() ? await readAgentSession() : null;
+  const profile = stored?.user ?? null;
+  if (!profile) {
+    return {
+      ok: false,
+      campaigns: [],
+      permittedCampaigns: [],
+      message: "Authenticate your agent credentials before loading campaigns.",
+    };
+  }
+  try {
+    const { discovery } = await discoverCampaigns(profile);
+    return discovery;
+  } catch {
+    return { ok: false, campaigns: [], permittedCampaigns: [], message: BACKEND_UNAVAILABLE };
+  }
+}
+
+/* --------------------- Stage 2 — agent authentication ---------------------- */
 
 function operationalFor(input: {
   authenticated: boolean;
@@ -110,6 +255,8 @@ function operationalFor(input: {
   return {
     authenticated: input.authenticated,
     campaignSelectionRequired: permitted.length > 1,
+    // A VICIdial live-agent session does not exist yet, so dialing is never
+    // reported as available. This is intentional, not a placeholder.
     dialingAvailable: false,
     phoneAssociated: input.phoneAssociated,
     blockers,
@@ -117,8 +264,9 @@ function operationalFor(input: {
 }
 
 /**
- * Real agent authentication. Read-only: nothing is written to VICIdial.
- * All failure modes collapse to one safe generic message.
+ * Real agent authentication (native stage 2). Requires a verified phone stage.
+ * Read-only: nothing is written to VICIdial. All failure modes collapse to one
+ * safe generic message.
  */
 export async function authenticateAgentSession(
   request: VicidialLoginRequest,
@@ -128,6 +276,17 @@ export async function authenticateAgentSession(
       ok: false,
       reason: "not_configured",
       message: "VICIdial sign-in is not available in this environment.",
+    };
+  }
+
+  const stored = await readAgentSession();
+  const phoneStage = stored?.phoneStage ?? null;
+  if (!stored || !phoneStage) {
+    return {
+      ok: false,
+      reason: "phone_stage_required",
+      message: "Authenticate your phone connection first.",
+      nextFields: [PHONE_LOGIN_FIELD, PHONE_PASSWORD_FIELD],
     };
   }
 
@@ -141,11 +300,7 @@ export async function authenticateAgentSession(
   try {
     profile = await authenticateAgent({ user, password });
   } catch {
-    return {
-      ok: false,
-      reason: "unavailable",
-      message: "The telephony backend is temporarily unavailable. Please try again.",
-    };
+    return { ok: false, reason: "unavailable", message: BACKEND_UNAVAILABLE };
   }
 
   if (!profile) {
@@ -153,42 +308,49 @@ export async function authenticateAgentSession(
   }
 
   const server = await findConfiguredServer().catch(() => null);
+  const { campaigns, userGroup, discovery } = await discoverCampaigns(profile);
 
-  const userGroup = profile.userGroupId ? await findUserGroup(profile.userGroupId) : null;
+  // The requested campaign is honoured only if the live backend says the agent
+  // is permitted on it. Never trusted from the browser.
+  const requestedCampaignId = request.values.campaignId?.trim() || null;
+  const campaign =
+    (requestedCampaignId
+      ? discovery.permittedCampaigns.find((c) => c.campaignId === requestedCampaignId)
+      : null) ?? null;
 
-  const campaigns = await listPermittedCampaigns({
-    user: profile.user,
-    userGroupId: profile.userGroupId,
-    ...(userGroup?.allowedCampaignIds ? { allowedCampaignIds: userGroup.allowedCampaignIds } : {}),
-  }).catch(() => [] as VicidialCampaign[]);
-
-  const phones = server
-    ? await listPhonesForUser({
-        phoneLogin: profile.phoneLogin,
-        serverIp: server.serverIp,
-      }).catch(() => [])
-    : [];
+  if (requestedCampaignId && !campaign) {
+    return {
+      ok: false,
+      reason: "no_permitted_campaign",
+      message: "That campaign is not available to your agent profile.",
+      campaigns: discovery.permittedCampaigns,
+    };
+  }
 
   const session: VicidialAgentSession = {
-    artemisSessionId: randomUUID(),
-    status: "active",
-    startedAt: new Date().toISOString(),
+    artemisSessionId: stored.artemisSessionId,
+    // Without a VICIdial live-agent session the agent is authenticated but not
+    // dialing-ready; the status reflects that honestly.
+    status: campaign ? "active" : "campaign_selection_required",
+    startedAt: stored.startedAt,
     user: profile,
     server,
-    phone: phones[0] ?? null,
-    campaign: null,
+    phone: phoneStage.phone,
+    campaign,
     availableCampaigns: campaigns,
     userGroup,
     liveAgent: null,
   };
 
   await writeAgentSession({
-    artemisSessionId: session.artemisSessionId,
-    startedAt: session.startedAt,
+    artemisSessionId: stored.artemisSessionId,
+    startedAt: stored.startedAt,
+    phoneStage,
     user: profile,
+    campaignId: campaign?.campaignId ?? null,
   });
 
-  return { ok: true, session };
+  return { ok: true, session, campaignDiscovery: discovery };
 }
 
 export async function endAgentSession(): Promise<{ ok: true }> {
@@ -196,12 +358,15 @@ export async function endAgentSession(): Promise<{ ok: true }> {
   return { ok: true };
 }
 
-/** Cockpit bootstrap. Real data when an agent session exists, prototype otherwise. */
+/* ------------------------------ Cockpit bootstrap -------------------------- */
+
+/** Cockpit bootstrap. Real data only — a phone-only session is NOT authenticated. */
 export async function getCockpitBootstrap(): Promise<VicidialCockpitBootstrap> {
   const configured = isVicidialConfigured();
   const stored = configured ? await readAgentSession() : null;
+  const profile = stored?.user ?? null;
 
-  if (!configured || !stored) {
+  if (!configured || !stored || !profile) {
     return {
       mode: "prototype",
       session: null,
@@ -209,52 +374,53 @@ export async function getCockpitBootstrap(): Promise<VicidialCockpitBootstrap> {
         authenticated: false,
         campaignSelectionRequired: false,
         dialingAvailable: false,
-        phoneAssociated: false,
+        phoneAssociated: Boolean(stored?.phoneStage),
         blockers: ["not_authenticated"],
       },
       reference: { campaigns: [], dispositions: [], pauseCodes: [] },
       message: configured
-        ? "VICIdial backend reachable. Sign in as a VICIdial agent to load live session data."
+        ? "VICIdial backend reachable. Complete phone and agent authentication to load live session data."
         : "Running in Artemis prototype mode.",
     };
   }
 
-  const profile = stored.user;
   const server = await findConfiguredServer().catch(() => null);
-  const userGroup = profile.userGroupId ? await findUserGroup(profile.userGroupId) : null;
+  const { campaigns, userGroup, discovery } = await discoverCampaigns(profile);
 
-  const campaigns = await listPermittedCampaigns({
-    user: profile.user,
-    userGroupId: profile.userGroupId,
-    ...(userGroup?.allowedCampaignIds ? { allowedCampaignIds: userGroup.allowedCampaignIds } : {}),
-  }).catch(() => [] as VicidialCampaign[]);
-
-  const phones = server
-    ? await listPhonesForUser({ phoneLogin: profile.phoneLogin, serverIp: server.serverIp }).catch(
-        () => [],
-      )
-    : [];
+  const phone =
+    stored.phoneStage?.phone ??
+    (server
+      ? (
+          await listPhonesForUser({
+            phoneLogin: profile.phoneLogin,
+            serverIp: server.serverIp,
+          }).catch(() => [])
+        )[0]
+      : null) ??
+    null;
 
   const operational = operationalFor({
     authenticated: true,
     campaigns,
-    phoneAssociated: phones.length > 0,
+    phoneAssociated: Boolean(phone),
   });
+
+  const campaign = stored.campaignId
+    ? (discovery.permittedCampaigns.find((c) => c.campaignId === stored.campaignId) ?? null)
+    : null;
 
   const session: VicidialAgentSession = {
     artemisSessionId: stored.artemisSessionId,
-    status: "active",
+    status: campaign ? "active" : "campaign_selection_required",
     startedAt: stored.startedAt,
     user: profile,
     server,
-    phone: phones[0] ?? null,
-    campaign: null,
+    phone,
+    campaign,
     availableCampaigns: campaigns,
     userGroup,
     liveAgent: null,
   };
-
-  const permitted = campaigns.filter((c) => c.permitted && c.active);
 
   return {
     mode: "vicidial",
@@ -262,8 +428,10 @@ export async function getCockpitBootstrap(): Promise<VicidialCockpitBootstrap> {
     operational,
     reference: { campaigns, dispositions: [], pauseCodes: [] },
     message:
-      permitted.length === 0
-        ? "Agent authenticated. No active campaigns are currently configured."
-        : "Agent authenticated. Select a campaign to continue.",
+      discovery.permittedCampaigns.length === 0
+        ? NO_CAMPAIGNS_MESSAGE
+        : campaign
+          ? `Agent authenticated on campaign ${campaign.campaignId}.`
+          : "Agent authenticated. Select a campaign to continue.",
   };
 }

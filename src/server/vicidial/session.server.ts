@@ -7,13 +7,27 @@
 import { clearSession, getSession, updateSession } from "@tanstack/react-start/server";
 import { createHash } from "node:crypto";
 
-import type { VicidialAgentUser } from "@/lib/vicidial/types";
+import type { VicidialAgentUser, VicidialPhone } from "@/lib/vicidial/types";
 import { readVicidialConfig } from "./connector.server";
+
+/**
+ * Stage 1 result. Holds only safe phone facts — the phone password is verified
+ * once and never stored anywhere, in any form.
+ */
+export type ArtemisPhoneStageData = {
+  phone: VicidialPhone;
+  verifiedAt: string;
+};
 
 export type ArtemisAgentSessionData = {
   artemisSessionId: string;
   startedAt: string;
-  user: VicidialAgentUser;
+  /** Present once stage 1 (phone authentication) succeeded. */
+  phoneStage: ArtemisPhoneStageData | null;
+  /** Present once stage 2 (agent authentication) succeeded. */
+  user: VicidialAgentUser | null;
+  /** Campaign the agent selected in stage 2, when one exists. */
+  campaignId: string | null;
 };
 
 /**
@@ -45,11 +59,13 @@ export async function readAgentSession(): Promise<ArtemisAgentSessionData | null
   try {
     const session = await getSession<ArtemisAgentSessionData>(config());
     const data = session.data;
-    if (!data?.artemisSessionId || !data.startedAt || !data.user?.user) return null;
+    if (!data?.artemisSessionId || !data.startedAt) return null;
     return {
       artemisSessionId: data.artemisSessionId,
       startedAt: data.startedAt,
-      user: data.user,
+      phoneStage: data.phoneStage ?? null,
+      user: data.user?.user ? data.user : null,
+      campaignId: data.campaignId ?? null,
     };
   } catch {
     return null;

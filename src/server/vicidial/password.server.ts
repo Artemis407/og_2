@@ -84,3 +84,17 @@ export async function verifyVicidialPassword(
   console.warn("[vicidial] password hashing is enabled but unsupported by Artemis");
   return false;
 }
+
+/**
+ * Verifies a supplied phone password against the stored `phones` credential.
+ *
+ * VICIdial's `pass_hash_enabled` setting governs *user* passwords; phone
+ * credentials on this installation are stored verbatim. Kept separate so the
+ * agent-password policy can evolve independently.
+ *
+ * SECURITY: never logs, returns, or echoes any credential material.
+ */
+export function verifyVicidialPhonePassword(supplied: string, stored: string | null): boolean {
+  if (!stored || supplied.length === 0) return false;
+  return timingSafeEqualString(supplied, stored);
+}

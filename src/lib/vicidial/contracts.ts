@@ -64,8 +64,37 @@ export type VicidialLoginRequest = {
   values: Partial<Record<VicidialLoginFieldKey, string>>;
 };
 
+/* --------------------- Stage 1 — phone authentication ---------------------- */
+
+/**
+ * Safe result of VICIdial phone authentication (native stage 1).
+ * The phone password is verified server-side and never leaves the server.
+ */
+export type VicidialPhoneAuthResult =
+  | {
+      ok: true;
+      /** Safe phone facts only — no password material. */
+      phone: VicidialPhone;
+      message: string;
+    }
+  | {
+      ok: false;
+      reason: "invalid_phone_credentials" | "not_configured" | "unavailable";
+      message: string;
+    };
+
+/* ------------------------ Stage 2 — agent + campaign ----------------------- */
+
+export type VicidialCampaignDiscovery = {
+  ok: boolean;
+  campaigns: VicidialCampaign[];
+  /** Campaigns the agent is actually permitted on and that are active. */
+  permittedCampaigns: VicidialCampaign[];
+  message: string;
+};
+
 export type VicidialLoginResult =
-  | { ok: true; session: VicidialAgentSession }
+  | { ok: true; session: VicidialAgentSession; campaignDiscovery: VicidialCampaignDiscovery }
   | {
       ok: false;
       /** Safe generic reasons only — never schema or SQL detail. */
@@ -74,6 +103,7 @@ export type VicidialLoginResult =
         | "inactive_user"
         | "no_permitted_campaign"
         | "phone_unavailable"
+        | "phone_stage_required"
         | "campaign_selection_required"
         | "not_configured"
         | "not_implemented"
