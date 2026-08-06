@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { VicidialLoginStatus } from "@/components/dialer/vicidial-login-status";
 import { VicidialAgentLoginForm } from "@/components/dialer/vicidial-agent-login";
 
-
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -20,8 +19,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Artemis · AI Sales Dialer" },
       {
         property: "og:description",
-        content:
-          "Premium AI-assisted outbound calling cockpit for high-performing sales teams.",
+        content: "Premium AI-assisted outbound calling cockpit for high-performing sales teams.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -34,9 +32,7 @@ function LoginPage() {
   const navigate = useNavigate();
 
   return (
-    <div
-      className="relative flex min-h-screen items-start justify-end overflow-hidden bg-background px-6 py-10 md:px-12 md:py-14"
-    >
+    <div className="relative flex min-h-screen items-start justify-end overflow-hidden bg-background px-6 py-10 md:px-12 md:py-14">
       {/* Full-bleed, undimmed background image */}
       <div
         aria-hidden="true"
@@ -54,11 +50,9 @@ function LoginPage() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 right-0 w-full max-w-xl"
         style={{
-          background:
-            "linear-gradient(to left, hsl(220 30% 4% / 0.42), hsl(220 30% 4% / 0))",
+          background: "linear-gradient(to left, hsl(220 30% 4% / 0.42), hsl(220 30% 4% / 0))",
         }}
       />
-
 
       <div className="relative w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center">
@@ -70,7 +64,6 @@ function LoginPage() {
             AI Sales Dialer · Agent Cockpit
           </p>
         </div>
-
 
         <div className="rounded-xl border border-border bg-panel/75 p-6 shadow-panel backdrop-blur-md">
           <div className="label-caps">Select access</div>
@@ -101,7 +94,6 @@ function LoginPage() {
           </div>
         </div>
 
-
         <p className="mt-6 text-center text-[11.5px] text-muted-foreground">
           Administrator?{" "}
           <Link to="/command-center" className="text-gold hover:underline">
@@ -109,7 +101,6 @@ function LoginPage() {
           </Link>
         </p>
       </div>
-
     </div>
   );
 }

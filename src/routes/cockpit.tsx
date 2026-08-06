@@ -15,7 +15,6 @@ import { ComingSoonDialog } from "@/components/dialer/primitives";
 import { VicidialSessionProvider } from "@/lib/vicidial/session-context";
 import { VicidialSessionStrip } from "@/components/dialer/vicidial-session-strip";
 
-
 export const Route = createFileRoute("/cockpit")({
   head: () => ({
     meta: [
@@ -44,7 +43,6 @@ export const Route = createFileRoute("/cockpit")({
     </VicidialSessionProvider>
   ),
 });
-
 
 function Cockpit() {
   const { comingSoon, closeComingSoon } = useDialer();
@@ -75,7 +73,6 @@ function Cockpit() {
             <AiSummaryPanel />
             <TimelinePanel />
           </div>
-
         </main>
 
         <StatusBar />

@@ -44,10 +44,7 @@ export type VicidialResolvedValue = {
   label: string;
 };
 
-export type VicidialIntegrationReadiness =
-  | "not_configured"
-  | "schema_inspection_pending"
-  | "ready";
+export type VicidialIntegrationReadiness = "not_configured" | "schema_inspection_pending" | "ready";
 
 /** Response of the login-capabilities probe. */
 export type VicidialLoginCapabilities = {
@@ -133,6 +130,5 @@ export const EMPTY_COCKPIT_BOOTSTRAP: VicidialCockpitBootstrap = {
     blockers: ["not_authenticated"],
   },
   reference: { campaigns: [], dispositions: [], pauseCodes: [] },
-  message:
-    "Running in Artemis prototype mode. VICIdial agent session bootstrap is not active yet.",
+  message: "Running in Artemis prototype mode. VICIdial agent session bootstrap is not active yet.",
 };
