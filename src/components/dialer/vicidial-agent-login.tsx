@@ -18,7 +18,7 @@ import { useVicidialLoginCapabilities } from "@/lib/vicidial/use-vicidial-sessio
 export function VicidialAgentLoginForm() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: capabilities, isLoading } = useVicidialLoginCapabilities();
+  const { data: capabilities, isLoading, isError } = useVicidialLoginCapabilities();
   const login = useServerFn(vicidialAgentLogin);
 
   const [user, setUser] = useState("");
@@ -40,18 +40,24 @@ export function VicidialAgentLoginForm() {
     onError: () => setError("Sign-in is temporarily unavailable. Please try again."),
   });
 
-  // Live VICIdial sign-in is only offered once the server reports it is ready.
-  const ready = capabilities?.readiness === "ready";
-  const unavailableMessage = isLoading
+  // The form is usable as soon as the capability probe has answered. Post-auth
+  // operational state (campaigns, dialing readiness) never blocks sign-in.
+  const probeResolved = !isLoading && !isError && Boolean(capabilities);
+  const canSubmit =
+    probeResolved && user.trim().length > 0 && password.length > 0 && !mutation.isPending;
+
+  const notice = isLoading
     ? "Checking telephony availability…"
-    : (capabilities?.message ?? "VICIdial sign-in is not available in this environment.");
+    : isError
+      ? "Could not reach the Artemis telephony service. Please retry in a moment."
+      : (capabilities?.message ?? null);
 
   return (
     <form
       className="mt-5 space-y-3"
       onSubmit={(event) => {
         event.preventDefault();
-        if (mutation.isPending || !ready) return;
+        if (!canSubmit) return;
         setError(null);
         mutation.mutate({ user: user.trim(), password });
       }}
@@ -93,13 +99,11 @@ export function VicidialAgentLoginForm() {
         </p>
       )}
 
-      {!ready && !error && (
-        <p className="text-[12px] text-muted-foreground">{unavailableMessage}</p>
-      )}
+      {notice && !error && <p className="text-[12px] text-muted-foreground">{notice}</p>}
 
       <Button
         type="submit"
-        disabled={mutation.isPending || !ready}
+        disabled={!canSubmit}
         className="h-12 w-full justify-between bg-gold text-primary-foreground hover:bg-gold-soft"
       >
         <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.09em]">
