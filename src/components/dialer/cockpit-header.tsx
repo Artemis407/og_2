@@ -67,10 +67,10 @@ export function CockpitHeader() {
         <Waveform active={live && !onHold} bars={34} tone={live ? "live" : "gold"} />
         <div
           className={cn(
-            "flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1",
+            "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1",
             live && !onHold
-              ? "border-live/45 bg-live/10"
-              : "border-border bg-panel-raised",
+              ? "border-live/40 bg-live/[0.09]"
+              : "border-border/80 bg-white/[0.025]",
           )}
         >
           <StatusDot tone={live && !onHold ? "live" : onHold ? "warn" : "idle"} />

@@ -37,7 +37,7 @@ export function StatusBar() {
           <StatusDot tone={connected ? "live" : "idle"} />
           <span
             className={cn(
-              "font-instrument text-[10px] uppercase tracking-[0.07em]",
+              "text-[11px] font-medium",
               connected ? "text-live" : "text-muted-foreground",
             )}
           >
