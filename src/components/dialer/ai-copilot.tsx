@@ -140,3 +140,49 @@ export function AiCopilotPanel() {
     </CollapsiblePanel>
   );
 }
+
+/**
+ * Visual-only strip that surfaces the AI capabilities already wired into the
+ * cockpit (knowledge base, next best action, objection handling, follow-ups,
+ * conversation intelligence) so the AI layer reads as first-class.
+ */
+const AI_CAPABILITIES = [
+  { label: "AI Assist", tone: "violet" as const },
+  { label: "Knowledge Base", tone: "cyan" as const },
+  { label: "Next Best Action", tone: "green" as const },
+  { label: "Objection Handling", tone: "amber" as const },
+  { label: "Suggested Responses", tone: "violet" as const },
+  { label: "Follow-up Suggestions", tone: "cyan" as const },
+  { label: "Conversation Intelligence", tone: "green" as const },
+];
+
+const CAP_TONE = {
+  violet: "border-cc-violet/30 bg-cc-violet/10 text-cc-violet",
+  cyan: "border-cc-cyan/30 bg-cc-cyan/10 text-cc-cyan",
+  green: "border-cc-green/30 bg-cc-green/10 text-cc-green",
+  amber: "border-cc-amber/30 bg-cc-amber/10 text-cc-amber",
+} as const;
+
+function AiCapabilityStrip({ live }: { live: boolean }) {
+  return (
+    <div className="shrink-0 border-b border-border px-3 py-2">
+      <div className="flex flex-wrap gap-1.5">
+        {AI_CAPABILITIES.map((c) => (
+          <span
+            key={c.label}
+            className={cn(
+              "inline-flex items-center gap-1 rounded-full border px-1.5 py-[2px] text-[9.5px] font-semibold uppercase tracking-[0.06em] transition-opacity",
+              CAP_TONE[c.tone],
+              !live && "opacity-55",
+            )}
+          >
+            <span
+              className={cn("size-[3px] rounded-full bg-current", live && "cc-animate-dot")}
+            />
+            {c.label}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
