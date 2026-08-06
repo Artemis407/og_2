@@ -69,12 +69,20 @@ function AdminPage() {
           ))}
         </ul>
 
-        <Link
-          to="/"
-          className="mt-6 inline-flex items-center gap-2 rounded-md bg-gold px-4 py-2.5 font-instrument text-[11px] uppercase tracking-[0.09em] text-primary-foreground transition-colors hover:bg-gold-soft outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <ArrowLeft className="size-4" /> Return to login
-        </Link>
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <Link
+            to="/command-center"
+            className="inline-flex items-center gap-2 rounded-md bg-gold px-4 py-2.5 font-instrument text-[11px] uppercase tracking-[0.09em] text-primary-foreground transition-colors hover:bg-gold-soft outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <LayoutDashboard className="size-4" /> Open Command Center
+          </Link>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 rounded-md border border-border bg-panel-raised px-4 py-2.5 font-instrument text-[11px] uppercase tracking-[0.09em] text-foreground transition-colors hover:bg-panel outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ArrowLeft className="size-4" /> Return to login
+          </Link>
+        </div>
       </div>
     </div>
   );
