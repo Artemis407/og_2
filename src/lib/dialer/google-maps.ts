@@ -9,7 +9,7 @@
  * Those fields are derived demo values until a dedicated property-data
  * provider is wired in behind the Artemis backend.
  */
-import { Loader } from "@googlemaps/js-api-loader";
+import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 
 export const MAPS_KEY = (import.meta.env["VITE_GOOGLE_MAPS_API_KEY"] as string | undefined)?.trim();
 
@@ -34,28 +34,39 @@ export type AddressSuggestion = {
   full: string;
 };
 
-let loader: Loader | null = null;
+let configured = false;
 
-function getLoader() {
+function ensureConfigured() {
   if (!MAPS_KEY) throw new Error("Google Maps API key is not configured");
-  loader ??= new Loader({ apiKey: MAPS_KEY, version: "weekly" });
-  return loader;
+  if (!configured) {
+    setOptions({ key: MAPS_KEY, v: "weekly", language: "en", region: "US" });
+    configured = true;
+  }
 }
 
 export async function loadMapsLibrary() {
-  return (await getLoader().importLibrary("maps")) as google.maps.MapsLibrary;
+  ensureConfigured();
+  return importLibrary("maps");
+}
+
+export async function loadMarkerLibrary() {
+  ensureConfigured();
+  return importLibrary("marker");
 }
 
 export async function loadPlacesLibrary() {
-  return (await getLoader().importLibrary("places")) as google.maps.PlacesLibrary;
+  ensureConfigured();
+  return importLibrary("places");
 }
 
 export async function loadStreetViewLibrary() {
-  return (await getLoader().importLibrary("streetView")) as google.maps.StreetViewLibrary;
+  ensureConfigured();
+  return importLibrary("streetView");
 }
 
 export async function loadCoreLibrary() {
-  return (await getLoader().importLibrary("core")) as google.maps.CoreLibrary;
+  ensureConfigured();
+  return importLibrary("core");
 }
 
 /* ---------------- session token (per autocomplete session) ---------------- */
@@ -96,9 +107,13 @@ export async function fetchAddressSuggestions(input: string): Promise<AddressSug
 
 /* ---------------- place details / geocoding ---------------- */
 
-function readComponents(
-  components: Array<{ types: string[]; longText?: string | null; shortText?: string | null }>,
-) {
+type ComponentLike = {
+  types: string[];
+  longText?: string | null;
+  shortText?: string | null;
+};
+
+function readComponents(components: ComponentLike[]) {
   const find = (type: string) => components.find((c) => c.types.includes(type));
   return {
     city:
@@ -117,7 +132,7 @@ export async function fetchPlaceDetails(placeId: string): Promise<SelectedProper
   await place.fetchFields({ fields: ["location", "formattedAddress", "addressComponents"] });
   const loc = place.location;
   if (!loc) return null;
-  const parts = readComponents(place.addressComponents ?? []);
+  const parts = readComponents((place.addressComponents ?? []) as ComponentLike[]);
   return {
     placeId,
     formattedAddress: place.formattedAddress ?? "",
@@ -130,9 +145,8 @@ export async function fetchPlaceDetails(placeId: string): Promise<SelectedProper
 /** Geocoding API — resolve a free-text address to coordinates. */
 export async function geocodeAddress(address: string): Promise<SelectedProperty | null> {
   if (!hasGoogleMaps()) return null;
-  const { Geocoder } = (await getLoader().importLibrary(
-    "geocoding",
-  )) as google.maps.GeocodingLibrary;
+  ensureConfigured();
+  const { Geocoder } = await importLibrary("geocoding");
   const geocoder = new Geocoder();
   const { results } = await geocoder.geocode({
     address,
@@ -158,24 +172,20 @@ export async function geocodeAddress(address: string): Promise<SelectedProperty 
 
 /* ---------------- street view availability ---------------- */
 
-export type StreetViewProbe = { available: boolean; location?: google.maps.LatLng };
+export type StreetViewProbe = { available: boolean; lat?: number; lng?: number };
 
 export async function findStreetViewPanorama(
   lat: number,
   lng: number,
-  radius = 60,
+  radius = 80,
 ): Promise<StreetViewProbe> {
   if (!hasGoogleMaps()) return { available: false };
   const { StreetViewService } = await loadStreetViewLibrary();
   const service = new StreetViewService();
   try {
-    const { data } = await service.getPanorama({
-      location: { lat, lng },
-      radius,
-      source: google.maps.StreetViewSource.OUTDOOR,
-    });
+    const { data } = await service.getPanorama({ location: { lat, lng }, radius });
     const loc = data?.location?.latLng;
-    return loc ? { available: true, location: loc } : { available: false };
+    return loc ? { available: true, lat: loc.lat(), lng: loc.lng() } : { available: false };
   } catch {
     return { available: false };
   }
