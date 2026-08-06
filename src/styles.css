@@ -61,14 +61,15 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   --shadow-panel:
-    0 1px 0 0 hsl(40 20% 96% / 0.03) inset,
-    0 18px 40px -28px rgba(0, 0, 0, 0.9);
+    0 10px 30px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
   --shadow-raised:
-    0 1px 0 0 hsl(40 20% 96% / 0.04) inset,
-    0 10px 24px -18px rgba(0, 0, 0, 0.75);
+    0 6px 18px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
   --shadow-float:
-    0 1px 0 0 hsl(40 20% 96% / 0.05) inset,
-    0 24px 60px -24px rgba(0, 0, 0, 0.95);
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
