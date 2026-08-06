@@ -60,18 +60,26 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --shadow-panel: 0 12px 34px -18px rgba(0, 0, 0, 0.85);
+  --shadow-panel:
+    0 1px 0 0 hsl(40 20% 96% / 0.03) inset,
+    0 18px 40px -28px rgba(0, 0, 0, 0.9);
+  --shadow-raised:
+    0 1px 0 0 hsl(40 20% 96% / 0.04) inset,
+    0 10px 24px -18px rgba(0, 0, 0, 0.75);
+  --shadow-float:
+    0 1px 0 0 hsl(40 20% 96% / 0.05) inset,
+    0 24px 60px -24px rgba(0, 0, 0, 0.95);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
-  --radius: 0.375rem;
+  --radius: 0.75rem;
 
   --background: hsl(220 8% 4.5%);
   --foreground: hsl(40 12% 92%);
-  --panel: hsl(220 8% 7%);
-  --panel-raised: hsl(220 7% 10.5%);
+  --panel: hsl(220 8% 7.5%);
+  --panel-raised: hsl(220 7% 11%);
 
   --card: hsl(220 8% 7%);
   --card-foreground: hsl(40 12% 92%);
@@ -88,7 +96,7 @@
   --secondary-foreground: hsl(40 10% 88%);
 
   --muted: hsl(220 7% 12%);
-  --muted-foreground: hsl(220 6% 58%);
+  --muted-foreground: hsl(220 7% 64%);
 
   --accent: hsl(43 62% 55%);
   --accent-foreground: hsl(220 10% 6%);
@@ -99,7 +107,7 @@
   --destructive: hsl(0 62% 48%);
   --destructive-foreground: hsl(40 12% 95%);
 
-  --border: hsl(40 12% 92% / 0.09);
+  --border: hsl(40 12% 92% / 0.07);
   --input: hsl(40 12% 92% / 0.12);
   --ring: hsl(43 62% 55% / 0.45);
 
@@ -154,23 +162,79 @@
 }
 
 @utility font-instrument {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reserved for timers, counters and hard numeric readouts. */
+@utility font-numeric {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 @utility panel {
   background-color: var(--panel);
+  background-image: linear-gradient(
+    180deg,
+    hsl(40 20% 96% / 0.022),
+    hsl(40 20% 96% / 0)
+  );
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-panel);
 }
 
 @utility label-caps {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1.2;
-  letter-spacing: 0.14em;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
+  color: color-mix(in oklab, var(--muted-foreground) 82%, transparent);
+}
+
+/* Softer, non-shouting secondary label. */
+@utility label-soft {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 450;
+  line-height: 1.4;
+  letter-spacing: 0.005em;
   color: var(--muted-foreground);
+}
+
+@utility panel-raised-surface {
+  background-image: linear-gradient(
+    180deg,
+    hsl(40 20% 96% / 0.035),
+    hsl(40 20% 96% / 0.008)
+  );
+  background-color: var(--panel-raised);
+}
+
+@utility press {
+  transition:
+    transform 0.16s var(--ease-out-expo),
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    color 0.18s ease;
+}
+
+@utility hover-lift {
+  transition:
+    transform 0.2s var(--ease-out-expo),
+    box-shadow 0.2s var(--ease-out-expo),
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-raised);
+  }
 }
 
 @keyframes artemis-pulse-dot {
@@ -209,5 +273,43 @@
   .animate-fade-up,
   .animate-pulse {
     animation: none !important;
+  }
+}
+
+@keyframes artemis-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.12;
+    transform: scale(2.1);
+  }
+}
+
+@utility animate-halo {
+  animation: artemis-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes artemis-tick {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@utility animate-tick {
+  animation: artemis-tick 1s steps(2, end) infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-halo,
+  .animate-tick,
+  .hover-lift:hover {
+    animation: none !important;
+    transform: none !important;
   }
 }
