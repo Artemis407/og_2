@@ -336,3 +336,99 @@
     transform: none !important;
   }
 }
+
+/*
+ * ── Command Center (Administrator) design system ─────────────────────────
+ * Additive, namespaced tokens. These are used ONLY by the Admin Command
+ * Center surface (.cc-root). The Agent cockpit palette above is untouched.
+ */
+:root {
+  --cc-bg: #050609;
+  --cc-bg-2: #080a10;
+  --cc-panel: #0b0d15;
+  --cc-panel-2: #10131d;
+  --cc-border: rgba(139, 92, 246, 0.14);
+  --cc-border-soft: rgba(255, 255, 255, 0.06);
+  --cc-text: #e8eaf2;
+  --cc-muted: #8b90a3;
+  --cc-violet: #8b5cf6;
+  --cc-indigo: #6366f1;
+  --cc-blue: #3b82f6;
+  --cc-cyan: #22d3ee;
+  --cc-teal: #14b8a6;
+  --cc-green: #22c55e;
+  --cc-amber: #f0b429;
+  --cc-pink: #ec4899;
+}
+
+@theme inline {
+  --color-cc-bg: var(--cc-bg);
+  --color-cc-bg-2: var(--cc-bg-2);
+  --color-cc-panel: var(--cc-panel);
+  --color-cc-panel-2: var(--cc-panel-2);
+  --color-cc-border: var(--cc-border);
+  --color-cc-border-soft: var(--cc-border-soft);
+  --color-cc-text: var(--cc-text);
+  --color-cc-muted: var(--cc-muted);
+  --color-cc-violet: var(--cc-violet);
+  --color-cc-indigo: var(--cc-indigo);
+  --color-cc-blue: var(--cc-blue);
+  --color-cc-cyan: var(--cc-cyan);
+  --color-cc-teal: var(--cc-teal);
+  --color-cc-green: var(--cc-green);
+  --color-cc-amber: var(--cc-amber);
+  --color-cc-pink: var(--cc-pink);
+}
+
+@utility cc-panel {
+  background-color: var(--cc-panel);
+  border: 1px solid var(--cc-border);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.03) inset,
+    0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+@utility cc-inset {
+  background-color: var(--cc-panel-2);
+  border: 1px solid var(--cc-border-soft);
+  border-radius: 12px;
+}
+
+@utility cc-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cc-muted);
+}
+
+@utility cc-glow-violet {
+  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35), 0 0 28px rgba(139, 92, 246, 0.28);
+}
+
+@keyframes cc-spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@utility cc-animate-orb {
+  animation: cc-spin-slow 9s linear infinite;
+}
+
+@keyframes cc-pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 8px currentColor; }
+  50% { opacity: 0.4; box-shadow: 0 0 2px currentColor; }
+}
+
+@utility cc-animate-dot {
+  animation: cc-pulse-dot 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-animate-orb,
+  .cc-animate-dot {
+    animation: none !important;
+  }
+}
