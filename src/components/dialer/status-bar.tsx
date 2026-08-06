@@ -12,8 +12,6 @@ export function StatusBar() {
     lines,
     callsToday,
     lead,
-    leadIndex,
-    leads,
     getNextLead,
     getPreviousLead,
     endCall,
