@@ -169,7 +169,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
 
       <div
         ref={frameRef}
-        className="relative min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-black"
+        className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-black shadow-float ring-1 ring-inset ring-white/[0.04]"
       >
         {showMap && embedSrc ? (
           <iframe
@@ -211,8 +211,10 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
         ) : null}
 
         {/* Property intelligence overlay */}
-        <div className="absolute bottom-3 left-3 right-3 rounded-lg border border-border bg-background/88 p-3 backdrop-blur">
-          <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/75 to-transparent" aria-hidden="true" />
+
+        <div className="absolute bottom-4 left-4 right-4 rounded-xl border border-white/[0.07] bg-background/75 p-4 shadow-float backdrop-blur-xl">
+          <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="label-caps text-gold">Property Intelligence</span>
               <DemoTag />
@@ -221,12 +223,12 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
               size="sm"
               variant="outline"
               onClick={() => setReportOpen(true)}
-              className="h-7 border-gold/40 bg-gold/10 font-instrument text-[10px] uppercase tracking-[0.07em] text-gold hover:bg-gold/20"
+              className="press h-8 rounded-lg border-gold/40 bg-gold/12 px-3 font-instrument text-[10px] uppercase tracking-[0.07em] text-gold shadow-raised hover:border-gold/60 hover:bg-gold/20 active:scale-[0.985]"
             >
               View Full Report
             </Button>
           </div>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-0.5 md:grid-cols-3 xl:grid-cols-6">
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-2 md:grid-cols-3 xl:grid-cols-6">
             <IntelItem label="Lot Size" value={lead.property.lotSize} />
             <IntelItem label="Living Area" value={lead.property.livingArea} />
             <IntelItem label="Year Built" value={lead.property.yearBuilt} />
