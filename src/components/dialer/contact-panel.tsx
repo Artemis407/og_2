@@ -51,10 +51,33 @@ export function ContactPanel() {
           <Line icon={<MapPin className="size-3.5" />} value={address} />
         </div>
 
+        <div className="border-t border-border/70 pt-3">
+          <div className="flex items-baseline justify-between">
+            <span className="label-caps">Lead score</span>
+            <span className="font-numeric text-[12.5px] font-semibold text-cc-violet">
+              {lead.score}
+              <span className="text-cc-muted"> / 100</span>
+            </span>
+          </div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+            <div
+              className="h-full rounded-full cc-gradient-violet transition-[width] duration-700 ease-[var(--ease-out-expo)]"
+              style={{ width: `${Math.min(100, Math.max(0, lead.score))}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-1.5">
+          <MiniMetric label="Attempt" value={`#${lead.attempt}`} tone="cyan" />
+          <MiniMetric label="Rank" value={lead.rank} tone="violet" />
+          <MiniMetric label="Source" value={lead.source} tone="green" />
+          <MiniMetric label="Last" value={lead.lastContact} tone="amber" />
+        </div>
+
         <dl className="border-t border-border/70 pt-1">
-          <MetaRow label="Lead score" value={`${lead.score} / 100`} />
           <MetaRow label="Best time" value={lead.bestTime} />
         </dl>
+
 
         <div className="mt-auto grid gap-1.5">
           <div className="grid grid-cols-2 gap-1.5">
@@ -140,6 +163,36 @@ function Line({ icon, value }: { icon: React.ReactNode; value: string }) {
       <span className="min-w-0 flex-1 break-words text-[12px] leading-[1.5] text-foreground/90">
         {value}
       </span>
+    </div>
+  );
+}
+
+const MINI_TONE = {
+  violet: "text-cc-violet",
+  cyan: "text-cc-cyan",
+  green: "text-cc-green",
+  amber: "text-cc-amber",
+} as const;
+
+/** Compact read-only stat tile — visual density, no new behaviour. */
+function MiniMetric({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone: keyof typeof MINI_TONE;
+}) {
+  return (
+    <div className="cc-metric-card px-2 py-1.5">
+      <div className="label-caps text-[9.5px]">{label}</div>
+      <div
+        className={`mt-0.5 truncate text-[11.5px] font-semibold ${MINI_TONE[tone]}`}
+        title={value}
+      >
+        {value}
+      </div>
     </div>
   );
 }
