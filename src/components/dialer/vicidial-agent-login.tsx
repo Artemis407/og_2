@@ -93,9 +93,13 @@ export function VicidialAgentLoginForm() {
         </p>
       )}
 
+      {!ready && !error && (
+        <p className="text-[12px] text-muted-foreground">{unavailableMessage}</p>
+      )}
+
       <Button
         type="submit"
-        disabled={mutation.isPending}
+        disabled={mutation.isPending || !ready}
         className="h-12 w-full justify-between bg-gold text-primary-foreground hover:bg-gold-soft"
       >
         <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.09em]">
@@ -104,10 +108,11 @@ export function VicidialAgentLoginForm() {
           ) : (
             <Headphones className="size-4" />
           )}
-          {mutation.isPending ? "Signing in…" : "Agent Login"}
+          {mutation.isPending ? "Signing in…" : "Sign In"}
         </span>
         <ArrowRight className="size-4" />
       </Button>
+
     </form>
   );
 }
