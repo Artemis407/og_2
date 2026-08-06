@@ -201,7 +201,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
               className="size-full object-cover"
               style={{ filter: satellite ? "none" : "grayscale(0.4) contrast(1.05)" }}
             />
-            <div className="absolute inset-x-0 top-0 flex flex-col items-center gap-1 bg-gradient-to-b from-black/85 to-transparent px-4 pb-10 pt-4 text-center">
+            <div className="absolute inset-x-0 top-0 flex flex-col items-center gap-1 bg-gradient-to-b from-black/85 to-transparent px-4 pb-10 pt-12 text-center">
               <p className="font-display text-[14px] text-foreground">
                 Google Maps connection required
               </p>
