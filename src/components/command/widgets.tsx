@@ -440,7 +440,7 @@ export function PipelinePanel() {
             onClick={() => runAction(s.name, `${s.count} deals · ${formatCurrency(s.value)}`)}
             className="flex w-full items-center gap-3 rounded-[10px] px-1 py-1 text-left transition-colors hover:bg-white/[0.03] outline-none focus-visible:ring-2 focus-visible:ring-cc-violet/60"
           >
-            <span className="flex h-7 w-[46%] items-center">
+            <span className="flex h-7 w-[34%] items-center">
               <span
                 className="h-full rounded-[4px]"
                 style={{
@@ -450,7 +450,7 @@ export function PipelinePanel() {
                 }}
               />
             </span>
-            <span className="flex-1 truncate text-[12.5px] text-cc-text">{s.name}</span>
+            <span className="min-w-0 flex-1 truncate text-[12.5px] text-cc-text">{s.name}</span>
             <span className="w-8 text-right text-[12.5px] tabular-nums text-cc-muted">{s.count}</span>
             <span className="w-[74px] text-right text-[12.5px] tabular-nums text-cc-text">
               {formatCurrency(s.value)}
