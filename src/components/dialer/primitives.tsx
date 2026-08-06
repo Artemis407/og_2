@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { ChevronDown, ChevronRight, PanelLeftClose } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -18,14 +19,7 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section
-      className={cn(
-        "flex min-h-0 flex-col rounded-xl border border-border bg-panel shadow-panel",
-        className,
-      )}
-    >
-      {children}
-    </section>
+    <section className={cn("panel flex min-h-0 flex-col", className)}>{children}</section>
   );
 }
 
@@ -48,8 +42,8 @@ export function PanelHeader({
       )}
     >
       <div className="flex min-w-0 items-center gap-2.5">
-        {icon ? <span className="text-gold/75">{icon}</span> : null}
-        <h2 className="truncate font-display text-[12.5px] font-medium tracking-[-0.005em] text-foreground/85">
+        {icon ? <span className="text-gold/70">{icon}</span> : null}
+        <h2 className="truncate text-[13px] font-medium tracking-[-0.005em] text-foreground/90">
           {title}
         </h2>
       </div>
@@ -57,6 +51,125 @@ export function PanelHeader({
     </header>
   );
 }
+
+/** Persisted collapse state for a workspace panel. */
+export function usePanelCollapse(storageKey: string, initial = false) {
+  const key = `artemis.panel.${storageKey}`;
+  const [collapsed, setCollapsed] = useState(initial);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (raw !== null) setCollapsed(raw === "1");
+    } catch {
+      /* ignore */
+    }
+  }, [key]);
+
+  const toggle = useCallback(() => {
+    setCollapsed((c) => {
+      const next = !c;
+      try {
+        window.localStorage.setItem(key, next ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  }, [key]);
+
+  return [collapsed, toggle] as const;
+}
+
+/** Small, refined square control used in panel headers. */
+export function IconControl({
+  children,
+  onClick,
+  label,
+  active,
+  className,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  label: string;
+  active?: boolean;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={label}
+      aria-label={label}
+      className={cn(
+        "press grid size-6 place-items-center rounded-md border text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-95",
+        active
+          ? "border-gold/45 bg-gold/10 text-gold"
+          : "border-border/70 bg-white/[0.02] hover:border-border",
+        className,
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+/**
+ * A workspace panel that can collapse into a slim vertical rail,
+ * freeing horizontal space without removing the feature.
+ */
+export function CollapsiblePanel({
+  storageKey,
+  title,
+  icon,
+  right,
+  className,
+  children,
+}: {
+  storageKey: string;
+  title: string;
+  icon?: ReactNode;
+  right?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
+  const [collapsed, toggle] = usePanelCollapse(storageKey);
+
+  if (collapsed) {
+    return (
+      <Panel className="w-10 shrink-0 items-center gap-3 py-2.5 transition-[width] duration-[220ms] ease-[var(--ease-out-expo)]">
+        <IconControl label={`Expand ${title}`} onClick={toggle}>
+          <ChevronRight className="size-3.5" />
+        </IconControl>
+        {icon ? <span className="text-gold/70">{icon}</span> : null}
+        <span className="mt-1 select-none text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground [writing-mode:vertical-rl]">
+          {title}
+        </span>
+      </Panel>
+    );
+  }
+
+  return (
+    <Panel className={cn("transition-[width] duration-[220ms] ease-[var(--ease-out-expo)]", className)}>
+      <PanelHeader
+        title={title}
+        icon={icon}
+        right={
+          <>
+            {right}
+            <IconControl label={`Collapse ${title}`} onClick={toggle}>
+              <PanelLeftClose className="size-3.5" />
+            </IconControl>
+          </>
+        }
+      />
+      {children}
+    </Panel>
+  );
+}
+
+export { ChevronDown };
+
 
 export function StatusDot({
   tone = "idle",
