@@ -1,0 +1,556 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { toast } from "sonner";
+
+import {
+  AGENT,
+  AI_SUMMARY,
+  APPOINTMENT_SLOTS,
+  DEMO_TIMELINE,
+  DEMO_TRANSCRIPT,
+  DISPOSITION_STAGE,
+  LEADS,
+  TERRITORY_REP,
+  type DialingMode,
+  type Disposition,
+  type JourneyStage,
+  type Lead,
+  type Note,
+  type TimelineEvent,
+  type TimelineKind,
+} from "./data";
+
+export type CallStatus = "idle" | "dialing" | "connected" | "ended";
+
+export type TranscriptLine = {
+  id: string;
+  speaker: "Agent" | "Customer";
+  text: string;
+  at: string;
+  highlighted?: boolean;
+};
+
+export type Appointment = {
+  dateISO: string;
+  dateLabel: string;
+  time: string;
+  rep: string;
+};
+
+export type LeadState = {
+  stage: JourneyStage;
+  disposition: Disposition | null;
+  timeline: TimelineEvent[];
+  notes: Note[];
+  appointment: Appointment | null;
+};
+
+type PersistShape = Record<string, LeadState>;
+
+const STORAGE_KEY = "artemis-dialer-state-v1";
+
+function clockLabel(d = new Date()) {
+  return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+function uid(prefix: string) {
+  return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function baseLeadState(lead: Lead): LeadState {
+  return {
+    stage: lead.stage,
+    disposition: null,
+    timeline: lead.id === LEADS[0]!.id ? DEMO_TIMELINE : [],
+    notes:
+      lead.id === LEADS[0]!.id
+        ? [
+            {
+              id: "n-demo",
+              body: "Homeowner confirmed tile roof and asked about neighbor savings. Wants numbers before committing to a visit.",
+              author: AGENT.name,
+              at: "Apr 12 · 5:46 PM",
+            },
+          ]
+        : [],
+    appointment: null,
+  };
+}
+
+function initialLeadStates(): PersistShape {
+  return Object.fromEntries(LEADS.map((l) => [l.id, baseLeadState(l)]));
+}
+
+export type ComingSoon = { title: string; body: string } | null;
+
+type DialerContextValue = {
+  agent: typeof AGENT;
+  leads: Lead[];
+  lead: Lead;
+  leadIndex: number;
+  leadState: LeadState;
+  callStatus: CallStatus;
+  seconds: number;
+  muted: boolean;
+  onHold: boolean;
+  recording: boolean;
+  isLive: boolean;
+  demoMode: "neutral" | "live";
+  transcript: TranscriptLine[];
+  autoScroll: boolean;
+  dialingMode: DialingMode;
+  lines: number;
+  callsToday: number;
+  appointmentsToday: number;
+  nextCallIn: number;
+  dispositionPromptOpen: boolean;
+  comingSoon: ComingSoon;
+  aiSummary: typeof AI_SUMMARY;
+  slots: string[];
+  territoryRep: typeof TERRITORY_REP;
+  // actions
+  startDialing: () => void;
+  endCall: () => void;
+  holdCall: () => void;
+  muteCall: () => void;
+  transferCall: (label: string) => void;
+  addCall: (label: string) => void;
+  selectDisposition: (d: Disposition) => void;
+  getNextLead: () => void;
+  getPreviousLead: () => void;
+  scheduleAppointment: (a: Appointment) => void;
+  loadProperty: (leadId?: string) => Lead["property"];
+  loadTranscript: () => TranscriptLine[];
+  loadAISummary: () => typeof AI_SUMMARY;
+  sendSMS: (body: string) => void;
+  sendEmail: (subject: string) => void;
+  addNote: (body: string) => void;
+  updateNote: (id: string, body: string) => void;
+  deleteNote: (id: string) => void;
+  insertResponse: (text: string) => void;
+  setAutoScroll: (v: boolean) => void;
+  setDialingMode: (m: DialingMode) => void;
+  setLines: (n: number) => void;
+  setDemoMode: (m: "neutral" | "live") => void;
+  setDispositionPromptOpen: (v: boolean) => void;
+  openComingSoon: (title: string, body?: string) => void;
+  closeComingSoon: () => void;
+  addTimelineEvent: (kind: TimelineKind, title: string, detail: string) => void;
+};
+
+const DialerContext = createContext<DialerContextValue | null>(null);
+
+export function DialerProvider({ children }: { children: ReactNode }) {
+  const [leadIndex, setLeadIndex] = useState(0);
+  const [states, setStates] = useState<PersistShape>(initialLeadStates);
+  const [hydrated, setHydrated] = useState(false);
+
+  const [callStatus, setCallStatus] = useState<CallStatus>("idle");
+  const [seconds, setSeconds] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [onHold, setOnHold] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [demoMode, setDemoMode] = useState<"neutral" | "live">("neutral");
+  const [transcript, setTranscript] = useState<TranscriptLine[]>([]);
+  const [autoScroll, setAutoScroll] = useState(true);
+  const [dialingMode, setDialingMode] = useState<DialingMode>("Power Dialer");
+  const [lines, setLines] = useState(3);
+  const [callsToday, setCallsToday] = useState(37);
+  const [nextCallIn, setNextCallIn] = useState(12);
+  const [dispositionPromptOpen, setDispositionPromptOpen] = useState(false);
+  const [comingSoon, setComingSoon] = useState<ComingSoon>(null);
+
+  const lead = LEADS[leadIndex]!;
+  const leadState = states[lead.id] ?? baseLeadState(lead);
+  const isLive = callStatus === "connected" || callStatus === "dialing";
+
+  /* ---------- persistence ---------- */
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as PersistShape;
+        setStates((prev) => ({ ...prev, ...parsed }));
+      }
+    } catch {
+      /* ignore malformed storage */
+    }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(states));
+    } catch {
+      /* storage unavailable */
+    }
+  }, [states, hydrated]);
+
+  const patchLead = useCallback(
+    (id: string, patch: (s: LeadState) => LeadState) => {
+      setStates((prev) => {
+        const current = prev[id] ?? baseLeadState(LEADS.find((l) => l.id === id)!);
+        return { ...prev, [id]: patch(current) };
+      });
+    },
+    [],
+  );
+
+  const addTimelineEvent = useCallback(
+    (kind: TimelineKind, title: string, detail: string) => {
+      const event: TimelineEvent = {
+        id: uid("ev"),
+        kind,
+        title,
+        detail,
+        at: `Today · ${clockLabel()}`,
+      };
+      patchLead(lead.id, (s) => ({ ...s, timeline: [event, ...s.timeline] }));
+    },
+    [lead.id, patchLead],
+  );
+
+  /* ---------- call timer ---------- */
+  useEffect(() => {
+    if (callStatus !== "connected" || onHold) return;
+    const t = window.setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => window.clearInterval(t);
+  }, [callStatus, onHold]);
+
+  /* ---------- dialing → connected ---------- */
+  useEffect(() => {
+    if (callStatus !== "dialing") return;
+    const t = window.setTimeout(() => {
+      setCallStatus("connected");
+      setRecording(true);
+      setDemoMode("live");
+      addTimelineEvent("call", "Call Connected", `Outbound · ${lead.phone} · Recording`);
+      toast.success("Call connected", { description: `${lead.name} · ${lead.phone}` });
+    }, 1800);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [callStatus]);
+
+  /* ---------- transcript simulation ---------- */
+  const lineRef = useRef(0);
+  useEffect(() => {
+    if (callStatus !== "connected" || onHold) return;
+    const t = window.setInterval(() => {
+      const next = DEMO_TRANSCRIPT[lineRef.current];
+      if (!next) {
+        window.clearInterval(t);
+        return;
+      }
+      lineRef.current += 1;
+      setTranscript((prev) => [
+        ...prev,
+        { id: uid("tr"), speaker: next.speaker, text: next.text, at: clockLabel() },
+      ]);
+    }, 2400);
+    return () => window.clearInterval(t);
+  }, [callStatus, onHold]);
+
+  /* ---------- next call countdown ---------- */
+  useEffect(() => {
+    if (callStatus === "connected" || callStatus === "dialing") return;
+    const t = window.setInterval(() => setNextCallIn((n) => (n <= 1 ? 15 : n - 1)), 1000);
+    return () => window.clearInterval(t);
+  }, [callStatus]);
+
+  /* ---------- mock service layer ---------- */
+  const startDialing = useCallback(() => {
+    if (callStatus === "dialing" || callStatus === "connected") return;
+    lineRef.current = 0;
+    setTranscript([]);
+    setSeconds(0);
+    setMuted(false);
+    setOnHold(false);
+    setCallStatus("dialing");
+    setCallsToday((c) => c + 1);
+    toast("Dialing…", { description: `${lead.name} · ${lead.phone}` });
+  }, [callStatus, lead.name, lead.phone]);
+
+  const endCall = useCallback(() => {
+    if (callStatus === "idle" || callStatus === "ended") return;
+    setCallStatus("ended");
+    setRecording(false);
+    setOnHold(false);
+    setDispositionPromptOpen(true);
+    const mm = Math.floor(seconds / 60);
+    const ss = seconds % 60;
+    addTimelineEvent("call", "Call Ended", `Duration ${mm}m ${ss}s · Recording saved`);
+    toast("Call ended", { description: "Select a disposition to release the line." });
+  }, [callStatus, seconds, addTimelineEvent]);
+
+  const holdCall = useCallback(() => {
+    if (callStatus !== "connected") {
+      toast("No active call to hold");
+      return;
+    }
+    setOnHold((h) => {
+      toast(h ? "Call resumed" : "Call on hold");
+      return !h;
+    });
+  }, [callStatus]);
+
+  const muteCall = useCallback(() => {
+    setMuted((m) => {
+      toast(m ? "Microphone unmuted" : "Microphone muted");
+      return !m;
+    });
+  }, []);
+
+  const transferCall = useCallback(
+    (label: string) => {
+      addTimelineEvent("call", "Call Transferred", `Warm transfer to ${label}`);
+      toast.success("Transfer initiated", { description: `Connecting ${label}…` });
+    },
+    [addTimelineEvent],
+  );
+
+  const addCall = useCallback(
+    (label: string) => {
+      addTimelineEvent("call", "Participant Added", `${label} joined the call`);
+      toast.success("Participant added", { description: label });
+    },
+    [addTimelineEvent],
+  );
+
+  const sendSMS = useCallback(
+    (body: string) => {
+      addTimelineEvent("sms", "SMS Sent", body);
+      toast.success("SMS sent", { description: lead.phone });
+    },
+    [addTimelineEvent, lead.phone],
+  );
+
+  const sendEmail = useCallback(
+    (subject: string) => {
+      addTimelineEvent("email", "Email Sent", subject);
+      toast.success("Email sent", { description: lead.email });
+    },
+    [addTimelineEvent, lead.email],
+  );
+
+  const selectDisposition = useCallback(
+    (d: Disposition) => {
+      const stage = DISPOSITION_STAGE[d];
+      patchLead(lead.id, (s) => ({
+        ...s,
+        disposition: d,
+        stage: stage ?? s.stage,
+        timeline: [
+          {
+            id: uid("ev"),
+            kind: "disposition",
+            title: "Call Disposition",
+            detail: `${d} — logged by ${AGENT.name}`,
+            at: `Today · ${clockLabel()}`,
+          },
+          ...s.timeline,
+        ],
+      }));
+      setDispositionPromptOpen(false);
+      toast.success(`Disposition saved: ${d}`, {
+        description: stage ? `Journey stage updated to ${stage}.` : "Lead record updated.",
+      });
+    },
+    [lead.id, patchLead],
+  );
+
+  const scheduleAppointment = useCallback(
+    (a: Appointment) => {
+      patchLead(lead.id, (s) => ({
+        ...s,
+        appointment: a,
+        stage: "Appointment",
+        timeline: [
+          {
+            id: uid("ev"),
+            kind: "appointment",
+            title: "Appointment Scheduled",
+            detail: `${a.dateLabel} at ${a.time} with ${a.rep}`,
+            at: `Today · ${clockLabel()}`,
+          },
+          {
+            id: uid("ev"),
+            kind: "sms",
+            title: "SMS Sent",
+            detail: `Confirmation for ${a.dateLabel} at ${a.time}`,
+            at: `Today · ${clockLabel()}`,
+          },
+          {
+            id: uid("ev"),
+            kind: "email",
+            title: "Email Sent",
+            detail: "Appointment confirmation and savings breakdown",
+            at: `Today · ${clockLabel()}`,
+          },
+          ...s.timeline,
+        ],
+      }));
+      toast.success("Appointment confirmed", {
+        description: `${a.dateLabel} at ${a.time} · ${a.rep} · SMS + email sent`,
+      });
+    },
+    [lead.id, patchLead],
+  );
+
+  const moveLead = useCallback(
+    (dir: 1 | -1) => {
+      if (callStatus === "connected" || callStatus === "dialing") {
+        toast("End the active call before switching leads");
+        return;
+      }
+      setLeadIndex((i) => (i + dir + LEADS.length) % LEADS.length);
+      setTranscript([]);
+      lineRef.current = 0;
+      setSeconds(0);
+      setCallStatus("idle");
+      setDemoMode("neutral");
+    },
+    [callStatus],
+  );
+
+  const getNextLead = useCallback(() => moveLead(1), [moveLead]);
+  const getPreviousLead = useCallback(() => moveLead(-1), [moveLead]);
+
+  const loadProperty = useCallback(
+    (leadId?: string) => (LEADS.find((l) => l.id === leadId) ?? lead).property,
+    [lead],
+  );
+  const loadTranscript = useCallback(() => transcript, [transcript]);
+  const loadAISummary = useCallback(() => AI_SUMMARY, []);
+
+  const insertResponse = useCallback((text: string) => {
+    setTranscript((prev) => [
+      ...prev,
+      { id: uid("tr"), speaker: "Agent", text, at: clockLabel(), highlighted: true },
+    ]);
+    toast.success("Response inserted into transcript");
+  }, []);
+
+  const addNote = useCallback(
+    (body: string) => {
+      patchLead(lead.id, (s) => ({
+        ...s,
+        notes: [
+          { id: uid("note"), body, author: AGENT.name, at: `Today · ${clockLabel()}` },
+          ...s.notes,
+        ],
+      }));
+      toast.success("Note saved");
+    },
+    [lead.id, patchLead],
+  );
+
+  const updateNote = useCallback(
+    (id: string, body: string) => {
+      patchLead(lead.id, (s) => ({
+        ...s,
+        notes: s.notes.map((n) => (n.id === id ? { ...n, body } : n)),
+      }));
+      toast.success("Note updated");
+    },
+    [lead.id, patchLead],
+  );
+
+  const deleteNote = useCallback(
+    (id: string) => {
+      patchLead(lead.id, (s) => ({ ...s, notes: s.notes.filter((n) => n.id !== id) }));
+      toast("Note deleted");
+    },
+    [lead.id, patchLead],
+  );
+
+  const openComingSoon = useCallback((title: string, body?: string) => {
+    setComingSoon({
+      title,
+      body:
+        body ??
+        "This module is part of the Artemis roadmap. The prototype focuses on the Power Dialer cockpit — this surface will connect once the backend integration lands.",
+    });
+  }, []);
+
+  const appointmentsToday = useMemo(
+    () => Object.values(states).filter((s) => s.appointment).length + 2,
+    [states],
+  );
+
+  const value: DialerContextValue = {
+    agent: AGENT,
+    leads: LEADS,
+    lead,
+    leadIndex,
+    leadState,
+    callStatus,
+    seconds,
+    muted,
+    onHold,
+    recording,
+    isLive,
+    demoMode,
+    transcript,
+    autoScroll,
+    dialingMode,
+    lines,
+    callsToday,
+    appointmentsToday,
+    nextCallIn,
+    dispositionPromptOpen,
+    comingSoon,
+    aiSummary: AI_SUMMARY,
+    slots: APPOINTMENT_SLOTS,
+    territoryRep: TERRITORY_REP,
+    startDialing,
+    endCall,
+    holdCall,
+    muteCall,
+    transferCall,
+    addCall,
+    selectDisposition,
+    getNextLead,
+    getPreviousLead,
+    scheduleAppointment,
+    loadProperty,
+    loadTranscript,
+    loadAISummary,
+    sendSMS,
+    sendEmail,
+    addNote,
+    updateNote,
+    deleteNote,
+    insertResponse,
+    setAutoScroll,
+    setDialingMode,
+    setLines,
+    setDemoMode,
+    setDispositionPromptOpen,
+    openComingSoon,
+    closeComingSoon: () => setComingSoon(null),
+    addTimelineEvent,
+  };
+
+  return <DialerContext.Provider value={value}>{children}</DialerContext.Provider>;
+}
+
+export function useDialer() {
+  const ctx = useContext(DialerContext);
+  if (!ctx) throw new Error("useDialer must be used inside <DialerProvider>");
+  return ctx;
+}
+
+export function formatDuration(total: number) {
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
