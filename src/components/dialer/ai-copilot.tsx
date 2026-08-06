@@ -147,13 +147,13 @@ export function AiCopilotPanel() {
  * conversation intelligence) so the AI layer reads as first-class.
  */
 const AI_CAPABILITIES = [
-  { label: "AI Assist", tone: "violet" as const },
-  { label: "Knowledge Base", tone: "cyan" as const },
-  { label: "Next Best Action", tone: "green" as const },
-  { label: "Objection Handling", tone: "amber" as const },
-  { label: "Suggested Responses", tone: "violet" as const },
-  { label: "Follow-up Suggestions", tone: "cyan" as const },
-  { label: "Conversation Intelligence", tone: "green" as const },
+  { label: "Assist", title: "AI Assist", tone: "violet" as const },
+  { label: "Knowledge", title: "Knowledge Base", tone: "cyan" as const },
+  { label: "Next Best", title: "Next Best Action", tone: "green" as const },
+  { label: "Objections", title: "Objection Handling", tone: "amber" as const },
+  { label: "Responses", title: "Suggested Responses", tone: "violet" as const },
+  { label: "Follow-ups", title: "Follow-up Suggestions", tone: "cyan" as const },
+  { label: "Intel", title: "Conversation Intelligence", tone: "violet" as const },
 ];
 
 const CAP_TONE = {
@@ -165,13 +165,14 @@ const CAP_TONE = {
 
 function AiCapabilityStrip({ live }: { live: boolean }) {
   return (
-    <div className="shrink-0 border-b border-border px-3 py-2">
-      <div className="flex flex-wrap gap-1.5">
+    <div className="shrink-0 border-b border-border px-3 py-1.5">
+      <div className="flex flex-wrap gap-1">
         {AI_CAPABILITIES.map((c) => (
           <span
             key={c.label}
+            title={c.title}
             className={cn(
-              "inline-flex items-center gap-1 rounded-full border px-1.5 py-[2px] text-[9.5px] font-semibold uppercase tracking-[0.06em] transition-opacity",
+              "inline-flex items-center gap-1 rounded-full border px-1.5 py-[1px] text-[9px] font-semibold uppercase tracking-[0.05em] transition-opacity",
               CAP_TONE[c.tone],
               !live && "opacity-55",
             )}
