@@ -4,6 +4,8 @@ import { ArrowRight, Headphones, ShieldCheck } from "lucide-react";
 import loginBg from "@/assets/login-bg.jpg.asset.json";
 import { ArtemisMark } from "@/components/dialer/side-nav";
 import { Button } from "@/components/ui/button";
+import { VicidialLoginStatus } from "@/components/dialer/vicidial-login-status";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -88,12 +90,15 @@ function LoginPage() {
             <ArrowRight className="size-4" />
           </button>
 
+          <VicidialLoginStatus />
+
           <div className="mt-5 border-t border-border pt-4">
             <p className="font-instrument text-[9px] uppercase tracking-[0.09em] text-muted-foreground">
               Prototype build · No telephony or billing connected
             </p>
           </div>
         </div>
+
 
         <p className="mt-6 text-center text-[11.5px] text-muted-foreground">
           Administrator?{" "}
