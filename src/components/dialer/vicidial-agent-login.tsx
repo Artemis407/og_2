@@ -42,26 +42,16 @@ export function VicidialAgentLoginForm() {
 
   // Live VICIdial sign-in is only offered once the server reports it is ready.
   const ready = capabilities?.readiness === "ready";
-
-  if (isLoading || !ready) {
-    return (
-      <Button
-        onClick={() => navigate({ to: "/cockpit" })}
-        className="mt-5 h-12 w-full justify-between bg-gold text-primary-foreground hover:bg-gold-soft"
-      >
-        <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.09em]">
-          <Headphones className="size-4" /> Agent Login
-        </span>
-        <ArrowRight className="size-4" />
-      </Button>
-    );
-  }
+  const unavailableMessage = isLoading
+    ? "Checking telephony availability…"
+    : (capabilities?.message ?? "VICIdial sign-in is not available in this environment.");
 
   return (
     <form
       className="mt-5 space-y-3"
       onSubmit={(event) => {
         event.preventDefault();
+        if (mutation.isPending || !ready) return;
         setError(null);
         mutation.mutate({ user: user.trim(), password });
       }}
@@ -103,9 +93,13 @@ export function VicidialAgentLoginForm() {
         </p>
       )}
 
+      {!ready && !error && (
+        <p className="text-[12px] text-muted-foreground">{unavailableMessage}</p>
+      )}
+
       <Button
         type="submit"
-        disabled={mutation.isPending}
+        disabled={mutation.isPending || !ready}
         className="h-12 w-full justify-between bg-gold text-primary-foreground hover:bg-gold-soft"
       >
         <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.09em]">
@@ -114,7 +108,7 @@ export function VicidialAgentLoginForm() {
           ) : (
             <Headphones className="size-4" />
           )}
-          {mutation.isPending ? "Signing in…" : "Agent Login"}
+          {mutation.isPending ? "Signing in…" : "Sign In"}
         </span>
         <ArrowRight className="size-4" />
       </Button>
