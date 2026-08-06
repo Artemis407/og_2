@@ -2,7 +2,7 @@ import { useState } from "react";
 import { BrainCircuit } from "lucide-react";
 
 import { useDialer } from "@/lib/dialer/store";
-import { MetaRow, Panel, PanelHeader } from "./primitives";
+import { CollapsiblePanel, MetaRow } from "./primitives";
 import { LiveBadge } from "./timeline-panel";
 import {
   Dialog,
@@ -21,23 +21,24 @@ export function AiSummaryPanel() {
   const live = demoMode === "live";
 
   return (
-    <Panel className="w-[300px] shrink-0">
-      <PanelHeader
-        title="AI Summary"
-        icon={<BrainCircuit className="size-3.5" />}
-        right={
-          <span className="flex items-center gap-1.5">
-            <LiveBadge active={isLive} />
-            <button
-              type="button"
-              onClick={() => setDemoMode(live ? "neutral" : "live")}
-              className="font-instrument text-[9px] uppercase tracking-[0.07em] text-gold hover:underline"
-            >
-              {live ? "Neutral" : "Live Example"}
-            </button>
-          </span>
-        }
-      />
+    <CollapsiblePanel
+      storageKey="summary"
+      className="w-[300px] shrink-0"
+      title="AI Summary"
+      icon={<BrainCircuit className="size-3.5" />}
+      right={
+        <span className="flex items-center gap-1.5">
+          <LiveBadge active={isLive} />
+          <button
+            type="button"
+            onClick={() => setDemoMode(live ? "neutral" : "live")}
+            className="text-[10.5px] font-medium text-gold/90 hover:text-gold"
+          >
+            {live ? "Neutral" : "Live Example"}
+          </button>
+        </span>
+      }
+    >
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {!live ? (
@@ -78,9 +79,9 @@ export function AiSummaryPanel() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="font-instrument text-[9px] uppercase tracking-[0.07em] text-gold hover:underline"
+          className="text-[11px] font-medium text-gold/90 hover:text-gold"
         >
-          View Full Summary
+          View full summary
         </button>
       </footer>
 
@@ -136,7 +137,7 @@ export function AiSummaryPanel() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Panel>
+    </CollapsiblePanel>
   );
 }
 
