@@ -35,7 +35,7 @@ export function CenterWorkspace() {
                 key={t}
                 value={t}
                 className={cn(
-                  "shrink-0 rounded-sm border border-transparent px-1.5 py-1 font-instrument text-[9px] uppercase tracking-[0.08em] text-muted-foreground",
+                  "shrink-0 rounded-sm border border-transparent px-1 py-1 font-instrument text-[9px] uppercase tracking-[0.02em] text-muted-foreground",
                   "data-[state=active]:border-gold/40 data-[state=active]:bg-gold/12 data-[state=active]:text-gold data-[state=active]:shadow-none",
                 )}
               >
@@ -43,7 +43,7 @@ export function CenterWorkspace() {
               </TabsTrigger>
             ))}
           </TabsList>
-          <span className="hidden shrink-0 items-center gap-1.5 pr-1 2xl:flex">
+          <span className="hidden">
             <StatusDot tone="live" />
             <span className="label-caps text-live">Call stays active across tabs</span>
           </span>
