@@ -12,6 +12,8 @@ import { AiSummaryPanel } from "@/components/dialer/ai-summary-panel";
 import { TimelinePanel } from "@/components/dialer/timeline-panel";
 import { StatusBar } from "@/components/dialer/status-bar";
 import { ComingSoonDialog } from "@/components/dialer/primitives";
+import { VicidialSessionProvider } from "@/lib/vicidial/session-context";
+
 
 export const Route = createFileRoute("/cockpit")({
   head: () => ({
@@ -34,11 +36,14 @@ export const Route = createFileRoute("/cockpit")({
     ],
   }),
   component: () => (
-    <DialerProvider>
-      <Cockpit />
-    </DialerProvider>
+    <VicidialSessionProvider>
+      <DialerProvider>
+        <Cockpit />
+      </DialerProvider>
+    </VicidialSessionProvider>
   ),
 });
+
 
 function Cockpit() {
   const { comingSoon, closeComingSoon } = useDialer();
