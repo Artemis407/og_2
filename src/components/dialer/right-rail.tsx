@@ -2,19 +2,25 @@ import { useState } from "react";
 import {
   CalendarPlus,
   Check,
-  Mail,
-  MessageSquare,
+  ChevronLeft,
+  ChevronRight,
   Pencil,
   Plus,
   Trash2,
-  UserRound,
 } from "lucide-react";
 
 import { JOURNEY_STAGES } from "@/lib/dialer/data";
 import { useDialer } from "@/lib/dialer/store";
 import { cn } from "@/lib/utils";
-import { DemoTag, MetaRow, Panel, PanelHeader, StatusDot, ToolButton } from "./primitives";
-import { Button } from "@/components/ui/button";
+import {
+  IconControl,
+  MetaRow,
+  Panel,
+  PanelHeader,
+  StatusDot,
+  ToolButton,
+  usePanelCollapse,
+} from "./primitives";
 import {
   Sheet,
   SheetContent,
@@ -25,90 +31,32 @@ import {
 import { AppointmentDrawer } from "./appointment-drawer";
 
 export function RightRail() {
-  const {
-    lead,
-    leadState,
-    sendSMS,
-    sendEmail,
-    addNote,
-    updateNote,
-    deleteNote,
-    openComingSoon,
-  } = useDialer();
-  const [profileOpen, setProfileOpen] = useState(false);
+  const { lead, leadState, addNote, updateNote, deleteNote, openComingSoon } = useDialer();
   const [notesOpen, setNotesOpen] = useState(false);
   const [apptOpen, setApptOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState("");
+  const [collapsed, toggleCollapsed] = usePanelCollapse("rightrail");
 
   const stageIndex = JOURNEY_STAGES.indexOf(leadState.stage);
 
-  return (
-    <div className="flex w-[292px] shrink-0 flex-col gap-2.5 overflow-y-auto">
-      {/* Contact card */}
-      <Panel className="shrink-0">
-        <PanelHeader
-          title="Contact"
-          icon={<UserRound className="size-3.5" />}
-          right={<DemoTag>Demo</DemoTag>}
-        />
-        <div className="p-4">
-          <div className="flex items-center gap-3.5">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-gold/25 bg-gold/[0.08] font-display text-[15px] font-medium text-gold shadow-raised">
-              {lead.name
-                .split(" ")
-                .map((p) => p[0])
-                .join("")}
-            </span>
-            <div className="min-w-0">
-              <div className="truncate font-display text-[17px] font-medium tracking-[-0.01em] text-foreground">
-                {lead.name}
-              </div>
-              <div className="mt-0.5 flex items-center gap-2 truncate text-[12px] text-muted-foreground">
-                <span className="truncate">
-                  {lead.city}, {lead.state}
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-live/25 bg-live/10 px-2 py-0.5 font-numeric text-[10px] text-live">
-                  {lead.score}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <dl className="mt-4 divide-y divide-border/60 border-t border-border pt-1">
-            <MetaRow label="Phone" value={lead.phone} />
-            <MetaRow label="Alt" value={lead.altPhone} />
-            <MetaRow label="Email" value={lead.email} />
-            <MetaRow label="List" value={lead.list} />
-            <MetaRow label="Source" value={lead.source} />
-            <MetaRow label="Best time" value={lead.bestTime} />
-          </dl>
-
-          <div className="mt-3.5 flex flex-wrap gap-1.5">
-            {lead.tags.map((t) => (
-              <span
-                key={t}
-                className="rounded-md border border-border panel-raised-surface px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
-              >
-                {t}
-              </span>
-            ))}
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <ToolButton onClick={() => sendSMS("Savings summary link delivered")}>
-              <MessageSquare className="size-3.5" /> SMS
-            </ToolButton>
-            <ToolButton onClick={() => sendEmail("Westview savings breakdown")}>
-              <Mail className="size-3.5" /> Email
-            </ToolButton>
-            <ToolButton className="col-span-2" tone="gold" onClick={() => setProfileOpen(true)}>
-              View Full Profile
-            </ToolButton>
-          </div>
-        </div>
+  if (collapsed) {
+    return (
+      <Panel className="w-11 shrink-0 items-center gap-3 py-3 transition-[width] duration-[260ms] ease-[var(--ease-out-expo)]">
+        <IconControl label="Expand journey and notes" onClick={toggleCollapsed}>
+          <ChevronLeft className="size-3.5" />
+        </IconControl>
+        <span className="select-none text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground [writing-mode:vertical-rl]">
+          Journey · Notes
+        </span>
       </Panel>
+    );
+  }
+
+  return (
+    <div className="flex w-[268px] shrink-0 flex-col gap-3.5 overflow-y-auto transition-[width] duration-[260ms] ease-[var(--ease-out-expo)]">
+
 
       {/* Journey */}
       <Panel className="shrink-0">
