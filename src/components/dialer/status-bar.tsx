@@ -49,12 +49,11 @@ export function StatusBar() {
       </div>
 
       <dl className="hidden shrink-0 items-center gap-3.5 border-l border-border pl-4 xl:flex">
-        <Metric label="Active Lines" value={`${connected ? lines : 0} / ${lines}`} />
-        <Metric label="Calls Today" value={String(callsToday)} />
-        <Metric label="Call Rank" value={lead.rank} />
+        <Metric label="Lines" value={`${connected ? lines : 0}/${lines}`} />
+        <Metric label="Calls" value={String(callsToday)} />
+        <Metric label="Rank" value={lead.rank} />
         <Metric label="Attempt" value={`#${lead.attempt}`} />
-        <Metric label="Last Contact" value={lead.lastContact} />
-        <Metric label="Lead" value={`${leadIndex + 1}/${leads.length}`} />
+        <Metric label="Last" value={lead.lastContact.split(" · ")[0] ?? lead.lastContact} />
       </dl>
 
       <div className="hidden min-w-0 flex-1 items-center justify-center gap-3 2xl:flex">
@@ -78,8 +77,8 @@ export function StatusBar() {
       </div>
 
       <div className="flex shrink-0 items-center gap-2 border-l border-border pl-4">
-        <div>
-          <span className="label-caps">Appointments Today</span>
+        <div className="hidden 2xl:block">
+          <span className="label-caps">Appts Today</span>
           <div className="font-instrument text-[13px] text-gold">{appointmentsToday}</div>
         </div>
         <ToolButton onClick={() => setApptOpen(true)} tone="gold">
