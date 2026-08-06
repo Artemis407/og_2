@@ -118,7 +118,7 @@ export function AiCopilotPanel() {
           }
           className="text-[11px] font-medium text-gold hover:underline"
         >
-          {expanded ? "Show fewer suggestions" : "View More Suggestions"}
+          {expanded ? "Show fewer suggestions" : "View more suggestions"}
         </button>
         <button
           type="button"
