@@ -5,6 +5,7 @@ import loginBg from "@/assets/login-bg.jpg.asset.json";
 import { ArtemisMark } from "@/components/dialer/side-nav";
 import { Button } from "@/components/ui/button";
 import { VicidialLoginStatus } from "@/components/dialer/vicidial-login-status";
+import { VicidialAgentLoginForm } from "@/components/dialer/vicidial-agent-login";
 
 
 export const Route = createFileRoute("/")({
@@ -74,19 +75,11 @@ function LoginPage() {
         <div className="rounded-xl border border-border bg-panel/75 p-6 shadow-panel backdrop-blur-md">
           <div className="label-caps">Select access</div>
           <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-            This prototype does not require credentials. Real authentication will slot into these two
-            entry points without changing the cockpit.
+            Sign in with your VICIdial agent credentials. Administrator access opens the Artemis
+            Command Center.
           </p>
 
-          <Button
-            onClick={() => navigate({ to: "/cockpit" })}
-            className="mt-5 h-12 w-full justify-between bg-gold text-primary-foreground hover:bg-gold-soft"
-          >
-            <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.09em]">
-              <Headphones className="size-4" /> Agent Login
-            </span>
-            <ArrowRight className="size-4" />
-          </Button>
+          <VicidialAgentLoginForm />
 
           <button
             type="button"
@@ -103,7 +96,7 @@ function LoginPage() {
 
           <div className="mt-5 border-t border-border pt-4">
             <p className="font-instrument text-[9px] uppercase tracking-[0.09em] text-muted-foreground">
-              Prototype build · No telephony or billing connected
+              Secure VICIdial session · Credentials are never stored in the browser
             </p>
           </div>
         </div>
