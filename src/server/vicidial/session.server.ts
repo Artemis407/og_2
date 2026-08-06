@@ -7,14 +7,29 @@
 import { clearSession, getSession, updateSession } from "@tanstack/react-start/server";
 import { createHash } from "node:crypto";
 
-import type { VicidialAgentUser } from "@/lib/vicidial/types";
+import type { VicidialAgentUser, VicidialPhone } from "@/lib/vicidial/types";
 import { readVicidialConfig } from "./connector.server";
+
+/**
+ * Stage 1 result. Holds only safe phone facts — the phone password is verified
+ * once and never stored anywhere, in any form.
+ */
+export type ArtemisPhoneStageData = {
+  phone: VicidialPhone;
+  verifiedAt: string;
+};
 
 export type ArtemisAgentSessionData = {
   artemisSessionId: string;
   startedAt: string;
-  user: VicidialAgentUser;
+  /** Present once stage 1 (phone authentication) succeeded. */
+  phoneStage: ArtemisPhoneStageData | null;
+  /** Present once stage 2 (agent authentication) succeeded. */
+  user: VicidialAgentUser | null;
+  /** Campaign the agent selected in stage 2, when one exists. */
+  campaignId: string | null;
 };
+
 
 /**
  * Session encryption key. Prefers an explicit server secret; otherwise derives a
