@@ -29,7 +29,7 @@ export function CenterWorkspace() {
     <Panel className="min-w-0 flex-1">
       <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-0">
         <div className="flex h-9 shrink-0 items-center justify-between gap-3 border-b border-border px-2">
-          <TabsList className="h-auto min-w-0 flex-nowrap gap-0.5 overflow-x-auto bg-transparent p-0">
+          <TabsList className="h-auto min-w-0 flex-nowrap gap-0.5 bg-transparent p-0">
             {TABS.map((t) => (
               <TabsTrigger
                 key={t}
