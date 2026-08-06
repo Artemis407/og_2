@@ -101,7 +101,7 @@ export function SideNav() {
           ) : null}
         </div>
 
-        <ul className="flex-1 space-y-1 overflow-y-auto p-2">
+        <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
           {ITEMS.map((item) => {
             const Icon = ICONS[item.icon];
             const active = item.id === "power-dialer";
