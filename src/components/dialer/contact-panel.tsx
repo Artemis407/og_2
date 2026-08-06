@@ -166,3 +166,33 @@ function Line({ icon, value }: { icon: React.ReactNode; value: string }) {
     </div>
   );
 }
+
+const MINI_TONE = {
+  violet: "text-cc-violet",
+  cyan: "text-cc-cyan",
+  green: "text-cc-green",
+  amber: "text-cc-amber",
+} as const;
+
+/** Compact read-only stat tile — visual density, no new behaviour. */
+function MiniMetric({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone: keyof typeof MINI_TONE;
+}) {
+  return (
+    <div className="cc-metric-card px-2 py-1.5">
+      <div className="label-caps text-[9.5px]">{label}</div>
+      <div
+        className={`mt-0.5 truncate text-[11.5px] font-semibold ${MINI_TONE[tone]}`}
+        title={value}
+      >
+        {value}
+      </div>
+    </div>
+  );
+}
