@@ -5,7 +5,7 @@ import {
   fetchAddressSuggestions,
   fetchPlaceDetails,
   geocodeAddress,
-  hasGoogleMaps,
+  useGoogleMapsReady,
   newAutocompleteSession,
   type AddressSuggestion,
   type SelectedProperty,
@@ -29,6 +29,7 @@ export function AddressAutocomplete({
   const [items, setItems] = useState<AddressSuggestion[]>([]);
   const [active, setActive] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const mapsReady = useGoogleMapsReady();
   const wrapRef = useRef<HTMLDivElement>(null);
   const dirtyRef = useRef(false);
 
@@ -49,7 +50,7 @@ export function AddressAutocomplete({
   useEffect(() => {
     if (!dirtyRef.current) return;
     const q = text.trim();
-    if (!hasGoogleMaps() || q.length < 3) {
+    if (!mapsReady || q.length < 3) {
       setItems([]);
       setLoading(false);
       return;
@@ -71,7 +72,7 @@ export function AddressAutocomplete({
       }
     }, 280);
     return () => window.clearTimeout(t);
-  }, [text]);
+  }, [text, mapsReady]);
 
   const choose = useCallback(
     async (s: AddressSuggestion) => {
@@ -159,7 +160,7 @@ export function AddressAutocomplete({
                 setOpen(false);
               }
             }}
-            placeholder={hasGoogleMaps() ? "Search an address…" : "Google Maps connection required"}
+            placeholder={mapsReady ? "Search an address…" : "Google Maps connection required"}
             className="w-full rounded-lg border border-border bg-panel-raised py-1.5 pl-8 pr-8 text-[12px] text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           {loading || resolving ? (

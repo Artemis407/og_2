@@ -13,7 +13,7 @@ import {
 
 import { FULL_REPORT } from "@/lib/dialer/data";
 import { useDialer } from "@/lib/dialer/store";
-import { geocodeAddress, hasGoogleMaps } from "@/lib/dialer/google-maps";
+import { geocodeAddress, useGoogleMapsReady } from "@/lib/dialer/google-maps";
 import { DemoTag, MetaRow, ToolButton } from "./primitives";
 import { AddressAutocomplete } from "./address-autocomplete";
 import { PropertyMap, type MapHandle } from "./property-map";
@@ -46,6 +46,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
   const [addViewOpen, setAddViewOpen] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const mapHandle = useRef<MapHandle | null>(null);
+  const mapsReady = useGoogleMapsReady();
 
   useEffect(() => {
     setStreet(mode === "street");
@@ -53,7 +54,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
 
   /* Resolve the lead's stored address to coordinates the first time. */
   useEffect(() => {
-    if (selectedProperty || !hasGoogleMaps()) return;
+    if (selectedProperty || !mapsReady) return;
     let cancelled = false;
     void (async () => {
       try {
@@ -66,7 +67,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
     return () => {
       cancelled = true;
     };
-  }, [lead.addressQuery, selectedProperty, selectProperty]);
+  }, [lead.addressQuery, selectedProperty, selectProperty, mapsReady]);
 
   const center = selectedProperty
     ? { lat: selectedProperty.lat, lng: selectedProperty.lng }
@@ -166,7 +167,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
         ref={frameRef}
         className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-black shadow-float ring-1 ring-inset ring-white/[0.04]"
       >
-        {hasGoogleMaps() ? (
+        {mapsReady ? (
           street ? (
             <StreetViewPanel
               lat={center.lat}
