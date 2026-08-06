@@ -288,20 +288,15 @@ function LayerToggle({
 }
 
 export function FullReportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { lead, propertyIntel, selectedProperty } = useDialer();
+  const { lead, propertyIntel, selectedProperty, leadState } = useDialer();
   const sections: [string, [string, string][]][] = [
     [
-      "Property overview",
+      "Overview",
       [
         ["Lot size", propertyIntel.lotSize],
         ["Living area", propertyIntel.livingArea],
         ["Year built", propertyIntel.yearBuilt],
-        ["Roof type", propertyIntel.roofType],
-        ["HOA", propertyIntel.hoa],
         ["Estimated value", propertyIntel.estimatedValue],
-        ["Parcel number", propertyIntel.parcelNumber],
-        ["Solar suitability", propertyIntel.solarSuitability],
-        ["Pool visible", propertyIntel.poolVisible],
         [
           "Coordinates",
           selectedProperty
@@ -310,35 +305,69 @@ export function FullReportDialog({ open, onClose }: { open: boolean; onClose: ()
         ],
       ],
     ],
+    [
+      "Parcel",
+      [
+        ["Parcel number", propertyIntel.parcelNumber],
+        ["HOA", propertyIntel.hoa],
+        ...(FULL_REPORT.parcel as [string, string][]),
+      ],
+    ],
     ["Ownership", FULL_REPORT.ownership as [string, string][]],
-    ["Parcel", FULL_REPORT.parcel as [string, string][]],
-    ["Roof", FULL_REPORT.roof as [string, string][]],
-    ["Solar suitability", FULL_REPORT.solar as [string, string][]],
-    ["Pool & valuation", FULL_REPORT.valuation as [string, string][]],
-    ["Public record", FULL_REPORT.publicRecord as [string, string][]],
+    ["Roof", [["Roof type", propertyIntel.roofType], ...(FULL_REPORT.roof as [string, string][])]],
+    [
+      "Solar",
+      [
+        ["Solar suitability", propertyIntel.solarSuitability],
+        ...(FULL_REPORT.solar as [string, string][]),
+      ],
+    ],
+  ];
+
+  const aiAnalysis = [
+    `Pool status — ${propertyIntel.poolVisible}. Position the offer accordingly.`,
+    `Valuation ${propertyIntel.estimatedValue} with ${propertyIntel.livingArea} living area supports a premium package and financing approval.`,
+    `${propertyIntel.roofType} roof plus ${propertyIntel.solarSuitability.split("—")[0]?.trim().toLowerCase()} exposure — lead with efficiency savings.`,
   ];
 
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-h-[86vh] border-border bg-panel sm:max-w-3xl">
-        <DialogHeader>
-          <div className="flex items-center gap-2">
-            <span className="label-caps text-gold">Property report</span>
-            <DemoTag>Prototype values — demo data</DemoTag>
+    <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
+      <SheetContent
+        side="bottom"
+        showClose={false}
+        className="h-[42vh] rounded-t-2xl border-border bg-panel/95 p-0 shadow-float backdrop-blur-xl"
+      >
+        <SheetHeader className="flex-row items-start justify-between gap-4 border-b border-border px-5 py-3.5">
+          <div className="min-w-0">
+            <SheetTitle className="truncate font-display text-[17px] font-medium tracking-[-0.01em]">
+              {selectedProperty?.formattedAddress ?? lead.address}
+            </SheetTitle>
+            <SheetDescription className="truncate text-[12px]">
+              Property report · parcel, ownership, and valuation values are simulated
+            </SheetDescription>
           </div>
-          <DialogTitle className="font-display text-xl">
-            {selectedProperty?.formattedAddress ?? lead.address}
-          </DialogTitle>
-          <DialogDescription>
-            Parcel, ownership, and valuation fields are simulated and awaiting a dedicated
-            property-data provider. Google Maps supplies imagery and geocoding only.
-          </DialogDescription>
-        </DialogHeader>
-        <ScrollArea className="max-h-[58vh] pr-3">
-          <div className={cn("grid gap-3 md:grid-cols-2")}>
+          <div className="flex shrink-0 items-center gap-2">
+            <DemoTag>Demo data</DemoTag>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Collapse property report"
+              title="Collapse report"
+              className="press grid size-7 place-items-center rounded-lg border border-gold/40 bg-gold/12 text-gold transition-colors hover:border-gold/60 hover:bg-gold/20 active:scale-[0.98]"
+            >
+              <Minus className="size-3.5" />
+            </button>
+          </div>
+        </SheetHeader>
+
+        <ScrollArea className="h-[calc(42vh-72px)]">
+          <div className="grid gap-3.5 p-5 md:grid-cols-2 xl:grid-cols-3">
             {sections.map(([title, rows]) => (
-              <section key={title} className="rounded-lg border border-border bg-panel-raised p-3">
-                <h3 className="label-caps mb-1.5 text-gold">{title}</h3>
+              <section
+                key={title}
+                className="rounded-xl border border-border panel-raised-surface p-4 shadow-panel"
+              >
+                <h3 className="label-caps mb-2 text-gold">{title}</h3>
                 <dl>
                   {rows.map(([k, v]) => (
                     <MetaRow key={k} label={k} value={v} />
@@ -346,17 +375,42 @@ export function FullReportDialog({ open, onClose }: { open: boolean; onClose: ()
                 </dl>
               </section>
             ))}
+
+            <section className="rounded-xl border border-border panel-raised-surface p-4 shadow-panel">
+              <h3 className="label-caps mb-2 text-gold">AI Analysis</h3>
+              <ul className="space-y-1.5">
+                {aiAnalysis.map((line) => (
+                  <li
+                    key={line}
+                    className="rounded-lg border border-border/70 px-2.5 py-1.5 text-[12px] leading-[1.55] text-muted-foreground"
+                  >
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="rounded-xl border border-border panel-raised-surface p-4 shadow-panel">
+              <h3 className="label-caps mb-2 text-gold">Notes</h3>
+              {leadState.notes.length === 0 ? (
+                <p className="text-[12px] leading-relaxed text-muted-foreground">
+                  No notes recorded for this property yet.
+                </p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {leadState.notes.slice(0, 5).map((n) => (
+                    <li key={n.id} className="rounded-lg border border-border/70 px-2.5 py-1.5">
+                      <p className="text-[12px] leading-[1.55] text-foreground/90">{n.body}</p>
+                      <span className="label-caps">{n.at}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           </div>
         </ScrollArea>
-        <DialogFooter className="sm:justify-between">
-          <span className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-            <ExternalLink className="size-3" /> Public sources are simulated
-          </span>
-          <Button onClick={onClose} className="bg-gold text-primary-foreground hover:bg-gold-soft">
-            Close report
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }
+
