@@ -3,7 +3,7 @@ import { Sparkles, Volume2, VolumeX } from "lucide-react";
 
 import { AI_SUGGESTION } from "@/lib/dialer/data";
 import { useDialer } from "@/lib/dialer/store";
-import { Panel, PanelHeader, ToolButton } from "./primitives";
+import { CollapsiblePanel, ToolButton } from "./primitives";
 import { LiveBadge } from "./timeline-panel";
 import { cn } from "@/lib/utils";
 
@@ -14,23 +14,24 @@ export function AiCopilotPanel() {
   const live = demoMode === "live";
 
   return (
-    <Panel className="w-[318px] shrink-0">
-      <PanelHeader
-        title="AI Copilot"
-        icon={<Sparkles className="size-3.5" />}
-        right={
-          <span className="flex items-center gap-1.5">
-            <LiveBadge active={isLive} />
-            <button
-              type="button"
-              onClick={() => setDemoMode(live ? "neutral" : "live")}
-              className="font-instrument text-[9px] uppercase tracking-[0.07em] text-gold hover:underline"
-            >
-              {live ? "Neutral" : "Live Example"}
-            </button>
-          </span>
-        }
-      />
+    <CollapsiblePanel
+      storageKey="copilot"
+      className="w-[318px] shrink-0"
+      title="AI Copilot"
+      icon={<Sparkles className="size-3.5" />}
+      right={
+        <span className="flex items-center gap-1.5">
+          <LiveBadge active={isLive} />
+          <button
+            type="button"
+            onClick={() => setDemoMode(live ? "neutral" : "live")}
+            className="text-[10.5px] font-medium text-gold/90 hover:text-gold"
+          >
+            {live ? "Neutral" : "Live Example"}
+          </button>
+        </span>
+      }
+    >
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {!live ? (
@@ -134,6 +135,6 @@ export function AiCopilotPanel() {
           {audio ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
         </button>
       </footer>
-    </Panel>
+    </CollapsiblePanel>
   );
 }

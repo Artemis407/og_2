@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { ChevronDown, ChevronRight, PanelLeftClose } from "lucide-react";
+import { ChevronRight, PanelLeftClose } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -168,7 +168,6 @@ export function CollapsiblePanel({
   );
 }
 
-export { ChevronDown };
 
 
 export function StatusDot({
@@ -236,7 +235,7 @@ export function ToolButton({
 }) {
   const tones = {
     default:
-      "border-border panel-raised-surface text-foreground/90 hover:border-gold/35 hover:text-gold hover:shadow-raised",
+      "border-border/80 panel-raised-surface text-foreground/85 hover:border-border hover:text-foreground hover:shadow-raised",
     gold: "border-gold/45 bg-gold/10 text-gold hover:bg-gold/16 hover:border-gold/60 hover:shadow-raised",
     danger:
       "border-destructive/45 bg-destructive/10 text-destructive hover:bg-destructive/18 hover:border-destructive/60",
@@ -250,7 +249,7 @@ export function ToolButton({
       disabled={disabled}
       aria-pressed={ariaPressed}
       className={cn(
-        "press inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 font-instrument text-[10.5px] uppercase tracking-[0.07em] outline-none active:translate-y-[0.5px] active:scale-[0.985] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:active:translate-y-0 disabled:active:scale-100",
+        "press inline-flex items-center justify-center gap-1.5 rounded-[10px] border px-3 py-2 text-[11.5px] font-medium tracking-[0.005em] outline-none active:translate-y-[0.5px] active:scale-[0.985] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:active:translate-y-0 disabled:active:scale-100",
         tones[tone],
         active && "border-gold/70 bg-gold/15 text-gold",
         className,
