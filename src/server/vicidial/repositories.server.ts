@@ -235,7 +235,7 @@ type PhoneRow = RowDataPacket & {
   extension: string;
   login: string;
   dialplan_number: string | null;
-  voicemail_id: string | null
+  voicemail_id: string | null;
   server_ip: string;
   active: string | null;
   protocol: string | null;
