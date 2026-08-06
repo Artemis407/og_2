@@ -56,11 +56,17 @@ export function RightRail() {
 
   return (
     <div className="flex w-[268px] shrink-0 flex-col gap-3.5 overflow-y-auto transition-[width] duration-[260ms] ease-[var(--ease-out-expo)]">
-
-
       {/* Journey */}
       <Panel className="shrink-0">
-        <PanelHeader title="Customer Journey" />
+        <PanelHeader
+          title="Customer Journey"
+          right={
+            <IconControl label="Collapse journey and notes" onClick={toggleCollapsed}>
+              <ChevronRight className="size-3.5" />
+            </IconControl>
+          }
+        />
+
         <ol className="p-4">
           {JOURNEY_STAGES.map((stage, i) => {
             const done = i < stageIndex;
