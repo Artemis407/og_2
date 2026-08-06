@@ -42,20 +42,10 @@ export function VicidialAgentLoginForm() {
 
   // Live VICIdial sign-in is only offered once the server reports it is ready.
   const ready = capabilities?.readiness === "ready";
+  const unavailableMessage = isLoading
+    ? "Checking telephony availability…"
+    : (capabilities?.message ?? "VICIdial sign-in is not available in this environment.");
 
-  if (isLoading || !ready) {
-    return (
-      <Button
-        onClick={() => navigate({ to: "/cockpit" })}
-        className="mt-5 h-12 w-full justify-between bg-gold text-primary-foreground hover:bg-gold-soft"
-      >
-        <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.09em]">
-          <Headphones className="size-4" /> Agent Login
-        </span>
-        <ArrowRight className="size-4" />
-      </Button>
-    );
-  }
 
   return (
     <form
