@@ -20,7 +20,7 @@ export function Panel({
   return (
     <section
       className={cn(
-        "flex min-h-0 flex-col rounded-md border border-border bg-panel shadow-panel",
+        "flex min-h-0 flex-col rounded-xl border border-border bg-panel shadow-panel",
         className,
       )}
     >
@@ -43,17 +43,17 @@ export function PanelHeader({
   return (
     <header
       className={cn(
-        "flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border px-3",
+        "flex h-11 shrink-0 items-center justify-between gap-3 border-b border-border px-4",
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-2">
-        {icon ? <span className="text-gold/80">{icon}</span> : null}
-        <h2 className="truncate font-instrument text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+      <div className="flex min-w-0 items-center gap-2.5">
+        {icon ? <span className="text-gold/75">{icon}</span> : null}
+        <h2 className="truncate font-display text-[12.5px] font-medium tracking-[-0.005em] text-foreground/85">
           {title}
         </h2>
       </div>
-      {right ? <div className="flex shrink-0 items-center gap-1.5">{right}</div> : null}
+      {right ? <div className="flex shrink-0 items-center gap-2">{right}</div> : null}
     </header>
   );
 }
@@ -75,9 +75,9 @@ export function StatusDot({
     <span
       aria-hidden="true"
       className={cn(
-        "inline-block size-1.5 rounded-full",
+        "relative inline-block size-1.5 rounded-full",
         tones[tone],
-        tone === "live" && "animate-live-dot",
+        tone === "live" && "animate-live-dot shadow-[0_0_0_3px_color-mix(in_oklab,var(--live)_18%,transparent)]",
         className,
       )}
     />
@@ -86,9 +86,9 @@ export function StatusDot({
 
 export function MetaRow({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1">
-      <span className="label-caps shrink-0">{label}</span>
-      <span className="truncate text-right text-[12px] text-foreground">{value}</span>
+    <div className="flex items-baseline justify-between gap-4 py-1.5">
+      <span className="label-soft shrink-0">{label}</span>
+      <span className="truncate text-right text-[12.5px] font-medium text-foreground">{value}</span>
     </div>
   );
 }
@@ -123,11 +123,11 @@ export function ToolButton({
 }) {
   const tones = {
     default:
-      "border-border bg-panel-raised text-foreground hover:border-gold/40 hover:text-gold",
-    gold: "border-gold/50 bg-gold/10 text-gold hover:bg-gold/20",
+      "border-border panel-raised-surface text-foreground/90 hover:border-gold/35 hover:text-gold hover:shadow-raised",
+    gold: "border-gold/45 bg-gold/10 text-gold hover:bg-gold/16 hover:border-gold/60 hover:shadow-raised",
     danger:
-      "border-destructive/50 bg-destructive/10 text-destructive hover:bg-destructive/20",
-    live: "border-live/50 bg-live/10 text-live hover:bg-live/20",
+      "border-destructive/45 bg-destructive/10 text-destructive hover:bg-destructive/18 hover:border-destructive/60",
+    live: "border-live/45 bg-live/10 text-live hover:bg-live/18 hover:border-live/60",
   } as const;
   return (
     <button
@@ -137,7 +137,7 @@ export function ToolButton({
       disabled={disabled}
       aria-pressed={ariaPressed}
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-sm border px-2.5 py-1.5 font-instrument text-[10px] uppercase tracking-[0.12em] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40",
+        "press inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 font-instrument text-[10.5px] uppercase tracking-[0.07em] outline-none active:translate-y-[0.5px] active:scale-[0.985] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:active:translate-y-0 disabled:active:scale-100",
         tones[tone],
         active && "border-gold/70 bg-gold/15 text-gold",
         className,
@@ -169,7 +169,7 @@ export function Waveform({
         <span
           key={i}
           className={cn(
-            "w-[2px] rounded-full transition-[height,opacity] duration-300",
+            "w-[2px] rounded-full transition-[height,opacity] duration-500 ease-[var(--ease-out-expo)]",
             tone === "gold" ? "bg-gold/70" : "bg-live/70",
             !active && "opacity-25",
           )}
@@ -200,13 +200,13 @@ export function ComingSoonDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="border-border bg-panel sm:max-w-md">
+      <DialogContent className="border-border bg-panel shadow-float sm:max-w-md">
         <DialogHeader>
           <div className="label-caps text-gold">Artemis roadmap</div>
           <DialogTitle className="font-display text-xl">{title}</DialogTitle>
           <DialogDescription className="text-[13px] leading-relaxed">{body}</DialogDescription>
         </DialogHeader>
-        <div className="rounded-sm border border-border bg-panel-raised p-3 font-instrument text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+        <div className="rounded-lg border border-border panel-raised-surface p-3.5 font-instrument text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
           Status · Coming soon
         </div>
         <DialogFooter>
