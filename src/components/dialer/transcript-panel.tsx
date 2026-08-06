@@ -34,39 +34,61 @@ export function TranscriptPanel() {
           </span>
         }
       />
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
+      <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto p-4">
         {transcript.length === 0 ? (
-          <p className="text-[12px] leading-relaxed text-muted-foreground">
+          <p className="max-w-md text-[13px] leading-relaxed text-muted-foreground">
             {demoMode === "neutral" && callStatus === "idle"
               ? "Transcription is armed. Lines will stream here as soon as the call connects."
               : "Waiting for the first spoken line…"}
           </p>
         ) : (
-          transcript.map((l) => (
-            <div key={l.id} className="animate-fade-up">
-              <div className="flex items-center gap-1.5">
-                <span
-                  className={cn(
-                    "font-instrument text-[9px] uppercase tracking-[0.08em]",
-                    l.speaker === "Agent" ? "text-gold" : "text-live",
-                  )}
-                >
-                  {l.speaker}
-                </span>
-                <span className="label-caps">{l.at}</span>
-              </div>
-              <p
+          transcript.map((l) => {
+            const agent = l.speaker === "Agent";
+            return (
+              <div
+                key={l.id}
                 className={cn(
-                  "text-[12.5px] leading-relaxed",
+                  "group animate-fade-up rounded-lg border px-3 py-2.5 transition-colors",
                   l.highlighted
-                    ? "rounded-lg border border-gold/40 bg-gold/8 px-2 py-1 text-gold"
-                    : "text-foreground",
+                    ? "border-gold/35 bg-gold/[0.07]"
+                    : agent
+                      ? "border-border/70 panel-raised-surface"
+                      : "border-transparent bg-live/[0.045] hover:border-live/20",
                 )}
               >
-                {l.text}
-              </p>
-            </div>
-          ))
+                <div className="mb-1 flex items-center gap-2">
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 font-instrument text-[10px] uppercase tracking-[0.07em]",
+                      agent ? "text-gold/90" : "text-live/90",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "size-1 rounded-full",
+                        agent ? "bg-gold/80" : "bg-live/80",
+                      )}
+                    />
+                    {l.speaker}
+                  </span>
+                  <span className="font-numeric text-[10px] text-muted-foreground/70">{l.at}</span>
+                  {l.highlighted ? (
+                    <span className="ml-auto rounded-md border border-gold/30 bg-gold/10 px-1.5 py-0.5 font-instrument text-[9px] uppercase tracking-[0.07em] text-gold">
+                      Copilot
+                    </span>
+                  ) : null}
+                </div>
+                <p
+                  className={cn(
+                    "text-[13px] leading-[1.65]",
+                    l.highlighted ? "text-gold" : "text-foreground/90",
+                  )}
+                >
+                  {l.text}
+                </p>
+              </div>
+            );
+          })
         )}
         <div ref={endRef} />
       </div>
