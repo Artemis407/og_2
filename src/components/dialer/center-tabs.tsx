@@ -101,7 +101,7 @@ export function CenterWorkspace() {
                 {lead.tags.map((t) => (
                   <span
                     key={t}
-                    className="rounded-lg border border-border px-1.5 py-0.5 font-instrument text-[9px] uppercase tracking-[0.1em] text-muted-foreground"
+                    className="rounded-lg border border-border px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
                   >
                     {t}
                   </span>

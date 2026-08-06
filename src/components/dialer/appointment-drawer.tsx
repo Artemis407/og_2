@@ -148,7 +148,7 @@ export function AppointmentDrawer({
                   <button
                     type="button"
                     onClick={() => setView(view === "month" ? "week" : "month")}
-                    className="rounded-lg border border-border bg-panel-raised px-2 py-1 font-instrument text-[10px] uppercase tracking-[0.07em] text-muted-foreground hover:text-gold"
+                    className="rounded-lg border border-border bg-panel-raised px-2 py-1 text-[11px] font-medium text-muted-foreground hover:text-gold"
                   >
                     {view === "month" ? "Week view" : "Month view"}
                   </button>
@@ -252,7 +252,7 @@ export function AppointmentDrawer({
                 <div className="text-[11.5px] text-muted-foreground">{territoryRep.role}</div>
                 <div className="mt-2 flex items-center gap-1.5">
                   <StatusDot tone="live" />
-                  <span className="font-instrument text-[10px] uppercase tracking-[0.07em] text-live">
+                  <span className="text-[11px] font-medium text-live">
                     Accepting bookings
                   </span>
                 </div>

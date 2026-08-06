@@ -116,7 +116,7 @@ export function TimelineList({ expanded = false }: { expanded?: boolean }) {
                   <button
                     type="button"
                     onClick={() => setDetail(e)}
-                    className="shrink-0 font-instrument text-[9.5px] uppercase tracking-[0.07em] text-gold opacity-0 transition-opacity hover:underline focus-visible:opacity-100 group-hover/event:opacity-100 md:opacity-60"
+                    className="shrink-0 text-[11px] font-medium text-gold opacity-0 transition-opacity hover:underline focus-visible:opacity-100 group-hover/event:opacity-100 md:opacity-60"
                   >
                     View
                   </button>
@@ -163,7 +163,7 @@ export function LiveBadge({ active }: { active: boolean }) {
       <StatusDot tone={active ? "live" : "idle"} />
       <span
         className={cn(
-          "font-instrument text-[9px] uppercase tracking-[0.08em]",
+          "text-[11px] font-medium",
           active ? "text-live" : "text-muted-foreground",
         )}
       >

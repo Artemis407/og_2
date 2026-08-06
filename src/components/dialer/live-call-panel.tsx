@@ -75,7 +75,7 @@ export function LiveCallPanel() {
             <span className="label-caps">Recording</span>
             <span
               className={cn(
-                "font-instrument text-[10px] uppercase tracking-[0.08em]",
+                "text-[11px] font-medium",
                 recording ? "text-live" : "text-muted-foreground",
               )}
             >
@@ -89,7 +89,7 @@ export function LiveCallPanel() {
           type="button"
           onClick={startDialing}
           disabled={live || callStatus === "dialing"}
-          className="flex items-center justify-center gap-2 rounded-lg border border-gold/50 bg-gold/15 py-2.5 font-instrument text-[11px] uppercase tracking-[0.08em] text-gold transition-colors hover:bg-gold/25 disabled:cursor-not-allowed disabled:opacity-40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="press flex items-center justify-center gap-2 rounded-[11px] border border-gold/40 bg-gradient-to-b from-gold/[0.18] to-gold/[0.09] py-2.5 text-[12.5px] font-semibold text-gold shadow-raised hover:border-gold/60 hover:from-gold/[0.24] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <PhoneCall className="size-4" />
           {callStatus === "dialing" ? "Dialing…" : "Start Dialing"}
@@ -99,7 +99,7 @@ export function LiveCallPanel() {
           type="button"
           onClick={endCall}
           disabled={callStatus === "idle" || callStatus === "ended"}
-          className="flex items-center justify-center gap-2 rounded-lg border border-destructive/55 bg-destructive/12 py-2.5 font-instrument text-[11px] uppercase tracking-[0.08em] text-destructive transition-colors hover:bg-destructive/22 disabled:cursor-not-allowed disabled:opacity-40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="press flex items-center justify-center gap-2 rounded-[11px] border border-destructive/45 bg-destructive/[0.1] py-2.5 text-[12.5px] font-semibold text-destructive shadow-raised hover:border-destructive/60 hover:bg-destructive/[0.16] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <PhoneOff className="size-4" />
           End Call
@@ -129,7 +129,7 @@ export function LiveCallPanel() {
           <div className="mb-2 flex items-center justify-between">
             <span className="label-caps">Disposition</span>
             {leadState.disposition ? (
-              <span className="font-instrument text-[10px] uppercase tracking-[0.07em] text-live">
+              <span className="text-[11px] font-medium text-live">
                 Saved
               </span>
             ) : null}

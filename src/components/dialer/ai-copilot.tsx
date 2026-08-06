@@ -93,7 +93,7 @@ export function AiCopilotPanel() {
                       <button
                         type="button"
                         onClick={() => insertResponse(a.text)}
-                        className="mt-2 font-instrument text-[9.5px] uppercase tracking-[0.07em] text-gold hover:underline"
+                        className="mt-2 text-[11px] font-medium text-gold hover:underline"
                       >
                         Use this response
                       </button>
@@ -116,7 +116,7 @@ export function AiCopilotPanel() {
                   "The full objection library opens once a live call is in progress. Start dialing to see suggestions.",
                 )
           }
-          className="font-instrument text-[9px] uppercase tracking-[0.07em] text-gold hover:underline"
+          className="text-[11px] font-medium text-gold hover:underline"
         >
           {expanded ? "Show fewer suggestions" : "View More Suggestions"}
         </button>

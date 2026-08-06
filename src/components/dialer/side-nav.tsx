@@ -186,7 +186,7 @@ export function SideNav() {
               <div className="label-caps">{agent.role}</div>
               <div className="flex items-center gap-1.5 pt-1">
                 <StatusDot tone="live" />
-                <span className="font-instrument text-[10px] uppercase tracking-[0.08em] text-live">
+                <span className="text-[11px] font-medium text-live">
                   {agent.status} · Ext {agent.extension}
                 </span>
               </div>

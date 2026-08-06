@@ -207,7 +207,7 @@ export function MetaRow({ label, value }: { label: string; value: ReactNode }) {
 
 export function DemoTag({ children = "Demo data" }: { children?: ReactNode }) {
   return (
-    <span className="rounded-lg border border-border px-1.5 py-0.5 font-instrument text-[9px] uppercase tracking-[0.08em] text-muted-foreground">
+    <span className="rounded-lg border border-border px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
       {children}
     </span>
   );
@@ -318,7 +318,7 @@ export function ComingSoonDialog({
           <DialogTitle className="font-display text-xl">{title}</DialogTitle>
           <DialogDescription className="text-[13px] leading-relaxed">{body}</DialogDescription>
         </DialogHeader>
-        <div className="rounded-lg border border-border panel-raised-surface p-3.5 font-instrument text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+        <div className="rounded-lg border border-border panel-raised-surface p-3.5 text-[11px] font-medium text-muted-foreground">
           Status · Coming soon
         </div>
         <DialogFooter>

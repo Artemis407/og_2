@@ -98,7 +98,7 @@ export function PropertyMap({
       <div ref={hostRef} className="size-full" aria-label={`Map of ${label}`} role="application" />
       {loading ? (
         <div className="pointer-events-none absolute inset-0 grid place-items-center bg-background/70 backdrop-blur-sm">
-          <span className="flex items-center gap-2 font-instrument text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+          <span className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
             <Loader2 className="size-3.5 animate-spin text-gold" /> Loading live map…
           </span>
         </div>
