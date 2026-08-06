@@ -9,12 +9,49 @@
  * Those fields are derived demo values until a dedicated property-data
  * provider is wired in behind the Artemis backend.
  */
+import { useEffect, useState } from "react";
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 
-export const MAPS_KEY = (import.meta.env["VITE_GOOGLE_MAPS_API_KEY"] as string | undefined)?.trim();
+import { getMapsKey } from "./maps-key.functions";
+
+const ENV_KEY = (import.meta.env["VITE_GOOGLE_MAPS_API_KEY"] as string | undefined)?.trim();
+
+let runtimeKey: string | null = ENV_KEY && ENV_KEY.length > 0 ? ENV_KEY : null;
+let keyPromise: Promise<string | null> | null = null;
+const listeners = new Set<() => void>();
+
+/** Resolve the browser Maps key (env var first, then the server secret). */
+export async function ensureMapsKey(): Promise<string | null> {
+  if (runtimeKey) return runtimeKey;
+  if (!keyPromise) {
+    keyPromise = getMapsKey()
+      .then((r) => r.key ?? null)
+      .catch(() => null)
+      .then((k) => {
+        runtimeKey = k;
+        listeners.forEach((l) => l());
+        return k;
+      });
+  }
+  return keyPromise;
+}
 
 export function hasGoogleMaps() {
-  return Boolean(MAPS_KEY);
+  return Boolean(runtimeKey);
+}
+
+/** React hook: true once a usable Maps key is available. */
+export function useGoogleMapsReady() {
+  const [ready, setReady] = useState(hasGoogleMaps());
+  useEffect(() => {
+    const update = () => setReady(hasGoogleMaps());
+    listeners.add(update);
+    void ensureMapsKey().then(update);
+    return () => {
+      listeners.delete(update);
+    };
+  }, []);
+  return ready;
 }
 
 export type SelectedProperty = {
@@ -36,13 +73,15 @@ export type AddressSuggestion = {
 
 let configured = false;
 
-function ensureConfigured() {
-  if (!MAPS_KEY) throw new Error("Google Maps API key is not configured");
+async function ensureConfigured() {
+  const key = await ensureMapsKey();
+  if (!key) throw new Error("Google Maps API key is not configured");
   if (!configured) {
-    setOptions({ key: MAPS_KEY, v: "weekly", language: "en", region: "US" });
+    setOptions({ key, v: "weekly", language: "en", region: "US" });
     configured = true;
   }
 }
+
 
 export async function loadMapsLibrary() {
   ensureConfigured();
