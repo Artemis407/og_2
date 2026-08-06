@@ -37,12 +37,44 @@ export const Route = createFileRoute("/cockpit")({
   }),
   component: () => (
     <VicidialSessionProvider>
-      <DialerProvider>
-        <Cockpit />
-      </DialerProvider>
+      <AuthenticatedCockpitGate>
+        <DialerProvider>
+          <Cockpit />
+        </DialerProvider>
+      </AuthenticatedCockpitGate>
     </VicidialSessionProvider>
   ),
 });
+
+/**
+ * Only a real, authenticated VICIdial/Artemis session may render the cockpit.
+ * Anyone else is returned to the login screen — no prototype fallback.
+ */
+function AuthenticatedCockpitGate({ children }: { children: React.ReactNode }) {
+  const { bootstrap, isLoading } = useVicidialSession();
+  const navigate = useNavigate();
+  const authenticated = bootstrap.operational.authenticated && !!bootstrap.session;
+
+  useEffect(() => {
+    if (!isLoading && !authenticated) {
+      navigate({ to: "/", replace: true });
+    }
+  }, [authenticated, isLoading, navigate]);
+
+  if (isLoading || !authenticated) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-background">
+        <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
+          <Loader2 className="size-4 animate-spin text-gold/70" />
+          {isLoading ? "Verifying agent session…" : "Redirecting to sign-in…"}
+        </div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
 
 function Cockpit() {
   const { comingSoon, closeComingSoon } = useDialer();
