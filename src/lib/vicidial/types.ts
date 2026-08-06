@@ -151,7 +151,7 @@ export type VicidialAgentSession = {
   status: VicidialAgentSessionStatus;
   startedAt: string;
   user: VicidialAgentUser;
-  server: VicidialServer;
+  server: VicidialServer | null;
   phone: VicidialPhone | null;
   campaign: VicidialCampaign | null;
   availableCampaigns: VicidialCampaign[];
