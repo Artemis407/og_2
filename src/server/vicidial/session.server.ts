@@ -45,8 +45,12 @@ export async function readAgentSession(): Promise<ArtemisAgentSessionData | null
   try {
     const session = await getSession<ArtemisAgentSessionData>(config());
     const data = session.data;
-    if (!data || !data.user?.user) return null;
-    return data;
+    if (!data?.artemisSessionId || !data.startedAt || !data.user?.user) return null;
+    return {
+      artemisSessionId: data.artemisSessionId,
+      startedAt: data.startedAt,
+      user: data.user,
+    };
   } catch {
     return null;
   }
