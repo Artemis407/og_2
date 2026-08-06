@@ -33,7 +33,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-const FALLBACK_CENTER = { lat: 33.4484, lng: -112.074 };
+const FALLBACK_CENTER = { lat: 28.479, lng: -81.61 }; /* Windermere, FL demo property */
 
 export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "street" }) {
   const { lead, selectedProperty, propertyIntel, selectProperty, effectiveAddress, resolveEffectiveAddress } =
