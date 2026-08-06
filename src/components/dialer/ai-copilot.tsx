@@ -32,12 +32,13 @@ export function AiCopilotPanel() {
         </span>
       }
     >
+      <AiCapabilityStrip live={live} />
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {!live ? (
           <div className="flex flex-col items-start gap-3">
-            <span className="relative grid size-9 place-items-center rounded-full border border-gold/25 bg-gold/[0.07] text-gold">
-              <span className="absolute inset-0 animate-halo rounded-full bg-gold/20" />
+            <span className="relative grid size-9 place-items-center rounded-full border border-cc-violet/30 bg-cc-violet/[0.1] text-cc-violet">
+              <span className="absolute inset-0 animate-halo rounded-full bg-cc-violet/25" />
               <Sparkles className="relative size-4" />
             </span>
             <p className="text-[13px] leading-[1.65] text-muted-foreground">
@@ -47,20 +48,21 @@ export function AiCopilotPanel() {
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="rounded-xl border border-gold/25 bg-gold/[0.06] p-3.5 shadow-raised">
+            <div className="cc-ai-surface p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="label-caps text-gold">{AI_SUGGESTION.label}</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5">
-                  <span className="size-1 rounded-full bg-gold animate-live-dot" />
-                  <span className="font-numeric text-[10px] text-gold">
+                <span className="label-caps text-cc-violet">{AI_SUGGESTION.label}</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-cc-violet/35 bg-cc-violet/12 px-2 py-0.5">
+                  <span className="size-1 rounded-full bg-cc-violet cc-animate-dot text-cc-violet" />
+                  <span className="font-numeric text-[10px] text-cc-violet">
                     {AI_SUGGESTION.confidence}%
                   </span>
                 </span>
               </div>
-              <p className="mt-2 border-l-2 border-gold/40 pl-2.5 text-[13px] leading-relaxed italic text-foreground">
+              <p className="mt-2 border-l-2 border-cc-violet/45 pl-2.5 text-[13px] leading-relaxed italic text-foreground">
                 {AI_SUGGESTION.trigger}
               </p>
             </div>
+
 
             <div>
               <div className="label-caps mb-2">Suggested response</div>
