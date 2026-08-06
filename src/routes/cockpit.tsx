@@ -44,7 +44,7 @@ function Cockpit() {
   const { comingSoon, closeComingSoon } = useDialer();
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
+    <div className="cc-root cc-theme flex h-screen w-full overflow-hidden bg-background">
       <SideNav />
 
       <div className="flex min-w-0 flex-1 flex-col">
