@@ -223,7 +223,12 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
           className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/75 to-transparent"
           aria-hidden="true"
         />
-        <PropertyIntelligenceCard intel={propertyIntel} onOpenReport={() => setReportOpen(true)} />
+        <PropertyIntelligenceCard
+          intel={propertyIntel}
+          loading={mapsReady && !selectedProperty}
+          onOpenReport={() => setReportOpen(true)}
+        />
+
       </div>
 
       <FullReportDialog open={reportOpen} onClose={() => setReportOpen(false)} />
