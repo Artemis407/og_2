@@ -27,6 +27,8 @@ import {
   type TimelineEvent,
   type TimelineKind,
 } from "./data";
+import { deriveIntel, type PropertyIntelExtended } from "./property-intel";
+import type { SelectedProperty } from "./google-maps";
 
 export type CallStatus = "idle" | "dialing" | "connected" | "ended";
 
@@ -144,6 +146,11 @@ type DialerContextValue = {
   openComingSoon: (title: string, body?: string) => void;
   closeComingSoon: () => void;
   addTimelineEvent: (kind: TimelineKind, title: string, detail: string) => void;
+  // property / maps
+  selectedProperty: SelectedProperty | null;
+  propertyIntel: PropertyIntelExtended;
+  selectProperty: (p: SelectedProperty) => void;
+  clearSelectedProperty: () => void;
 };
 
 const DialerContext = createContext<DialerContextValue | null>(null);
@@ -152,6 +159,7 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   const [leadIndex, setLeadIndex] = useState(0);
   const [states, setStates] = useState<PersistShape>(initialLeadStates);
   const [hydrated, setHydrated] = useState(false);
+  const [properties, setProperties] = useState<Record<string, SelectedProperty>>({});
 
   const [callStatus, setCallStatus] = useState<CallStatus>("idle");
   const [seconds, setSeconds] = useState(0);
@@ -168,9 +176,36 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   const [dispositionPromptOpen, setDispositionPromptOpen] = useState(false);
   const [comingSoon, setComingSoon] = useState<ComingSoon>(null);
 
-  const lead = LEADS[leadIndex]!;
+  const baseLead = LEADS[leadIndex]!;
+  const selectedProperty = properties[baseLead.id] ?? null;
+  const propertyIntel = useMemo(
+    () => deriveIntel(baseLead.property, selectedProperty),
+    [baseLead.property, selectedProperty],
+  );
+  const lead: Lead = useMemo(
+    () =>
+      selectedProperty
+        ? {
+            ...baseLead,
+            address: selectedProperty.formattedAddress || baseLead.address,
+            addressQuery: selectedProperty.formattedAddress || baseLead.addressQuery,
+            city: selectedProperty.city || baseLead.city,
+            state: selectedProperty.state || baseLead.state,
+            property: {
+              lotSize: propertyIntel.lotSize,
+              livingArea: propertyIntel.livingArea,
+              yearBuilt: propertyIntel.yearBuilt,
+              roofType: propertyIntel.roofType,
+              hoa: propertyIntel.hoa,
+              estimatedValue: propertyIntel.estimatedValue,
+            },
+          }
+        : baseLead,
+    [baseLead, selectedProperty, propertyIntel],
+  );
   const leadState = states[lead.id] ?? baseLeadState(lead);
   const isLive = callStatus === "connected" || callStatus === "dialing";
+
 
   /* ---------- persistence ---------- */
   useEffect(() => {
@@ -481,6 +516,27 @@ export function DialerProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const selectProperty = useCallback(
+    (p: SelectedProperty) => {
+      setProperties((prev) => ({ ...prev, [baseLead.id]: p }));
+      addTimelineEvent(
+        "note",
+        "Property Updated",
+        `${p.formattedAddress} · ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`,
+      );
+      toast.success("Property location updated", { description: p.formattedAddress });
+    },
+    [baseLead.id, addTimelineEvent],
+  );
+
+  const clearSelectedProperty = useCallback(() => {
+    setProperties((prev) => {
+      const next = { ...prev };
+      delete next[baseLead.id];
+      return next;
+    });
+  }, [baseLead.id]);
+
   const appointmentsToday = useMemo(
     () => Object.values(states).filter((s) => s.appointment).length + 2,
     [states],
@@ -538,6 +594,10 @@ export function DialerProvider({ children }: { children: ReactNode }) {
     openComingSoon,
     closeComingSoon: () => setComingSoon(null),
     addTimelineEvent,
+    selectedProperty,
+    propertyIntel,
+    selectProperty,
+    clearSelectedProperty,
   };
 
   return <DialerContext.Provider value={value}>{children}</DialerContext.Provider>;
