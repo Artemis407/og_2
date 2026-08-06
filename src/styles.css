@@ -432,3 +432,119 @@
     animation: none !important;
   }
 }
+
+/*
+ * ── Agent Cockpit → Command Center visual inheritance ────────────────────
+ * `.cc-theme` remaps the cockpit's semantic tokens onto the Command Center
+ * design system so both surfaces share one visual DNA. Purely presentational:
+ * no cockpit markup, workflow, or behaviour depends on these values.
+ */
+.cc-theme {
+  --background: var(--cc-bg);
+  --foreground: var(--cc-text);
+  --panel: var(--cc-panel);
+  --panel-raised: var(--cc-panel-2);
+  --card: var(--cc-panel);
+  --card-foreground: var(--cc-text);
+  --popover: var(--cc-panel-2);
+  --popover-foreground: var(--cc-text);
+
+  /* The cockpit's "gold" accent role now speaks violet. */
+  --gold: var(--cc-violet);
+  --gold-soft: #a78bfa;
+  --primary: var(--cc-violet);
+  --primary-foreground: #ffffff;
+
+  --secondary: var(--cc-panel-2);
+  --secondary-foreground: var(--cc-text);
+  --muted: var(--cc-panel-2);
+  --muted-foreground: var(--cc-muted);
+  --accent: var(--cc-panel-2);
+  --accent-foreground: var(--cc-text);
+
+  --live: var(--cc-green);
+  --warn: var(--cc-amber);
+  --destructive: #f2555a;
+
+  --border: var(--cc-border);
+  --input: rgba(255, 255, 255, 0.1);
+  --ring: rgba(139, 92, 246, 0.45);
+
+  --sidebar: var(--cc-bg-2);
+  --sidebar-foreground: var(--cc-text);
+  --sidebar-primary: var(--cc-violet);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--cc-panel-2);
+  --sidebar-accent-foreground: var(--cc-text);
+  --sidebar-border: var(--cc-border);
+  --sidebar-ring: rgba(139, 92, 246, 0.45);
+
+  --radius: 0.875rem;
+  color-scheme: dark;
+}
+
+/* Container language: flat charcoal panels, violet hairlines, deep lift. */
+.cc-theme .panel {
+  background-image: none;
+  background-color: var(--cc-panel);
+  border: 1px solid var(--cc-border);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.03) inset,
+    0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.cc-theme .panel-raised-surface {
+  background-image: none;
+  background-color: var(--cc-panel-2);
+}
+
+/* Ambient light behind the workspace goes violet/cyan. */
+.cc-theme .ambient-gold::before {
+  background:
+    radial-gradient(58% 46% at 18% 0%, rgba(139, 92, 246, 0.13), transparent 70%),
+    radial-gradient(52% 42% at 88% 8%, rgba(34, 211, 238, 0.08), transparent 72%);
+}
+
+.cc-theme .label-caps {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--cc-muted);
+}
+
+.cc-theme .label-soft {
+  color: var(--cc-muted);
+}
+
+/* Selection + scrollbars follow the Command Center accent. */
+.cc-theme ::selection {
+  background: rgba(139, 92, 246, 0.3);
+}
+.cc-theme ::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.22);
+}
+
+@utility cc-gradient-violet {
+  background-image: linear-gradient(90deg, var(--cc-violet), var(--cc-indigo));
+}
+
+@utility cc-ai-surface {
+  background-image: linear-gradient(
+    160deg,
+    rgba(139, 92, 246, 0.16),
+    rgba(34, 211, 238, 0.05)
+  );
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  border-radius: 12px;
+}
+
+@utility cc-metric-card {
+  background-color: var(--cc-panel-2);
+  border: 1px solid var(--cc-border-soft);
+  border-radius: 12px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  &:hover {
+    border-color: rgba(139, 92, 246, 0.32);
+  }
+}
