@@ -62,7 +62,7 @@ export function SideNav() {
       <div className="flex h-14 items-center gap-2.5 border-b border-border px-4">
         <ArtemisMark />
         <div className="min-w-0">
-          <div className="truncate font-display text-[15px] font-semibold tracking-[0.16em] text-gold">
+          <div className="truncate font-display text-[15px] font-semibold tracking-[0.09em] text-gold">
             ARTEMIS
           </div>
           <div className="label-caps">Sales Cockpit</div>
@@ -87,7 +87,7 @@ export function SideNav() {
                       )
                 }
                 className={cn(
-                  "group flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-[12.5px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "bg-gold/12 text-gold ring-1 ring-gold/25"
                     : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
@@ -107,9 +107,9 @@ export function SideNav() {
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="flex w-full items-center gap-2.5 rounded-sm px-2 py-2 text-left transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-sm border border-gold/30 bg-gold/10 font-instrument text-[11px] text-gold">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-gold/30 bg-gold/10 font-instrument text-[11px] text-gold">
                 MR
               </span>
               <span className="min-w-0 flex-1">
@@ -125,7 +125,7 @@ export function SideNav() {
               <div className="label-caps">{agent.role}</div>
               <div className="flex items-center gap-1.5 pt-1">
                 <StatusDot tone="live" />
-                <span className="font-instrument text-[10px] uppercase tracking-[0.14em] text-live">
+                <span className="font-instrument text-[10px] uppercase tracking-[0.08em] text-live">
                   {agent.status} · Ext {agent.extension}
                 </span>
               </div>

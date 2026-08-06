@@ -57,7 +57,7 @@ export function AddressSearch({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Search an address…"
-          className="w-full rounded-sm border border-border bg-panel-raised py-1.5 pl-8 pr-2 text-[12px] text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="w-full rounded-lg border border-border bg-panel-raised py-1.5 pl-8 pr-2 text-[12px] text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>
       <ToolButton>
@@ -128,7 +128,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-panel-raised px-2.5 py-1.5 font-instrument text-[10px] uppercase tracking-[0.12em] text-foreground transition-colors hover:border-gold/40 hover:text-gold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-panel-raised px-2.5 py-1.5 font-instrument text-[10px] uppercase tracking-[0.07em] text-foreground transition-colors hover:border-gold/40 hover:text-gold outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Layers className="size-3.5" /> Layers
               </button>
@@ -169,7 +169,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
 
       <div
         ref={frameRef}
-        className="relative min-h-0 flex-1 overflow-hidden rounded-sm border border-border bg-black"
+        className="relative min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-black"
       >
         {showMap && embedSrc ? (
           <iframe
@@ -193,25 +193,25 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
 
         {parcelLayer ? (
           <div
-            className="pointer-events-none absolute inset-[16%] rounded-sm border-2 border-dashed border-gold/70"
+            className="pointer-events-none absolute inset-[16%] rounded-lg border-2 border-dashed border-gold/70"
             aria-hidden="true"
           />
         ) : null}
 
         {labels ? (
-          <div className="pointer-events-none absolute left-3 top-3 rounded-sm border border-border bg-background/80 px-2 py-1 font-instrument text-[10px] uppercase tracking-[0.12em] text-foreground backdrop-blur">
+          <div className="pointer-events-none absolute left-3 top-3 rounded-lg border border-border bg-background/80 px-2 py-1 font-instrument text-[10px] uppercase tracking-[0.07em] text-foreground backdrop-blur">
             {activeView.label} · {query}
           </div>
         ) : null}
 
         {!MAPS_KEY && showMap ? (
-          <div className="pointer-events-none absolute right-3 top-3 rounded-sm border border-border bg-background/85 px-2 py-1 font-instrument text-[9px] uppercase tracking-[0.14em] text-muted-foreground backdrop-blur">
+          <div className="pointer-events-none absolute right-3 top-3 rounded-lg border border-border bg-background/85 px-2 py-1 font-instrument text-[9px] uppercase tracking-[0.08em] text-muted-foreground backdrop-blur">
             Mock imagery · add VITE_GOOGLE_MAPS_API_KEY for live maps
           </div>
         ) : null}
 
         {/* Property intelligence overlay */}
-        <div className="absolute bottom-3 left-3 right-3 rounded-sm border border-border bg-background/88 p-3 backdrop-blur">
+        <div className="absolute bottom-3 left-3 right-3 rounded-lg border border-border bg-background/88 p-3 backdrop-blur">
           <div className="mb-2 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="label-caps text-gold">Property Intelligence</span>
@@ -221,7 +221,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
               size="sm"
               variant="outline"
               onClick={() => setReportOpen(true)}
-              className="h-7 border-gold/40 bg-gold/10 font-instrument text-[10px] uppercase tracking-[0.12em] text-gold hover:bg-gold/20"
+              className="h-7 border-gold/40 bg-gold/10 font-instrument text-[10px] uppercase tracking-[0.07em] text-gold hover:bg-gold/20"
             >
               View Full Report
             </Button>
@@ -247,7 +247,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
             aria-selected={viewId === v.id}
             onClick={() => setViewId(v.id)}
             className={cn(
-              "group shrink-0 overflow-hidden rounded-sm border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "group shrink-0 overflow-hidden rounded-lg border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
               viewId === v.id ? "border-gold/70" : "border-border hover:border-gold/40",
             )}
           >
@@ -286,10 +286,10 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
               (o) => (
                 <div
                   key={o}
-                  className="rounded-sm border border-border bg-panel-raised px-3 py-2.5 text-[12.5px] text-foreground"
+                  className="rounded-lg border border-border bg-panel-raised px-3 py-2.5 text-[12.5px] text-foreground"
                 >
                   {o}
-                  <span className="ml-2 font-instrument text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+                  <span className="ml-2 font-instrument text-[9px] uppercase tracking-[0.08em] text-muted-foreground">
                     Coming soon
                   </span>
                 </div>
@@ -364,7 +364,7 @@ export function FullReportDialog({ open, onClose }: { open: boolean; onClose: ()
         <ScrollArea className="max-h-[58vh] pr-3">
           <div className="grid gap-3 md:grid-cols-2">
             {sections.map(([title, rows]) => (
-              <section key={title} className="rounded-sm border border-border bg-panel-raised p-3">
+              <section key={title} className="rounded-lg border border-border bg-panel-raised p-3">
                 <h3 className="label-caps mb-1.5 text-gold">{title}</h3>
                 <dl>
                   {rows.map(([k, v]) => (
@@ -376,7 +376,7 @@ export function FullReportDialog({ open, onClose }: { open: boolean; onClose: ()
           </div>
         </ScrollArea>
         <DialogFooter className="sm:justify-between">
-          <span className="flex items-center gap-1.5 font-instrument text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+          <span className="flex items-center gap-1.5 font-instrument text-[10px] uppercase tracking-[0.07em] text-muted-foreground">
             <ExternalLink className="size-3" /> Public sources are simulated
           </span>
           <Button onClick={onClose} className="bg-gold text-primary-foreground hover:bg-gold-soft">

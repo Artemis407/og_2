@@ -81,7 +81,7 @@ function LoginPage() {
             onClick={() => navigate({ to: "/cockpit" })}
             className="mt-5 h-12 w-full justify-between bg-gold text-primary-foreground hover:bg-gold-soft"
           >
-            <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.16em]">
+            <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.09em]">
               <Headphones className="size-4" /> Agent Login
             </span>
             <ArrowRight className="size-4" />
@@ -92,14 +92,14 @@ function LoginPage() {
             onClick={() => setAdminOpen(true)}
             className="mt-3 flex h-11 w-full items-center justify-between rounded-md border border-border bg-panel-raised px-4 text-foreground transition-colors hover:border-gold/40 hover:text-gold outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.16em]">
+            <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.09em]">
               <ShieldCheck className="size-4" /> Admin Login
             </span>
             <ArrowRight className="size-4" />
           </button>
 
           <div className="mt-5 border-t border-border pt-4">
-            <p className="font-instrument text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
+            <p className="font-instrument text-[9px] uppercase tracking-[0.09em] text-muted-foreground">
               Prototype build · No telephony or billing connected
             </p>
           </div>

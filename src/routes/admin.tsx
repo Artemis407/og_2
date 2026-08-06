@@ -35,7 +35,7 @@ function AdminPage() {
           </span>
         </div>
 
-        <div className="mt-6 flex items-start gap-3 rounded-sm border border-gold/35 bg-gold/8 p-4">
+        <div className="mt-6 flex items-start gap-3 rounded-lg border border-gold/35 bg-gold/8 p-4">
           <ServerCog className="mt-0.5 size-5 shrink-0 text-gold" />
           <div>
             <h1 className="font-display text-xl text-foreground">
@@ -59,10 +59,10 @@ function AdminPage() {
           ].map((item) => (
             <li
               key={item}
-              className="flex items-center justify-between rounded-sm border border-border bg-panel-raised px-3 py-2 text-[12.5px] text-foreground"
+              className="flex items-center justify-between rounded-lg border border-border bg-panel-raised px-3 py-2 text-[12.5px] text-foreground"
             >
               {item}
-              <span className="font-instrument text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+              <span className="font-instrument text-[9px] uppercase tracking-[0.08em] text-muted-foreground">
                 Coming soon
               </span>
             </li>
@@ -71,7 +71,7 @@ function AdminPage() {
 
         <Link
           to="/"
-          className="mt-6 inline-flex items-center gap-2 rounded-md bg-gold px-4 py-2.5 font-instrument text-[11px] uppercase tracking-[0.16em] text-primary-foreground transition-colors hover:bg-gold-soft outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="mt-6 inline-flex items-center gap-2 rounded-md bg-gold px-4 py-2.5 font-instrument text-[11px] uppercase tracking-[0.09em] text-primary-foreground transition-colors hover:bg-gold-soft outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowLeft className="size-4" /> Return to login
         </Link>

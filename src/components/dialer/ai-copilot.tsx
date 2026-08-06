@@ -24,7 +24,7 @@ export function AiCopilotPanel() {
             <button
               type="button"
               onClick={() => setDemoMode(live ? "neutral" : "live")}
-              className="font-instrument text-[9px] uppercase tracking-[0.12em] text-gold hover:underline"
+              className="font-instrument text-[9px] uppercase tracking-[0.07em] text-gold hover:underline"
             >
               {live ? "Neutral" : "Live Example"}
             </button>
@@ -32,7 +32,7 @@ export function AiCopilotPanel() {
         }
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {!live ? (
           <p className="text-[12px] leading-relaxed text-muted-foreground">
             AI Copilot is listening. Suggestions will appear when a customer question or objection is
@@ -40,7 +40,7 @@ export function AiCopilotPanel() {
           </p>
         ) : (
           <div className="space-y-2.5">
-            <div className="rounded-sm border border-gold/35 bg-gold/8 p-2.5">
+            <div className="rounded-lg border border-gold/35 bg-gold/8 p-2.5">
               <div className="flex items-center justify-between">
                 <span className="label-caps text-gold">{AI_SUGGESTION.label}</span>
                 <span className="font-instrument text-[10px] text-gold">
@@ -52,7 +52,7 @@ export function AiCopilotPanel() {
 
             <div>
               <div className="label-caps mb-1">Suggested response</div>
-              <p className="rounded-sm border border-border bg-panel-raised p-2.5 text-[12.5px] leading-relaxed text-foreground">
+              <p className="rounded-lg border border-border bg-panel-raised p-2.5 text-[12.5px] leading-relaxed text-foreground">
                 {AI_SUGGESTION.response}
               </p>
               <ToolButton
@@ -72,7 +72,7 @@ export function AiCopilotPanel() {
                   .map((a) => (
                     <li
                       key={a.id}
-                      className="rounded-sm border border-border bg-panel-raised p-2.5"
+                      className="rounded-lg border border-border bg-panel-raised p-2.5"
                     >
                       <div className="label-caps text-gold">{a.angle}</div>
                       <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
@@ -81,7 +81,7 @@ export function AiCopilotPanel() {
                       <button
                         type="button"
                         onClick={() => insertResponse(a.text)}
-                        className="mt-1.5 font-instrument text-[9px] uppercase tracking-[0.12em] text-gold hover:underline"
+                        className="mt-1.5 font-instrument text-[9px] uppercase tracking-[0.07em] text-gold hover:underline"
                       >
                         Use this response
                       </button>
@@ -104,7 +104,7 @@ export function AiCopilotPanel() {
                   "The full objection library opens once a live call is in progress. Start dialing to see suggestions.",
                 )
           }
-          className="font-instrument text-[9px] uppercase tracking-[0.12em] text-gold hover:underline"
+          className="font-instrument text-[9px] uppercase tracking-[0.07em] text-gold hover:underline"
         >
           {expanded ? "Show fewer suggestions" : "View More Suggestions"}
         </button>
@@ -114,7 +114,7 @@ export function AiCopilotPanel() {
           aria-label="Toggle copilot audio cues"
           onClick={() => setAudio((a) => !a)}
           className={cn(
-            "grid size-7 place-items-center rounded-sm border transition-colors",
+            "grid size-7 place-items-center rounded-lg border transition-colors",
             audio
               ? "border-gold/45 bg-gold/10 text-gold"
               : "border-border bg-panel-raised text-muted-foreground",

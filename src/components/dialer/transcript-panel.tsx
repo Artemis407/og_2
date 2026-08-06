@@ -23,7 +23,7 @@ export function TranscriptPanel() {
         right={
           <span className="flex items-center gap-2.5">
             <LiveBadge active={isLive} />
-            <label className="flex items-center gap-1.5 font-instrument text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
+            <label className="flex items-center gap-1.5 font-instrument text-[9px] uppercase tracking-[0.07em] text-muted-foreground">
               Auto Scroll
               <Switch
                 checked={autoScroll}
@@ -34,7 +34,7 @@ export function TranscriptPanel() {
           </span>
         }
       />
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
         {transcript.length === 0 ? (
           <p className="text-[12px] leading-relaxed text-muted-foreground">
             {demoMode === "neutral" && callStatus === "idle"
@@ -47,7 +47,7 @@ export function TranscriptPanel() {
               <div className="flex items-center gap-1.5">
                 <span
                   className={cn(
-                    "font-instrument text-[9px] uppercase tracking-[0.14em]",
+                    "font-instrument text-[9px] uppercase tracking-[0.08em]",
                     l.speaker === "Agent" ? "text-gold" : "text-live",
                   )}
                 >
@@ -59,7 +59,7 @@ export function TranscriptPanel() {
                 className={cn(
                   "text-[12.5px] leading-relaxed",
                   l.highlighted
-                    ? "rounded-sm border border-gold/40 bg-gold/8 px-2 py-1 text-gold"
+                    ? "rounded-lg border border-gold/40 bg-gold/8 px-2 py-1 text-gold"
                     : "text-foreground",
                 )}
               >

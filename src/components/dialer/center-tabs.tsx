@@ -35,7 +35,7 @@ export function CenterWorkspace() {
                 key={t}
                 value={t}
                 className={cn(
-                  "shrink-0 rounded-sm border border-transparent px-1 py-1 font-instrument text-[9px] uppercase tracking-[0.02em] text-muted-foreground",
+                  "shrink-0 rounded-lg border border-transparent px-1 py-1 font-instrument text-[9px] uppercase tracking-[0.02em] text-muted-foreground",
                   "data-[state=active]:border-gold/40 data-[state=active]:bg-gold/12 data-[state=active]:text-gold data-[state=active]:shadow-none",
                 )}
               >
@@ -57,9 +57,9 @@ export function CenterWorkspace() {
           <PropertyWorkspace mode="street" />
         </TabsContent>
 
-        <TabsContent value="Lead Details" className="m-0 min-h-0 flex-1 overflow-y-auto p-3">
+        <TabsContent value="Lead Details" className="m-0 min-h-0 flex-1 overflow-y-auto p-4">
           <div className="grid gap-3 lg:grid-cols-3">
-            <section className="rounded-sm border border-border bg-panel-raised p-3">
+            <section className="rounded-lg border border-border bg-panel-raised p-3">
               <h3 className="label-caps mb-1.5 text-gold">Customer</h3>
               <dl>
                 <MetaRow label="Name" value={lead.name} />
@@ -70,7 +70,7 @@ export function CenterWorkspace() {
                 <MetaRow label="Timezone" value={lead.timezone} />
               </dl>
             </section>
-            <section className="rounded-sm border border-border bg-panel-raised p-3">
+            <section className="rounded-lg border border-border bg-panel-raised p-3">
               <h3 className="label-caps mb-1.5 text-gold">Lead record</h3>
               <dl>
                 <MetaRow label="List" value={lead.list} />
@@ -82,7 +82,7 @@ export function CenterWorkspace() {
                 <MetaRow label="Last contact" value={lead.lastContact} />
               </dl>
             </section>
-            <section className="rounded-sm border border-border bg-panel-raised p-3">
+            <section className="rounded-lg border border-border bg-panel-raised p-3">
               <h3 className="label-caps mb-1.5 text-gold">Qualification</h3>
               <dl>
                 <MetaRow label="Stage" value={leadState.stage} />
@@ -101,7 +101,7 @@ export function CenterWorkspace() {
                 {lead.tags.map((t) => (
                   <span
                     key={t}
-                    className="rounded-sm border border-border px-1.5 py-0.5 font-instrument text-[9px] uppercase tracking-[0.1em] text-muted-foreground"
+                    className="rounded-lg border border-border px-1.5 py-0.5 font-instrument text-[9px] uppercase tracking-[0.1em] text-muted-foreground"
                   >
                     {t}
                   </span>
@@ -113,9 +113,9 @@ export function CenterWorkspace() {
 
         <TabsContent value="Conversation" className="m-0 flex min-h-0 flex-1 flex-col p-3">
           <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[1.4fr_1fr]">
-            <section className="flex min-h-0 flex-col rounded-sm border border-border bg-panel-raised">
+            <section className="flex min-h-0 flex-col rounded-lg border border-border bg-panel-raised">
               <PanelHeader title="Call Transcript" right={<DemoTag />} />
-              <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
+              <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
                 {transcript.length === 0 ? (
                   <p className="text-[12px] text-muted-foreground">
                     Transcript is empty. Start dialing to populate the conversation.
@@ -139,7 +139,7 @@ export function CenterWorkspace() {
                 )}
               </div>
             </section>
-            <section className="flex min-h-0 flex-col rounded-sm border border-border bg-panel-raised">
+            <section className="flex min-h-0 flex-col rounded-lg border border-border bg-panel-raised">
               <PanelHeader title="Call Notes" />
               <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
                 <textarea
@@ -147,7 +147,7 @@ export function CenterWorkspace() {
                   onChange={(e) => setNoteDraft(e.target.value)}
                   rows={4}
                   placeholder="Capture what the customer said…"
-                  className="w-full rounded-sm border border-border bg-panel px-2.5 py-2 text-[12.5px] text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="w-full rounded-lg border border-border bg-panel px-2.5 py-2 text-[12.5px] text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <ToolButton
                   tone="gold"
@@ -161,7 +161,7 @@ export function CenterWorkspace() {
                 </ToolButton>
                 <ul className="min-h-0 flex-1 space-y-1.5 overflow-y-auto">
                   {leadState.notes.map((n) => (
-                    <li key={n.id} className="rounded-sm border border-border bg-panel p-2">
+                    <li key={n.id} className="rounded-lg border border-border bg-panel p-2">
                       <p className="text-[12px] text-foreground">{n.body}</p>
                       <span className="label-caps">{n.at}</span>
                     </li>
@@ -172,12 +172,12 @@ export function CenterWorkspace() {
           </div>
         </TabsContent>
 
-        <TabsContent value="Appointment" className="m-0 min-h-0 flex-1 overflow-y-auto p-3">
+        <TabsContent value="Appointment" className="m-0 min-h-0 flex-1 overflow-y-auto p-4">
           <div className="grid gap-3 lg:grid-cols-2">
-            <section className="rounded-sm border border-border bg-panel-raised p-4">
+            <section className="rounded-lg border border-border bg-panel-raised p-4">
               <h3 className="label-caps mb-2 text-gold">Appointment status</h3>
               {leadState.appointment ? (
-                <div className="rounded-sm border border-live/40 bg-live/8 p-3">
+                <div className="rounded-lg border border-live/40 bg-live/8 p-3">
                   <div className="font-display text-[16px] text-foreground">
                     {leadState.appointment.dateLabel}
                   </div>
@@ -194,7 +194,7 @@ export function CenterWorkspace() {
                 Schedule Appointment
               </ToolButton>
             </section>
-            <section className="rounded-sm border border-border bg-panel-raised p-4">
+            <section className="rounded-lg border border-border bg-panel-raised p-4">
               <h3 className="label-caps mb-2 text-gold">Booking checklist</h3>
               <ul className="space-y-1.5 text-[12.5px] text-muted-foreground">
                 <li>· Confirm homeowner is a decision maker</li>
@@ -223,7 +223,7 @@ export function CenterWorkspace() {
           />
         </TabsContent>
 
-        <TabsContent value="Timeline" className="m-0 min-h-0 flex-1 overflow-y-auto p-3">
+        <TabsContent value="Timeline" className="m-0 min-h-0 flex-1 overflow-y-auto p-4">
           <TimelineList expanded />
         </TabsContent>
       </Tabs>
@@ -244,7 +244,7 @@ function ComingSoonWorkspace({
 }) {
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center p-6">
-      <div className="max-w-md rounded-sm border border-border bg-panel-raised p-6 text-center">
+      <div className="max-w-md rounded-lg border border-border bg-panel-raised p-6 text-center">
         <div className="label-caps text-gold">Coming soon</div>
         <h3 className="mt-2 font-display text-xl text-foreground">{title}</h3>
         <p className="mt-2 text-[12.5px] leading-relaxed text-muted-foreground">{body}</p>

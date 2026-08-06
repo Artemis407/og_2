@@ -55,7 +55,7 @@ export function RightRail() {
         />
         <div className="p-3">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-sm border border-gold/30 bg-gold/10 font-instrument text-[13px] text-gold">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-gold/30 bg-gold/10 font-instrument text-[13px] text-gold">
               {lead.name
                 .split(" ")
                 .map((p) => p[0])
@@ -82,7 +82,7 @@ export function RightRail() {
             {lead.tags.map((t) => (
               <span
                 key={t}
-                className="rounded-sm border border-border bg-panel-raised px-1.5 py-0.5 font-instrument text-[9px] uppercase tracking-[0.1em] text-muted-foreground"
+                className="rounded-lg border border-border bg-panel-raised px-1.5 py-0.5 font-instrument text-[9px] uppercase tracking-[0.1em] text-muted-foreground"
               >
                 {t}
               </span>
@@ -159,7 +159,7 @@ export function RightRail() {
         <PanelHeader title="Appointment" />
         <div className="p-3">
           {leadState.appointment ? (
-            <div className="rounded-sm border border-live/40 bg-live/8 p-2.5">
+            <div className="rounded-lg border border-live/40 bg-live/8 p-2.5">
               <div className="label-caps text-live">Scheduled</div>
               <div className="mt-1 text-[13px] text-foreground">
                 {leadState.appointment.dateLabel}
@@ -199,7 +199,7 @@ export function RightRail() {
             <button
               type="button"
               onClick={() => setNotesOpen(true)}
-              className="font-instrument text-[10px] uppercase tracking-[0.12em] text-gold hover:underline"
+              className="font-instrument text-[10px] uppercase tracking-[0.07em] text-gold hover:underline"
             >
               View All Notes
             </button>
@@ -215,7 +215,7 @@ export function RightRail() {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="Add a note…"
-              className="flex-1 rounded-sm border border-border bg-panel-raised px-2 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex-1 rounded-lg border border-border bg-panel-raised px-2 py-1.5 text-[12px] text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <ToolButton
               tone="gold"
@@ -235,14 +235,14 @@ export function RightRail() {
               <li className="text-[12px] text-muted-foreground">No notes yet for this lead.</li>
             ) : (
               leadState.notes.slice(0, 4).map((n) => (
-                <li key={n.id} className="rounded-sm border border-border bg-panel-raised p-2">
+                <li key={n.id} className="rounded-lg border border-border bg-panel-raised p-2">
                   {editingId === n.id ? (
                     <div className="space-y-1.5">
                       <textarea
                         value={editDraft}
                         onChange={(e) => setEditDraft(e.target.value)}
                         rows={3}
-                        className="w-full rounded-sm border border-border bg-panel px-2 py-1.5 text-[12px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="w-full rounded-lg border border-border bg-panel px-2 py-1.5 text-[12px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       />
                       <div className="flex gap-1.5">
                         <ToolButton
@@ -302,7 +302,7 @@ export function RightRail() {
             <SheetDescription>{lead.address}</SheetDescription>
           </SheetHeader>
           <div className="space-y-3 overflow-y-auto p-5">
-            <section className="rounded-sm border border-border bg-panel-raised p-3">
+            <section className="rounded-lg border border-border bg-panel-raised p-3">
               <h3 className="label-caps mb-1.5 text-gold">Contact</h3>
               <dl>
                 <MetaRow label="Primary" value={lead.phone} />
@@ -311,7 +311,7 @@ export function RightRail() {
                 <MetaRow label="Timezone" value={lead.timezone} />
               </dl>
             </section>
-            <section className="rounded-sm border border-border bg-panel-raised p-3">
+            <section className="rounded-lg border border-border bg-panel-raised p-3">
               <h3 className="label-caps mb-1.5 text-gold">Lead record</h3>
               <dl>
                 <MetaRow label="List" value={lead.list} />
@@ -324,7 +324,7 @@ export function RightRail() {
                 <MetaRow label="Disposition" value={leadState.disposition ?? "—"} />
               </dl>
             </section>
-            <section className="rounded-sm border border-border bg-panel-raised p-3">
+            <section className="rounded-lg border border-border bg-panel-raised p-3">
               <h3 className="label-caps mb-1.5 text-gold">Property</h3>
               <dl>
                 <MetaRow label="Lot size" value={lead.property.lotSize} />
@@ -369,7 +369,7 @@ export function RightRail() {
               <li className="text-[12.5px] text-muted-foreground">No notes recorded.</li>
             ) : (
               leadState.notes.map((n) => (
-                <li key={n.id} className="rounded-sm border border-border bg-panel-raised p-3">
+                <li key={n.id} className="rounded-lg border border-border bg-panel-raised p-3">
                   <p className="text-[13px] leading-relaxed text-foreground">{n.body}</p>
                   <div className="mt-1.5 flex items-center justify-between">
                     <span className="label-caps">
@@ -378,7 +378,7 @@ export function RightRail() {
                     <button
                       type="button"
                       onClick={() => deleteNote(n.id)}
-                      className="font-instrument text-[10px] uppercase tracking-[0.12em] text-destructive hover:underline"
+                      className="font-instrument text-[10px] uppercase tracking-[0.07em] text-destructive hover:underline"
                     >
                       Delete
                     </button>

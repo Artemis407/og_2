@@ -95,7 +95,7 @@ export function MetaRow({ label, value }: { label: string; value: ReactNode }) {
 
 export function DemoTag({ children = "Demo data" }: { children?: ReactNode }) {
   return (
-    <span className="rounded-sm border border-border px-1.5 py-0.5 font-instrument text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+    <span className="rounded-lg border border-border px-1.5 py-0.5 font-instrument text-[9px] uppercase tracking-[0.08em] text-muted-foreground">
       {children}
     </span>
   );

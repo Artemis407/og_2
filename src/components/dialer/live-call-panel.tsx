@@ -69,13 +69,13 @@ export function LiveCallPanel() {
         }
       />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
-        <div className="rounded-sm border border-border bg-panel-raised p-2.5">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+        <div className="rounded-lg border border-border bg-panel-raised p-2.5">
           <div className="flex items-center justify-between">
             <span className="label-caps">Recording</span>
             <span
               className={cn(
-                "font-instrument text-[10px] uppercase tracking-[0.14em]",
+                "font-instrument text-[10px] uppercase tracking-[0.08em]",
                 recording ? "text-live" : "text-muted-foreground",
               )}
             >
@@ -89,7 +89,7 @@ export function LiveCallPanel() {
           type="button"
           onClick={startDialing}
           disabled={live || callStatus === "dialing"}
-          className="flex items-center justify-center gap-2 rounded-sm border border-gold/50 bg-gold/15 py-2.5 font-instrument text-[11px] uppercase tracking-[0.14em] text-gold transition-colors hover:bg-gold/25 disabled:cursor-not-allowed disabled:opacity-40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex items-center justify-center gap-2 rounded-lg border border-gold/50 bg-gold/15 py-2.5 font-instrument text-[11px] uppercase tracking-[0.08em] text-gold transition-colors hover:bg-gold/25 disabled:cursor-not-allowed disabled:opacity-40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <PhoneCall className="size-4" />
           {callStatus === "dialing" ? "Dialing…" : "Start Dialing"}
@@ -99,7 +99,7 @@ export function LiveCallPanel() {
           type="button"
           onClick={endCall}
           disabled={callStatus === "idle" || callStatus === "ended"}
-          className="flex items-center justify-center gap-2 rounded-sm border border-destructive/55 bg-destructive/12 py-2.5 font-instrument text-[11px] uppercase tracking-[0.14em] text-destructive transition-colors hover:bg-destructive/22 disabled:cursor-not-allowed disabled:opacity-40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex items-center justify-center gap-2 rounded-lg border border-destructive/55 bg-destructive/12 py-2.5 font-instrument text-[11px] uppercase tracking-[0.08em] text-destructive transition-colors hover:bg-destructive/22 disabled:cursor-not-allowed disabled:opacity-40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <PhoneOff className="size-4" />
           End Call
@@ -129,7 +129,7 @@ export function LiveCallPanel() {
           <div className="mb-2 flex items-center justify-between">
             <span className="label-caps">Disposition</span>
             {leadState.disposition ? (
-              <span className="font-instrument text-[10px] uppercase tracking-[0.12em] text-live">
+              <span className="font-instrument text-[10px] uppercase tracking-[0.07em] text-live">
                 Saved
               </span>
             ) : null}
@@ -145,7 +145,7 @@ export function LiveCallPanel() {
                   aria-pressed={selected}
                   onClick={() => selectDisposition(d)}
                   className={cn(
-                    "flex items-center justify-between rounded-sm border px-2.5 py-1.5 text-left text-[11.5px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-[11.5px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     selected
                       ? destructive
                         ? "border-destructive/60 bg-destructive/12 text-destructive"
@@ -170,7 +170,7 @@ export function LiveCallPanel() {
             <DialogDescription>Tones are simulated in this prototype.</DialogDescription>
           </DialogHeader>
           <div
-            className="rounded-sm border border-border bg-panel-raised px-3 py-2 font-instrument text-[15px] tabular-nums text-gold"
+            className="rounded-lg border border-border bg-panel-raised px-3 py-2 font-instrument text-[15px] tabular-nums text-gold"
             aria-live="polite"
           >
             {digits || "—"}
@@ -181,7 +181,7 @@ export function LiveCallPanel() {
                 key={k}
                 type="button"
                 onClick={() => setDigits((d) => (d + k).slice(0, 18))}
-                className="rounded-sm border border-border bg-panel-raised py-2.5 font-instrument text-[14px] text-foreground transition-colors hover:border-gold/50 hover:text-gold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="rounded-lg border border-border bg-panel-raised py-2.5 font-instrument text-[14px] text-foreground transition-colors hover:border-gold/50 hover:text-gold outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {k}
               </button>
@@ -243,7 +243,7 @@ export function LiveCallPanel() {
                 key={d}
                 type="button"
                 onClick={() => selectDisposition(d)}
-                className="rounded-sm border border-border bg-panel-raised px-3 py-2.5 text-left text-[12.5px] text-foreground transition-colors hover:border-gold/50 hover:text-gold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="rounded-lg border border-border bg-panel-raised px-3 py-2.5 text-left text-[12.5px] text-foreground transition-colors hover:border-gold/50 hover:text-gold outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {d}
               </button>
@@ -300,7 +300,7 @@ function ChooserDialog({
                 aria-checked={selected === o.id}
                 onClick={() => setSelected(o.id)}
                 className={cn(
-                  "flex w-full items-center justify-between rounded-sm border px-3 py-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   selected === o.id
                     ? "border-gold/60 bg-gold/10"
                     : "border-border bg-panel-raised hover:border-gold/35",
