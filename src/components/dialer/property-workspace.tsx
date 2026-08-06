@@ -1,18 +1,24 @@
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Crosshair,
   ExternalLink,
+  Eye,
   Layers,
   Maximize2,
+  MapPinned,
   Minus,
   Plus,
-  Search,
   ImagePlus,
 } from "lucide-react";
 
 import { FULL_REPORT } from "@/lib/dialer/data";
 import { useDialer } from "@/lib/dialer/store";
+import { geocodeAddress, hasGoogleMaps } from "@/lib/dialer/google-maps";
 import { DemoTag, MetaRow, ToolButton } from "./primitives";
+import { AddressAutocomplete } from "./address-autocomplete";
+import { PropertyMap, type MapHandle } from "./property-map";
+import { StreetViewPanel } from "./street-view-panel";
+import { PropertyIntelligenceCard } from "./property-intelligence-card";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,101 +33,79 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-const MAPS_KEY = import.meta.env["VITE_GOOGLE_MAPS_API_KEY"] as string | undefined;
-
-export function AddressSearch({
-  value,
-  onSubmit,
-  className,
-}: {
-  value: string;
-  onSubmit: (q: string) => void;
-  className?: string;
-}) {
-  const [text, setText] = useState(value);
-  return (
-    <form
-      className={cn("flex items-center gap-2", className)}
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (text.trim()) onSubmit(text.trim());
-      }}
-    >
-      <label className="sr-only" htmlFor="address-search">
-        Search address
-      </label>
-      <div className="relative flex-1">
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-        <input
-          id="address-search"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Search an address…"
-          className="w-full rounded-lg border border-border bg-panel-raised py-1.5 pl-8 pr-2 text-[12px] text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-      </div>
-      <ToolButton>
-        <span className="sr-only">Search</span>
-        Locate
-      </ToolButton>
-    </form>
-  );
-}
+const FALLBACK_CENTER = { lat: 33.4484, lng: -112.074 };
 
 export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "street" }) {
-  const { lead } = useDialer();
-  const [query, setQuery] = useState(lead.addressQuery);
+  const { lead, selectedProperty, propertyIntel, selectProperty } = useDialer();
   const [zoom, setZoom] = useState(19);
   const [satellite, setSatellite] = useState(true);
-  const [viewId, setViewId] = useState("satellite");
   const [labels, setLabels] = useState(true);
   const [parcelLayer, setParcelLayer] = useState(false);
+  const [street, setStreet] = useState(mode === "street");
   const [reportOpen, setReportOpen] = useState(false);
   const [addViewOpen, setAddViewOpen] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
+  const mapHandle = useRef<MapHandle | null>(null);
 
-  const activeView = lead.views.find((v) => v.id === viewId) ?? lead.views[0]!;
-  const showMap = viewId === "satellite" || viewId === "parcel";
+  useEffect(() => {
+    setStreet(mode === "street");
+  }, [mode]);
 
-  const embedSrc = useMemo(() => {
-    if (!MAPS_KEY) return null;
-    const base =
-      mode === "street"
-        ? "https://www.google.com/maps/embed/v1/streetview"
-        : "https://www.google.com/maps/embed/v1/place";
-    const params = new URLSearchParams({ key: MAPS_KEY });
-    if (mode === "street") {
-      params.set("location", query);
-    } else {
-      params.set("q", query);
-      params.set("zoom", String(zoom));
-      params.set("maptype", satellite ? "satellite" : "roadmap");
-    }
-    return `${base}?${params.toString()}`;
-  }, [mode, query, zoom, satellite]);
+  /* Resolve the lead's stored address to coordinates the first time. */
+  useEffect(() => {
+    if (selectedProperty || !hasGoogleMaps()) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const geo = await geocodeAddress(lead.addressQuery);
+        if (!cancelled && geo) selectProperty(geo);
+      } catch {
+        /* fallback placeholder stays visible */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [lead.addressQuery, selectedProperty, selectProperty]);
 
-  const zoomScale = 1 + (zoom - 19) * 0.12;
+  const center = selectedProperty
+    ? { lat: selectedProperty.lat, lng: selectedProperty.lng }
+    : FALLBACK_CENTER;
+
+  const recenter = useCallback(() => {
+    setZoom(19);
+    mapHandle.current?.panTo(center.lat, center.lng, 19);
+  }, [center.lat, center.lng]);
+
+  const view = useMemo(
+    () => lead.views.find((v) => v.id === "satellite") ?? lead.views[0]!,
+    [lead.views],
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 p-2.5">
       <div className="flex flex-wrap items-center gap-2">
-        <AddressSearch value={query} onSubmit={setQuery} className="min-w-[260px] flex-1" />
+        <AddressAutocomplete
+          value={selectedProperty?.formattedAddress ?? lead.addressQuery}
+          onSelect={(p) => {
+            selectProperty(p);
+            setStreet(false);
+            setSatellite(true);
+            setZoom(20);
+            mapHandle.current?.panTo(p.lat, p.lng, 20);
+          }}
+          className="min-w-[280px] flex-1"
+        />
         <div className="flex items-center gap-1.5">
           <ToolButton onClick={() => setZoom((z) => Math.min(21, z + 1))} title="Zoom in">
             <Plus className="size-3.5" />
             <span className="sr-only">Zoom in</span>
           </ToolButton>
-          <ToolButton onClick={() => setZoom((z) => Math.max(16, z - 1))} title="Zoom out">
+          <ToolButton onClick={() => setZoom((z) => Math.max(4, z - 1))} title="Zoom out">
             <Minus className="size-3.5" />
             <span className="sr-only">Zoom out</span>
           </ToolButton>
-          <ToolButton
-            onClick={() => {
-              setZoom(19);
-              setQuery(lead.addressQuery);
-            }}
-            title="Recenter"
-          >
+          <ToolButton onClick={recenter} title="Recenter">
             <Crosshair className="size-3.5" /> Recenter
           </ToolButton>
           <Popover>
@@ -136,18 +120,29 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
             <PopoverContent className="w-56 border-border bg-popover" align="end">
               <div className="label-caps mb-2">Map layers</div>
               <div className="space-y-2.5">
-                <LayerToggle label="Street labels" checked={labels} onChange={setLabels} />
-                <LayerToggle label="Parcel outline" checked={parcelLayer} onChange={setParcelLayer} />
+                <LayerToggle label="Address label" checked={labels} onChange={setLabels} />
+                <LayerToggle
+                  label="Parcel outline (demo)"
+                  checked={parcelLayer}
+                  onChange={setParcelLayer}
+                />
                 <LayerToggle label="Satellite imagery" checked={satellite} onChange={setSatellite} />
               </div>
             </PopoverContent>
           </Popover>
           <ToolButton
-            onClick={() => setSatellite((s) => !s)}
-            active={satellite}
-            ariaPressed={satellite}
+            onClick={() => {
+              setStreet(false);
+              setSatellite((s) => !s);
+            }}
+            active={satellite && !street}
+            ariaPressed={satellite && !street}
           >
             {satellite ? "Satellite" : "Map"}
+          </ToolButton>
+          <ToolButton onClick={() => setStreet((s) => !s)} active={street} ariaPressed={street}>
+            {street ? <MapPinned className="size-3.5" /> : <Eye className="size-3.5" />}
+            {street ? "Map" : "Street View"}
           </ToolButton>
           <ToolButton
             onClick={() => {
@@ -171,27 +166,55 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
         ref={frameRef}
         className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-black shadow-float ring-1 ring-inset ring-white/[0.04]"
       >
-        {showMap && embedSrc ? (
-          <iframe
-            title={`${mode === "street" ? "Street view" : "Satellite view"} of ${query}`}
-            src={embedSrc}
-            className="size-full border-0"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+        {hasGoogleMaps() ? (
+          street ? (
+            <StreetViewPanel
+              lat={center.lat}
+              lng={center.lng}
+              label={lead.address}
+              onBackToSatellite={() => {
+                setStreet(false);
+                setSatellite(true);
+              }}
+            />
+          ) : (
+            <PropertyMap
+              lat={center.lat}
+              lng={center.lng}
+              zoom={zoom}
+              satellite={satellite}
+              label={lead.address}
+              onZoomChange={setZoom}
+              onReady={(h) => {
+                mapHandle.current = h;
+              }}
+            />
+          )
         ) : (
-          <img
-            src={activeView.src}
-            alt={`${activeView.label} view of ${lead.address}`}
-            width={1280}
-            height={960}
-            loading="lazy"
-            className="size-full object-cover transition-transform duration-500"
-            style={{ transform: `scale(${Math.max(1, zoomScale)})`, filter: satellite ? "none" : "grayscale(0.4) contrast(1.05)" }}
-          />
+          <>
+            <img
+              src={view.src}
+              alt={`${view.label} view of ${lead.address}`}
+              width={1280}
+              height={960}
+              loading="lazy"
+              className="size-full object-cover"
+              style={{ filter: satellite ? "none" : "grayscale(0.4) contrast(1.05)" }}
+            />
+            <div className="absolute inset-x-0 top-0 flex flex-col items-center gap-1 bg-gradient-to-b from-black/85 to-transparent px-4 pb-10 pt-4 text-center">
+              <p className="font-display text-[14px] text-foreground">
+                Google Maps connection required
+              </p>
+              <p className="max-w-md text-[11.5px] leading-[1.6] text-muted-foreground">
+                Developer setup: add <code className="text-gold">VITE_GOOGLE_MAPS_API_KEY</code> to
+                your environment (see <code className="text-gold">.env.example</code>) and enable
+                Maps JavaScript, Places, and Geocoding APIs for a domain-restricted key.
+              </p>
+            </div>
+          </>
         )}
 
-        {parcelLayer ? (
+        {parcelLayer && !street ? (
           <div
             className="pointer-events-none absolute inset-[16%] rounded-lg border-2 border-dashed border-gold/70"
             aria-hidden="true"
@@ -199,78 +222,17 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
         ) : null}
 
         {labels ? (
-          <div className="pointer-events-none absolute left-3 top-3 rounded-lg border border-border bg-background/80 px-2 py-1 font-instrument text-[10px] uppercase tracking-[0.07em] text-foreground backdrop-blur">
-            {activeView.label} · {query}
+          <div className="pointer-events-none absolute left-3 top-3 max-w-[60%] truncate rounded-lg border border-border bg-background/80 px-2 py-1 font-instrument text-[10px] uppercase tracking-[0.07em] text-foreground backdrop-blur">
+            {street ? "Street View" : satellite ? "Satellite" : "Map"} ·{" "}
+            {selectedProperty?.formattedAddress ?? lead.address}
           </div>
         ) : null}
 
-        {!MAPS_KEY && showMap ? (
-          <div className="pointer-events-none absolute right-3 top-3 rounded-lg border border-border bg-background/85 px-2 py-1 font-instrument text-[9px] uppercase tracking-[0.08em] text-muted-foreground backdrop-blur">
-            Mock imagery · add VITE_GOOGLE_MAPS_API_KEY for live maps
-          </div>
-        ) : null}
-
-        {/* Property intelligence overlay */}
-        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/75 to-transparent" aria-hidden="true" />
-
-        <div className="absolute bottom-4 left-4 right-4 rounded-xl border border-white/[0.07] bg-background/75 p-4 shadow-float backdrop-blur-xl">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="label-caps text-gold">Property Intelligence</span>
-              <DemoTag />
-            </div>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setReportOpen(true)}
-              className="press h-8 rounded-lg border-gold/40 bg-gold/12 px-3 font-instrument text-[10px] uppercase tracking-[0.07em] text-gold shadow-raised hover:border-gold/60 hover:bg-gold/20 active:scale-[0.985]"
-            >
-              View Full Report
-            </Button>
-          </div>
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-2 md:grid-cols-3 xl:grid-cols-6">
-            <IntelItem label="Lot Size" value={lead.property.lotSize} />
-            <IntelItem label="Living Area" value={lead.property.livingArea} />
-            <IntelItem label="Year Built" value={lead.property.yearBuilt} />
-            <IntelItem label="Roof Type" value={lead.property.roofType} />
-            <IntelItem label="HOA" value={lead.property.hoa} />
-            <IntelItem label="Est. Value" value={lead.property.estimatedValue} />
-          </dl>
-        </div>
-      </div>
-
-      {/* Thumbnail strip */}
-      <div className="flex shrink-0 gap-2 overflow-x-auto pb-0.5" role="tablist" aria-label="Property views">
-        {lead.views.map((v) => (
-          <button
-            key={v.id}
-            type="button"
-            role="tab"
-            aria-selected={viewId === v.id}
-            onClick={() => setViewId(v.id)}
-            className={cn(
-              "group shrink-0 overflow-hidden rounded-lg border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              viewId === v.id ? "border-gold/70" : "border-border hover:border-gold/40",
-            )}
-          >
-            <img
-              src={v.src}
-              alt=""
-              width={1280}
-              height={960}
-              loading="lazy"
-              className="h-12 w-20 object-cover opacity-80 group-hover:opacity-100"
-            />
-            <span
-              className={cn(
-                "block px-1.5 py-1 font-instrument text-[9px] uppercase tracking-[0.1em]",
-                viewId === v.id ? "text-gold" : "text-muted-foreground",
-              )}
-            >
-              {v.label}
-            </span>
-          </button>
-        ))}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/75 to-transparent"
+          aria-hidden="true"
+        />
+        <PropertyIntelligenceCard intel={propertyIntel} onOpenReport={() => setReportOpen(true)} />
       </div>
 
       <FullReportDialog open={reportOpen} onClose={() => setReportOpen(false)} />
@@ -329,21 +291,29 @@ function LayerToggle({
   );
 }
 
-function IntelItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="label-caps">{label}</dt>
-      <dd className="mt-0.5 truncate font-display text-[14px] font-medium tracking-[-0.01em] text-foreground">
-        {value}
-      </dd>
-    </div>
-  );
-}
-
 export function FullReportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { lead } = useDialer();
+  const { lead, propertyIntel, selectedProperty } = useDialer();
   const sections: [string, [string, string][]][] = [
-    ["Property overview", FULL_REPORT.overview as [string, string][]],
+    [
+      "Property overview",
+      [
+        ["Lot size", propertyIntel.lotSize],
+        ["Living area", propertyIntel.livingArea],
+        ["Year built", propertyIntel.yearBuilt],
+        ["Roof type", propertyIntel.roofType],
+        ["HOA", propertyIntel.hoa],
+        ["Estimated value", propertyIntel.estimatedValue],
+        ["Parcel number", propertyIntel.parcelNumber],
+        ["Solar suitability", propertyIntel.solarSuitability],
+        ["Pool visible", propertyIntel.poolVisible],
+        [
+          "Coordinates",
+          selectedProperty
+            ? `${selectedProperty.lat.toFixed(5)}, ${selectedProperty.lng.toFixed(5)}`
+            : "—",
+        ],
+      ],
+    ],
     ["Ownership", FULL_REPORT.ownership as [string, string][]],
     ["Parcel", FULL_REPORT.parcel as [string, string][]],
     ["Roof", FULL_REPORT.roof as [string, string][]],
@@ -360,13 +330,16 @@ export function FullReportDialog({ open, onClose }: { open: boolean; onClose: ()
             <span className="label-caps text-gold">Property report</span>
             <DemoTag>Prototype values — demo data</DemoTag>
           </div>
-          <DialogTitle className="font-display text-xl">{lead.address}</DialogTitle>
+          <DialogTitle className="font-display text-xl">
+            {selectedProperty?.formattedAddress ?? lead.address}
+          </DialogTitle>
           <DialogDescription>
-            Aggregated imagery, parcel, and public-record intelligence for the active lead.
+            Parcel, ownership, and valuation fields are simulated and awaiting a dedicated
+            property-data provider. Google Maps supplies imagery and geocoding only.
           </DialogDescription>
         </DialogHeader>
         <ScrollArea className="max-h-[58vh] pr-3">
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className={cn("grid gap-3 md:grid-cols-2")}>
             {sections.map(([title, rows]) => (
               <section key={title} className="rounded-lg border border-border bg-panel-raised p-3">
                 <h3 className="label-caps mb-1.5 text-gold">{title}</h3>
