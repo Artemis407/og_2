@@ -68,7 +68,23 @@ export const refreshVicidialCampaigns = createServerFn({ method: "POST" }).handl
   },
 );
 
+/**
+ * Stage 4 — establish the real VICIdial live-agent session for a selected
+ * campaign. Never runs without a permitted active campaign.
+ */
+export const establishVicidialLiveSession = createServerFn({ method: "POST" })
+  .inputValidator((input: { campaignId: string }) => ({
+    campaignId: String(input?.campaignId ?? "").slice(0, 100),
+  }))
+  .handler(async ({ data }): Promise<VicidialLiveSessionResult> => {
+    const { establishVicidialLiveAgentSession } = await import(
+      "@/server/vicidial/live-session.server"
+    );
+    return establishVicidialLiveAgentSession(data);
+  });
+
 export const getVicidialCockpitBootstrap = createServerFn({ method: "GET" }).handler(
+
   async (): Promise<VicidialCockpitBootstrap> => {
     const { getCockpitBootstrap } = await import("@/server/vicidial/agent-session.server");
     return getCockpitBootstrap();
