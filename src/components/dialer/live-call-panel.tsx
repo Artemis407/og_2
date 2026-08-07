@@ -53,7 +53,14 @@ export function SidebarCallControls({ railCollapsed }: { railCollapsed: boolean 
     lead,
     dispositionPromptOpen,
     setDispositionPromptOpen,
+    hasLead,
+    demoDataEnabled,
   } = useDialer();
+
+  /* Transfer/participant directories are not wired to VICIdial yet — the
+     production cockpit therefore offers no fabricated roster. */
+  const transferTargets = demoDataEnabled ? TRANSFER_TARGETS : [];
+  const participants = demoDataEnabled ? PARTICIPANTS : [];
 
   const [drawerCollapsed, toggleDrawer] = usePanelCollapse("callcontrols");
   const [keypadOpen, setKeypadOpen] = useState(false);
@@ -115,7 +122,7 @@ export function SidebarCallControls({ railCollapsed }: { railCollapsed: boolean 
         onOpenChange={setTransferOpen}
         title="Transfer Call"
         description="Select an agent or department for a warm transfer."
-        options={TRANSFER_TARGETS}
+        options={transferTargets}
         actionLabel="Transfer"
         onConfirm={(label) => transferCall(label)}
       />
@@ -125,7 +132,7 @@ export function SidebarCallControls({ railCollapsed }: { railCollapsed: boolean 
         onOpenChange={setAddOpen}
         title="Add Participant"
         description="Bring another party onto the active call."
-        options={PARTICIPANTS}
+        options={participants}
         actionLabel="Add to call"
         onConfirm={(label) => addCall(label)}
       />
@@ -136,7 +143,8 @@ export function SidebarCallControls({ railCollapsed }: { railCollapsed: boolean 
           <DialogHeader>
             <DialogTitle className="font-display text-xl">Disposition this call</DialogTitle>
             <DialogDescription>
-              {lead.name} · {formatDuration(seconds)} · recording saved
+              {hasLead ? `${lead.name} · ` : "No lead loaded · "}
+              {formatDuration(seconds)}
             </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-2">
@@ -332,8 +340,8 @@ function ChooserDialog({
   actionLabel: string;
   onConfirm: (label: string) => void;
 }) {
-  const [selected, setSelected] = useState(options[0]!.id);
-  const current = options.find((o) => o.id === selected)!;
+  const [selected, setSelected] = useState(options[0]?.id ?? "");
+  const current = options.find((o) => o.id === selected) ?? null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -342,6 +350,12 @@ function ChooserDialog({
           <DialogTitle className="font-display text-lg">{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        {options.length === 0 ? (
+          <p className="rounded-lg border border-border bg-panel-raised px-3 py-3 text-[12.5px] leading-relaxed text-muted-foreground">
+            No live data available yet — the agent and department directory is not connected to
+            VICIdial.
+          </p>
+        ) : null}
         <ul className="grid gap-1.5" role="radiogroup" aria-label={title}>
           {options.map((o) => (
             <li key={o.id}>

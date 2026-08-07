@@ -19,6 +19,7 @@ export function StatusBar() {
     onHold,
     appointmentsToday,
     openComingSoon,
+    hasLead,
   } = useDialer();
   const [apptOpen, setApptOpen] = useState(false);
 
@@ -49,9 +50,12 @@ export function StatusBar() {
       <dl className="hidden shrink-0 items-center gap-3.5 border-l border-border pl-4 xl:flex">
         <Metric label="Lines" value={`${connected ? lines : 0}/${lines}`} />
         <Metric label="Calls" value={String(callsToday)} />
-        <Metric label="Rank" value={lead.rank} />
-        <Metric label="Attempt" value={`#${lead.attempt}`} />
-        <Metric label="Last" value={lead.lastContact.split(" · ")[0] ?? lead.lastContact} />
+        <Metric label="Rank" value={hasLead ? lead.rank : "—"} />
+        <Metric label="Attempt" value={hasLead ? `#${lead.attempt}` : "—"} />
+        <Metric
+          label="Last"
+          value={hasLead ? (lead.lastContact.split(" · ")[0] ?? lead.lastContact) : "—"}
+        />
       </dl>
 
       <div className="hidden min-w-0 flex-1 items-center justify-center gap-3 2xl:flex">

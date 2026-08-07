@@ -16,9 +16,9 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 export function AiSummaryPanel() {
-  const { aiSummary, demoMode, setDemoMode, isLive, leadState } = useDialer();
+  const { aiSummary, demoMode, setDemoMode, isLive, leadState, demoDataEnabled } = useDialer();
   const [open, setOpen] = useState(false);
-  const live = demoMode === "live";
+  const live = demoDataEnabled && demoMode === "live";
 
   return (
     <CollapsiblePanel
@@ -29,13 +29,15 @@ export function AiSummaryPanel() {
       right={
         <span className="flex items-center gap-1.5">
           <LiveBadge active={isLive} />
-          <button
-            type="button"
-            onClick={() => setDemoMode(live ? "neutral" : "live")}
-            className="text-[10.5px] font-medium text-gold/90 hover:text-gold"
-          >
-            {live ? "Neutral" : "Live Example"}
-          </button>
+          {demoDataEnabled ? (
+            <button
+              type="button"
+              onClick={() => setDemoMode(live ? "neutral" : "live")}
+              className="text-[10.5px] font-medium text-gold/90 hover:text-gold"
+            >
+              {live ? "Neutral" : "Live Example"}
+            </button>
+          ) : null}
         </span>
       }
     >
@@ -43,8 +45,8 @@ export function AiSummaryPanel() {
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {!live ? (
           <p className="text-[12px] leading-relaxed text-muted-foreground">
-            No summary yet. Once the conversation begins, sentiment, interests, objections, and the
-            recommended next step will be generated here.
+            No call summary available yet. Sentiment, interests, objections, and next-step
+            generation require a live VICIdial call; AI summarisation is not connected yet.
           </p>
         ) : (
           <dl className="space-y-1">

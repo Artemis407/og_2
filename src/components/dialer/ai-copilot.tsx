@@ -8,10 +8,12 @@ import { LiveBadge } from "./timeline-panel";
 import { cn } from "@/lib/utils";
 
 export function AiCopilotPanel() {
-  const { demoMode, setDemoMode, isLive, insertResponse, openComingSoon } = useDialer();
+  const { demoMode, setDemoMode, isLive, insertResponse, openComingSoon, demoDataEnabled } =
+    useDialer();
   const [audio, setAudio] = useState(true);
   const [expanded, setExpanded] = useState(false);
-  const live = demoMode === "live";
+  /* Example suggestions exist only in an opted-in development build. */
+  const live = demoDataEnabled && demoMode === "live";
 
   return (
     <CollapsiblePanel
@@ -22,13 +24,15 @@ export function AiCopilotPanel() {
       right={
         <span className="flex items-center gap-1.5">
           <LiveBadge active={isLive} />
-          <button
-            type="button"
-            onClick={() => setDemoMode(live ? "neutral" : "live")}
-            className="text-[10.5px] font-medium text-gold/90 hover:text-gold"
-          >
-            {live ? "Neutral" : "Live Example"}
-          </button>
+          {demoDataEnabled ? (
+            <button
+              type="button"
+              onClick={() => setDemoMode(live ? "neutral" : "live")}
+              className="text-[10.5px] font-medium text-gold/90 hover:text-gold"
+            >
+              {live ? "Neutral" : "Live Example"}
+            </button>
+          ) : null}
         </span>
       }
     >
@@ -42,8 +46,9 @@ export function AiCopilotPanel() {
               <Sparkles className="relative size-4" />
             </span>
             <p className="text-[13px] leading-[1.65] text-muted-foreground">
-              AI Copilot is listening. Suggestions will appear when a customer question or objection
-              is detected.
+              {isLive
+                ? "Waiting for the first customer question or objection…"
+                : "No active call. AI Copilot suggestions require a live VICIdial call — real-time conversation intelligence is not connected yet."}
             </p>
           </div>
         ) : (
