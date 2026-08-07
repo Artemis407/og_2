@@ -665,20 +665,32 @@ export async function queueAgentLoginOriginate(input: {
   return { manId: result.insertId, uniqueId };
 }
 
-/** Native VICIdial writes a user dial log row before queuing the originate. */
+/**
+ * Native VICIdial writes a user dial log row before queuing the originate.
+ * The live schema only has: caller_code, user, call_date, call_type, notes.
+ */
+export const USER_DIAL_LOG_COLUMNS = [
+  "caller_code",
+  "user",
+  "call_date",
+  "call_type",
+  "notes",
+] as const;
+
+export const INSERT_USER_DIAL_LOG_SQL = `INSERT INTO vicidial_user_dial_log
+       (caller_code, user, call_date, call_type, notes)
+     VALUES (?, ?, NOW(), 'APL', ?)`;
+
 export async function insertUserDialLog(input: {
   user: string;
-  campaignId: string;
   callerCode: string;
-  phoneNumber: string;
+  confExten: string;
+  loginContext: string;
+  sipDial: string;
   tx: VicidialTx;
 }): Promise<void> {
-  await input.tx.execute(
-    `INSERT INTO vicidial_user_dial_log
-       (caller_code, dial_time, user, campaign_id, phone_number)
-     VALUES (?, NOW(), ?, ?, ?)`,
-    [input.callerCode, input.user, input.campaignId, input.phoneNumber],
-  );
+  const notes = `${input.confExten} ${input.loginContext} ${input.sipDial}`.slice(0, 100);
+  await input.tx.execute(INSERT_USER_DIAL_LOG_SQL, [input.callerCode, input.user, notes]);
 }
 
 /* ------------------------------- Live agents ------------------------------- */

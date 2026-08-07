@@ -141,11 +141,14 @@ export async function establishVicidialLiveAgentSession(input: {
       const callerId = buildLoginCallerId(sipUser);
 
       // Native writes the user dial log before queuing the originate.
+      const dialProtocol =
+        (phoneStage.phone.protocol ?? "SIP").toUpperCase() === "IAX2" ? "IAX2" : "SIP";
       await insertUserDialLog({
         user: profile.user,
-        campaignId,
         callerCode: callerId,
-        phoneNumber: extension,
+        confExten,
+        loginContext: loginContext(),
+        sipDial: `TEMP${dialProtocol}/${sipUser}-DiaL`,
         tx,
       });
 
