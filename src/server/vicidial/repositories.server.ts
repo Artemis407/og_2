@@ -854,7 +854,6 @@ export async function insertLiveAgent(input: {
   return result.insertId;
 }
 
-
 /** Binds the freshly created agent-log id onto the live-agent row. */
 export async function attachAgentLogId(input: {
   liveAgentId: number;
