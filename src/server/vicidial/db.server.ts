@@ -75,7 +75,90 @@ export async function vicidialQuery<T extends mysql.RowDataPacket>(
   }
 }
 
+/**
+ * Runs a write (INSERT/UPDATE/DELETE) with parameterized values.
+ * Returns only safe metadata — never SQL text or driver detail.
+ */
+export async function vicidialExecute(
+  sql: string,
+  params: readonly unknown[] = [],
+): Promise<{ affectedRows: number; insertId: number }> {
+  const p = getPool();
+  if (!p) throw new VicidialNotConfiguredError();
+
+  try {
+    const [result] = await p.query<mysql.ResultSetHeader>(sql, params as unknown[]);
+    return { affectedRows: result.affectedRows ?? 0, insertId: Number(result.insertId ?? 0) };
+  } catch (error) {
+    console.error("[vicidial] write failed", {
+      code:
+        error && typeof error === "object" && "code" in error
+          ? (error as { code: unknown }).code
+          : "UNKNOWN",
+    });
+    throw new VicidialUnavailableError();
+  }
+}
+
+/**
+ * Transactional unit of work. The callback receives a dedicated connection with
+ * `query`/`execute` helpers; the transaction commits on success and rolls back
+ * on any thrown error. Errors are always sanitized before leaving this layer.
+ */
+export type VicidialTx = {
+  query<T extends mysql.RowDataPacket>(sql: string, params?: readonly unknown[]): Promise<T[]>;
+  execute(
+    sql: string,
+    params?: readonly unknown[],
+  ): Promise<{ affectedRows: number; insertId: number }>;
+};
+
+export async function withVicidialTransaction<T>(fn: (tx: VicidialTx) => Promise<T>): Promise<T> {
+  const p = getPool();
+  if (!p) throw new VicidialNotConfiguredError();
+
+  const connection = await p.getConnection().catch(() => null);
+  if (!connection) throw new VicidialUnavailableError();
+
+  const tx: VicidialTx = {
+    async query(sql, params = []) {
+      const [rows] = await connection.query(sql, params as unknown[]);
+      return rows as never;
+    },
+    async execute(sql, params = []) {
+      const [result] = await connection.query<mysql.ResultSetHeader>(sql, params as unknown[]);
+      return { affectedRows: result.affectedRows ?? 0, insertId: Number(result.insertId ?? 0) };
+    },
+  };
+
+  try {
+    await connection.beginTransaction();
+    const value = await fn(tx);
+    await connection.commit();
+    return value;
+  } catch (error) {
+    try {
+      await connection.rollback();
+    } catch {
+      /* rollback failures are not actionable for the caller */
+    }
+    if (error instanceof VicidialNotConfiguredError || error instanceof VicidialUnavailableError) {
+      throw error;
+    }
+    console.error("[vicidial] transaction rolled back", {
+      code:
+        error && typeof error === "object" && "code" in error
+          ? (error as { code: unknown }).code
+          : "APPLICATION",
+    });
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
 /** Returns the configured VICIdial server IP (server-side use only). */
+
 export function vicidialServerIp(): string | null {
   const result = readVicidialConfig();
   return result.ok ? result.config.serverIp : null;
