@@ -6,10 +6,7 @@ import { ExternalLink, Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  artemisAdminLogin,
-  getArtemisAdminGatewayStatus,
-} from "@/lib/vicidial/admin.functions";
+import { artemisAdminLogin, getArtemisAdminGatewayStatus } from "@/lib/vicidial/admin.functions";
 import type { AdminLoginResult, NativeAdminAccess } from "@/lib/vicidial/admin-contracts";
 
 /**
@@ -47,16 +44,17 @@ export function VicidialAdminLoginForm() {
       if (result.ok) {
         setError(null);
         setGranted(result);
-        if (result.nativeAdmin.publicUrl) {
-          window.location.assign(result.nativeAdmin.publicUrl);
-        }
+        // NO automatic navigation. The handoff into native VICIdial (which
+        // answers 401 with an HTTP Basic challenge) MUST be a direct,
+        // user-initiated top-level navigation — Safari otherwise suppresses
+        // the credential prompt. See the anchor rendered below.
         return;
       }
       setGranted(null);
       setError(result.message);
     },
-    onError: () =>
-      setError("Administrative sign-in is temporarily unavailable. Please try again."),
+
+    onError: () => setError("Administrative sign-in is temporarily unavailable. Please try again."),
   });
 
   if (status.isLoading) {
@@ -90,16 +88,27 @@ export function VicidialAdminLoginForm() {
             {granted.session.fullName ?? granted.session.user} · level {granted.session.userLevel}
           </p>
           <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
-            {granted.message}
+            Artemis has verified your administrative access. Native VICIdial administration uses its
+            own secure sign-in.
           </p>
         </div>
 
         {native?.publicUrl ? (
-          <Button asChild className="h-11 w-full">
-            <a href={native.publicUrl}>
-              Continue to dialer administration <ExternalLink className="ml-2 size-4" />
-            </a>
-          </Button>
+          <>
+            <Button asChild className="h-11 w-full">
+              <a
+                href={native.publicUrl}
+                target="_self"
+                rel="noreferrer"
+                data-testid="open-native-admin"
+              >
+                Open Native VICIdial Administration <ExternalLink className="ml-2 size-4" />
+              </a>
+            </Button>
+            <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+              Your browser may ask you to enter your VICIdial administrator credentials again.
+            </p>
+          </>
         ) : (
           <p className="text-[12px] leading-relaxed text-muted-foreground">
             The native administration interface is not published through this domain yet. An
