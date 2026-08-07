@@ -81,6 +81,8 @@ export async function readAgentSession(): Promise<ArtemisAgentSessionData | null
       phoneStage: data.phoneStage ?? null,
       user: data.user?.user ? data.user : null,
       campaignId: data.campaignId ?? null,
+      liveSession: data.liveSession ?? null,
+
     };
   } catch {
     return null;
