@@ -243,25 +243,30 @@ function operationalFor(input: {
   authenticated: boolean;
   campaigns: VicidialCampaign[];
   phoneAssociated: boolean;
+  /** The confirmed vicidial_live_agents row, when a stage-4 session exists. */
+  liveAgent?: VicidialLiveAgentState | null;
 }): VicidialOperationalState {
   const permitted = input.campaigns.filter((c) => c.permitted && c.active);
   const blockers: VicidialOperationalState["blockers"] = [];
+  const liveSessionActive = Boolean(input.liveAgent && input.liveAgent.campaignId);
 
   if (!input.authenticated) blockers.push("not_authenticated");
   if (permitted.length === 0) blockers.push("no_active_campaign");
   if (!input.phoneAssociated) blockers.push("no_phone_association");
-  if (input.authenticated) blockers.push("live_agent_session_not_started");
+  if (input.authenticated && !liveSessionActive) blockers.push("live_agent_session_not_started");
 
   return {
     authenticated: input.authenticated,
     campaignSelectionRequired: permitted.length > 1,
-    // A VICIdial live-agent session does not exist yet, so dialing is never
-    // reported as available. This is intentional, not a placeholder.
-    dialingAvailable: false,
+    // Dialing is only advertised once VICIdial itself holds a live-agent row
+    // for this agent on an active campaign.
+    dialingAvailable:
+      input.authenticated && input.phoneAssociated && liveSessionActive && permitted.length > 0,
     phoneAssociated: input.phoneAssociated,
     blockers,
   };
 }
+
 
 /**
  * Real agent authentication (native stage 2). Requires a verified phone stage.
