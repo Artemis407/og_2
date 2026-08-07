@@ -226,7 +226,7 @@ export function DialerProvider({
   const [autoScroll, setAutoScroll] = useState(true);
   const [dialingMode, setDialingMode] = useState<DialingMode>("Power Dialer");
   const [lines, setLines] = useState(3);
-  const [callsToday, setCallsToday] = useState(DEMO_DATA_ENABLED ? 37 : 0);
+  const [callsToday, setCallsToday] = useState(demoEnabled ? 37 : 0);
   const [nextCallIn, setNextCallIn] = useState(12);
   const [dispositionPromptOpen, setDispositionPromptOpen] = useState(false);
   const [comingSoon, setComingSoon] = useState<ComingSoon>(null);
@@ -237,12 +237,12 @@ export function DialerProvider({
   const effectiveAddress = useMemo(() => {
     const a = (baseLead.addressQuery ?? baseLead.address ?? "").trim();
     if (a.length >= 8) return a;
-    return DEMO_DATA_ENABLED ? DEFAULT_DEMO_ADDRESS : "";
+    return demoEnabled ? DEFAULT_DEMO_ADDRESS : "";
   }, [baseLead.addressQuery, baseLead.address]);
   const selectedProperty = properties[baseLead.id] ?? geocoded[effectiveAddress] ?? null;
   const propertyIntel = useMemo(
     () =>
-      DEMO_DATA_ENABLED ? deriveIntel(baseLead.property, selectedProperty) : UNAVAILABLE_INTEL,
+      demoEnabled ? deriveIntel(baseLead.property, selectedProperty) : UNAVAILABLE_INTEL,
     [baseLead.property, selectedProperty],
   );
   const lead: Lead = useMemo(
@@ -272,7 +272,7 @@ export function DialerProvider({
   /* ---------- persistence ---------- */
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = window.localStorage.getItem(storageKey);
       if (raw) {
         const parsed = JSON.parse(raw) as PersistShape;
         setStates((prev) => ({ ...prev, ...parsed }));
@@ -286,7 +286,7 @@ export function DialerProvider({
   useEffect(() => {
     if (!hydrated) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(states));
+      window.localStorage.setItem(storageKey, JSON.stringify(states));
     } catch {
       /* storage unavailable */
     }
@@ -339,7 +339,7 @@ export function DialerProvider({
   const lineRef = useRef(0);
   useEffect(() => {
     // Simulated transcript exists only in an opted-in development build.
-    if (!DEMO_DATA_ENABLED) return;
+    if (!demoEnabled) return;
     if (callStatus !== "connected" || onHold) return;
     const t = window.setInterval(() => {
       const next = DEMO_TRANSCRIPT[lineRef.current];
@@ -366,7 +366,7 @@ export function DialerProvider({
   /* ---------- mock service layer ---------- */
   const startDialing = useCallback(() => {
     if (callStatus === "dialing" || callStatus === "connected") return;
-    if (!DEMO_DATA_ENABLED) {
+    if (!demoEnabled) {
       // Never simulate a call in the authenticated production cockpit.
       toast("Dialing unavailable", {
         description:
@@ -630,7 +630,7 @@ export function DialerProvider({
   }, [baseLead.id]);
 
   const appointmentsToday = useMemo(
-    () => Object.values(states).filter((s) => s.appointment).length + (DEMO_DATA_ENABLED ? 2 : 0),
+    () => Object.values(states).filter((s) => s.appointment).length + (demoEnabled ? 2 : 0),
     [states],
   );
 
@@ -639,7 +639,7 @@ export function DialerProvider({
   const agent: AgentIdentity = useMemo(() => {
     const session = bootstrap.session;
     if (!session) {
-      return DEMO_DATA_ENABLED
+      return demoEnabled
         ? { ...AGENT }
         : {
             name: "Not signed in",
@@ -669,7 +669,7 @@ export function DialerProvider({
   const value: DialerContextValue = {
     agent,
     hasLead,
-    demoDataEnabled: DEMO_DATA_ENABLED,
+    demoDataEnabled: demoEnabled,
     leads: activeLeads,
     lead,
     leadIndex,
