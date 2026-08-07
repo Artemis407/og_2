@@ -116,7 +116,36 @@ export type VicidialLoginResult =
       phones?: VicidialPhone[];
     };
 
+/* --------------------- Stage 4 — live-agent session ------------------------ */
+
+/**
+ * Result of establishing a real VICIdial live-agent session.
+ * `sessionId` is the MEETME conference extension VICIdial itself uses.
+ */
+export type VicidialLiveSessionResult =
+  | {
+      ok: true;
+      sessionId: string;
+      liveAgent: VicidialLiveAgentState | null;
+      /** Only true once the expected VICIdial live-agent state is confirmed. */
+      dialingReady: boolean;
+      state: "pending_asterisk" | "ready";
+      message: string;
+    }
+  | {
+      ok: false;
+      reason:
+        | "not_configured"
+        | "not_authenticated"
+        | "phone_stage_required"
+        | "campaign_required"
+        | "no_conference_available"
+        | "unavailable";
+      message: string;
+    };
+
 /** Telephony/dialing readiness reported to the cockpit. */
+
 export type VicidialOperationalState = {
   /** True once an agent is authenticated against VICIdial. */
   authenticated: boolean;
