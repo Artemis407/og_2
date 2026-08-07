@@ -243,8 +243,7 @@ export function DialerProvider({
   }, [baseLead.addressQuery, baseLead.address]);
   const selectedProperty = properties[baseLead.id] ?? geocoded[effectiveAddress] ?? null;
   const propertyIntel = useMemo(
-    () =>
-      demoEnabled ? deriveIntel(baseLead.property, selectedProperty) : UNAVAILABLE_INTEL,
+    () => (demoEnabled ? deriveIntel(baseLead.property, selectedProperty) : UNAVAILABLE_INTEL),
     [baseLead.property, selectedProperty],
   );
   const lead: Lead = useMemo(
@@ -283,7 +282,7 @@ export function DialerProvider({
       /* ignore malformed storage */
     }
     setHydrated(true);
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -292,15 +291,19 @@ export function DialerProvider({
     } catch {
       /* storage unavailable */
     }
-  }, [states, hydrated]);
+  }, [states, hydrated, storageKey]);
 
-  const patchLead = useCallback((id: string, patch: (s: LeadState) => LeadState) => {
-    setStates((prev) => {
-      const current =
-        prev[id] ?? baseLeadState(activeLeads.find((l: Lead) => l.id === id) ?? EMPTY_LEAD, demoEnabled);
-      return { ...prev, [id]: patch(current) };
-    });
-  }, [activeLeads, demoEnabled]);
+  const patchLead = useCallback(
+    (id: string, patch: (s: LeadState) => LeadState) => {
+      setStates((prev) => {
+        const current =
+          prev[id] ??
+          baseLeadState(activeLeads.find((l: Lead) => l.id === id) ?? EMPTY_LEAD, demoEnabled);
+        return { ...prev, [id]: patch(current) };
+      });
+    },
+    [activeLeads, demoEnabled],
+  );
 
   const addTimelineEvent = useCallback(
     (kind: TimelineKind, title: string, detail: string) => {

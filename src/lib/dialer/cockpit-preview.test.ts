@@ -84,7 +84,9 @@ describe("/cockpit-preview availability", () => {
 
   it("renders nothing and redirects when the flag is not enabled", () => {
     expect(PREVIEW_COCKPIT).toContain("data?.enabled === true");
-    expect(PREVIEW_COCKPIT).toContain('if (!isLoading && !enabled) navigate({ to: "/", replace: true })');
+    expect(PREVIEW_COCKPIT).toContain(
+      'if (!isLoading && !enabled) navigate({ to: "/", replace: true })',
+    );
     expect(PREVIEW_COCKPIT).toContain("Preview mode is disabled.");
     // The fixture provider is only reachable after the enabled check.
     const gateIndex = PREVIEW_COCKPIT.indexOf("if (!enabled)");
