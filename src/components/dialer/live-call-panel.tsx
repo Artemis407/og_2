@@ -382,7 +382,9 @@ function ChooserDialog({
         </ul>
         <DialogFooter>
           <Button
+            disabled={!current}
             onClick={() => {
+              if (!current) return;
               onConfirm(current.label);
               onOpenChange(false);
             }}
