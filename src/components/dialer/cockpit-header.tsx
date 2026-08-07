@@ -29,6 +29,7 @@ export function CockpitHeader() {
     nextCallIn,
     hasLead,
     agent,
+    previewMode,
   } = useDialer();
 
   const nextLead = leads.length > 0 ? leads[(leadIndex + 1) % leads.length]! : null;
