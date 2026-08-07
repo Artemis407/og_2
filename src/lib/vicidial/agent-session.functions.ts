@@ -62,12 +62,15 @@ export const vicidialAgentLogin = createServerFn({ method: "POST" })
   });
 
 /** Live "Refresh Campaign List" — re-queries the VICIdial backend. */
-export const refreshVicidialCampaigns = createServerFn({ method: "POST" }).handler(
-  async (): Promise<VicidialCampaignDiscovery> => {
+export const refreshVicidialCampaigns = createServerFn({ method: "POST" })
+  .inputValidator((input?: { user?: string; password?: string }) => ({
+    user: String(input?.user ?? "").slice(0, 100),
+    password: String(input?.password ?? "").slice(0, 200),
+  }))
+  .handler(async ({ data }): Promise<VicidialCampaignDiscovery> => {
     const { refreshPermittedCampaigns } = await import("@/server/vicidial/agent-session.server");
-    return refreshPermittedCampaigns();
-  },
-);
+    return refreshPermittedCampaigns(data);
+  });
 
 /**
  * Stage 4 — establish the real VICIdial live-agent session for a selected
