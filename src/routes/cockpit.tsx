@@ -2,20 +2,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
 
-import { DialerProvider, useDialer } from "@/lib/dialer/store";
-import { SideNav } from "@/components/dialer/side-nav";
-import { CockpitHeader } from "@/components/dialer/cockpit-header";
-import { ContactPanel } from "@/components/dialer/contact-panel";
-import { CenterWorkspace } from "@/components/dialer/center-tabs";
-import { RightRail } from "@/components/dialer/right-rail";
-import { AiCopilotPanel } from "@/components/dialer/ai-copilot";
-import { TranscriptPanel } from "@/components/dialer/transcript-panel";
-import { AiSummaryPanel } from "@/components/dialer/ai-summary-panel";
-import { TimelinePanel } from "@/components/dialer/timeline-panel";
-import { StatusBar } from "@/components/dialer/status-bar";
-import { ComingSoonDialog } from "@/components/dialer/primitives";
+import { DialerProvider } from "@/lib/dialer/store";
+import { CockpitShell } from "@/components/dialer/cockpit-shell";
 import { VicidialSessionProvider, useVicidialSession } from "@/lib/vicidial/session-context";
-import { VicidialSessionStrip } from "@/components/dialer/vicidial-session-strip";
 
 export const Route = createFileRoute("/cockpit")({
   head: () => ({
