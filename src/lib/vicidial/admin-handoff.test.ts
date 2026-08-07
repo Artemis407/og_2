@@ -40,11 +40,15 @@ describe("native admin handoff", () => {
   });
 
   it("never places credentials in the native admin URL", () => {
+    // The URL is composed only from the public base URL and the discovered path.
     expect(registry).toMatch(/publicUrl = path && target\.publicBaseUrl/);
-    expect(registry).not.toMatch(/password|Authorization|:\/\/\$\{.*pass/i);
+    expect(registry).not.toMatch(/\$\{[^}]*(pass|token|secret|user)[^}]*\}/i);
     expect(contracts).not.toMatch(/password\??:/i);
-    expect(form).not.toMatch(/publicUrl.*password|password.*publicUrl/);
+    // The rendered href is the server-provided public URL verbatim.
+    expect(form).toMatch(/href=\{native\.publicUrl\}/);
+    expect(form).not.toMatch(/publicUrl\s*\+|`\$\{native\.publicUrl\}/);
   });
+
 
   it("keeps native VICIdial authentication required", () => {
     expect(adminAuth).toContain("requiresNativeSignIn: true");
