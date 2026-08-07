@@ -19,6 +19,18 @@ export type ArtemisPhoneStageData = {
   verifiedAt: string;
 };
 
+/**
+ * Stage 4 result. Identifiers only — the MEETME conference extension VICIdial
+ * uses as session_id, plus the row ids needed for a clean logout.
+ */
+export type ArtemisLiveSessionData = {
+  confExten: string;
+  sipUser: string;
+  liveAgentId: string;
+  agentLogId: string;
+  startedAt: string;
+};
+
 export type ArtemisAgentSessionData = {
   artemisSessionId: string;
   startedAt: string;
@@ -28,7 +40,10 @@ export type ArtemisAgentSessionData = {
   user: VicidialAgentUser | null;
   /** Campaign the agent selected in stage 2, when one exists. */
   campaignId: string | null;
+  /** Present once stage 4 (VICIdial live-agent session) succeeded. */
+  liveSession?: ArtemisLiveSessionData | null;
 };
+
 
 /**
  * Session encryption key. Prefers an explicit server secret; otherwise derives a
