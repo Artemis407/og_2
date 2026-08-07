@@ -12,7 +12,7 @@ import {
   vicidialAgentLogin,
   vicidialPhoneLogin,
 } from "@/lib/vicidial/agent-session.functions";
-import type { VicidialCampaignDiscovery } from "@/lib/vicidial/contracts";
+import type { VicidialCampaignBlocker, VicidialCampaignDiscovery } from "@/lib/vicidial/contracts";
 import type { VicidialCampaign, VicidialPhone } from "@/lib/vicidial/types";
 import { useVicidialLoginCapabilities } from "@/lib/vicidial/use-vicidial-session";
 
@@ -44,6 +44,7 @@ export function VicidialAgentLoginForm() {
 
   const [campaigns, setCampaigns] = useState<VicidialCampaign[]>([]);
   const [campaignNotice, setCampaignNotice] = useState<string | null>(null);
+  const [campaignBlockers, setCampaignBlockers] = useState<VicidialCampaignBlocker[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const probeResolved = !isLoading && !isError && Boolean(capabilities);
@@ -51,6 +52,7 @@ export function VicidialAgentLoginForm() {
   const applyDiscovery = (discovery: VicidialCampaignDiscovery) => {
     setCampaigns(discovery.permittedCampaigns);
     setCampaignNotice(discovery.message);
+    setCampaignBlockers(discovery.diagnostics);
     if (discovery.permittedCampaigns.length === 1) {
       setCampaignId(discovery.permittedCampaigns[0]!.campaignId);
     }
@@ -77,8 +79,9 @@ export function VicidialAgentLoginForm() {
     mutationFn: (values: { user: string; password: string; campaignId?: string }) =>
       agentLoginFn({ data: { values } }),
     onSuccess: async (result) => {
-      setPassword("");
+      // The cockpit opens ONLY when VICIdial reports a real live-agent session.
       if (result.ok) {
+        setPassword("");
         setError(null);
         applyDiscovery(result.campaignDiscovery);
         await queryClient.invalidateQueries({ queryKey: ["vicidial", "cockpit-bootstrap"] });
@@ -87,15 +90,22 @@ export function VicidialAgentLoginForm() {
       }
       if (result.reason === "phone_stage_required") {
         setStage(1);
+        setPassword("");
       }
-      if (result.campaigns) setCampaigns(result.campaigns);
+      if (result.campaignDiscovery) {
+        applyDiscovery(result.campaignDiscovery);
+      } else if (result.campaigns) {
+        setCampaigns(result.campaigns);
+      }
+      // Campaign selection / operational failures keep the agent on step 2 with
+      // their credentials intact so they can retry immediately.
       setError(result.message);
     },
     onError: () => setError("Sign-in is temporarily unavailable. Please try again."),
   });
 
   const refresh = useMutation({
-    mutationFn: () => refreshCampaignsFn(),
+    mutationFn: () => refreshCampaignsFn({ data: { user: user.trim(), password } }),
     onSuccess: (discovery) => applyDiscovery(discovery),
     onError: () => setCampaignNotice("Could not reach the campaign list. Please try again."),
   });
@@ -279,6 +289,19 @@ export function VicidialAgentLoginForm() {
             </select>
             {campaignNotice && (
               <p className="text-[11.5px] text-muted-foreground">{campaignNotice}</p>
+            )}
+            {campaigns.length === 0 && campaignBlockers.length > 0 && (
+              <ul className="space-y-1 rounded-md border border-border bg-panel-raised/60 px-3 py-2">
+                {campaignBlockers.slice(0, 4).map((blocker) => (
+                  <li
+                    key={`${blocker.campaignId}-${blocker.reason}`}
+                    className="text-[11px] text-muted-foreground"
+                  >
+                    <span className="text-gold">{blocker.campaignName ?? blocker.campaignId}</span>{" "}
+                    · {blocker.detail}
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
 

@@ -24,7 +24,10 @@ export function useVicidialCockpitBootstrap() {
   const query = useQuery({
     queryKey: ["vicidial", "cockpit-bootstrap"],
     queryFn: () => fetchBootstrap(),
-    staleTime: 60_000,
+    // Session/live-agent state must never be served from a stale cache.
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: "always",
     retry: false,
   });
 

@@ -55,15 +55,22 @@ export const Route = createFileRoute("/cockpit")({
 function AuthenticatedCockpitGate({ children }: { children: React.ReactNode }) {
   const { bootstrap, isLoading } = useVicidialSession();
   const navigate = useNavigate();
-  const authenticated = bootstrap.operational.authenticated && !!bootstrap.session;
+  // Production gate: phone stage + authenticated agent + selected permitted
+  // campaign + Artemis session + a REAL vicidial_live_agents row.
+  const sessionReady =
+    bootstrap.mode === "vicidial" &&
+    bootstrap.operational.authenticated &&
+    bootstrap.operational.liveSessionActive &&
+    !!bootstrap.session?.campaign &&
+    !!bootstrap.session?.liveAgent;
 
   useEffect(() => {
-    if (!isLoading && !authenticated) {
+    if (!isLoading && !sessionReady) {
       navigate({ to: "/", replace: true });
     }
-  }, [authenticated, isLoading, navigate]);
+  }, [sessionReady, isLoading, navigate]);
 
-  if (isLoading || !authenticated) {
+  if (isLoading || !sessionReady) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="flex items-center gap-2 text-[12px] text-muted-foreground">

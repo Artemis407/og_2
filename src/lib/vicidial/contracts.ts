@@ -86,16 +86,42 @@ export type VicidialPhoneAuthResult =
 
 /* ------------------------ Stage 2 — agent + campaign ----------------------- */
 
+/**
+ * Why a campaign the installation *does* have is not offered to this agent.
+ * Derived from real VICIdial state — never guessed.
+ */
+export type VicidialCampaignBlocker = {
+  campaignId: string;
+  campaignName: string | null;
+  reason:
+    | "campaign_inactive"
+    | "user_group_permission"
+    | "allowed_campaigns"
+    | "campaign_agent_mapping"
+    | "other_restriction";
+  detail: string;
+};
+
 export type VicidialCampaignDiscovery = {
   ok: boolean;
   campaigns: VicidialCampaign[];
   /** Campaigns the agent is actually permitted on and that are active. */
   permittedCampaigns: VicidialCampaign[];
+  /** Safe diagnostics for campaigns that exist but are not selectable. */
+  diagnostics: VicidialCampaignBlocker[];
+  /** True when the list was re-queried from VICIdial for this response. */
+  fresh: boolean;
   message: string;
 };
 
 export type VicidialLoginResult =
-  | { ok: true; session: VicidialAgentSession; campaignDiscovery: VicidialCampaignDiscovery }
+  | {
+      ok: true;
+      session: VicidialAgentSession;
+      campaignDiscovery: VicidialCampaignDiscovery;
+      /** Verified stage-4 result. Navigation requires `liveSession.ok`. */
+      liveSession: VicidialLiveSessionResult;
+    }
   | {
       ok: false;
       /** Safe generic reasons only — never schema or SQL detail. */
@@ -106,6 +132,7 @@ export type VicidialLoginResult =
         | "phone_unavailable"
         | "phone_stage_required"
         | "campaign_selection_required"
+        | "live_session_failed"
         | "not_configured"
         | "not_implemented"
         | "unavailable";
@@ -114,6 +141,8 @@ export type VicidialLoginResult =
       nextFields?: VicidialLoginField[];
       /** Campaign choices when selection is required. */
       campaigns?: VicidialCampaign[];
+      /** Full discovery payload (incl. diagnostics) when campaigns were read. */
+      campaignDiscovery?: VicidialCampaignDiscovery;
       phones?: VicidialPhone[];
     };
 
@@ -156,6 +185,8 @@ export type VicidialOperationalState = {
   dialingAvailable: boolean;
   /** Whether a phone/extension association was resolved for this agent. */
   phoneAssociated: boolean;
+  /** True only when a real vicidial_live_agents row exists for this agent. */
+  liveSessionActive: boolean;
   /** Machine-readable reasons dialing is unavailable. */
   blockers: (
     | "no_active_campaign"
@@ -187,6 +218,7 @@ export const EMPTY_COCKPIT_BOOTSTRAP: VicidialCockpitBootstrap = {
     campaignSelectionRequired: false,
     dialingAvailable: false,
     phoneAssociated: false,
+    liveSessionActive: false,
     blockers: ["not_authenticated"],
   },
   reference: { campaigns: [], dispositions: [], pauseCodes: [] },

@@ -405,6 +405,88 @@ export async function listPermittedCampaigns(input: {
   }));
 }
 
+/**
+ * Explains why campaigns that EXIST on this installation are not selectable for
+ * this agent. Read-only, and safe: it returns campaign ids/names and a verified
+ * category only — never SQL, schema, or credential detail.
+ */
+export async function findCampaignAccessDiagnostics(input: {
+  user: string;
+  allowedCampaignIds?: string[];
+}): Promise<
+  {
+    campaignId: string;
+    campaignName: string | null;
+    reason:
+      | "campaign_inactive"
+      | "user_group_permission"
+      | "allowed_campaigns"
+      | "campaign_agent_mapping"
+      | "other_restriction";
+    detail: string;
+  }[]
+> {
+  const rows = await vicidialQuery<CampaignRow>(
+    "SELECT campaign_id, campaign_name, active, dial_method, auto_dial_level, campaign_allow_inbound FROM vicidial_campaigns ORDER BY campaign_id LIMIT 200",
+  );
+
+  const allowed = input.allowedCampaignIds ?? [];
+  const allowAll = allowed.length === 0 || allowed.includes("ALL-CAMPAIGNS");
+
+  // Optional agent↔campaign mapping table; absent on some installations.
+  let mapped: Set<string> | null = null;
+  try {
+    const mapRows = await vicidialQuery<RowDataPacket & { campaign_id: string }>(
+      "SELECT campaign_id FROM vicidial_campaign_agents WHERE user = ? LIMIT 200",
+      [input.user],
+    );
+    mapped = new Set(mapRows.map((r) => String(r.campaign_id)));
+  } catch {
+    mapped = null;
+  }
+
+  const blockers: Awaited<ReturnType<typeof findCampaignAccessDiagnostics>> = [];
+
+  for (const row of rows) {
+    const campaignId = String(row.campaign_id);
+    const campaignName = row.campaign_name ?? null;
+    const active = yn(row.active) === true;
+    const permitted = allowAll || allowed.includes(campaignId);
+
+    if (!active) {
+      blockers.push({
+        campaignId,
+        campaignName,
+        reason: "campaign_inactive",
+        detail: "The campaign is not active in VICIdial.",
+      });
+      continue;
+    }
+
+    if (!permitted) {
+      blockers.push({
+        campaignId,
+        campaignName,
+        reason: allowed.length > 0 ? "allowed_campaigns" : "user_group_permission",
+        detail:
+          "Your user group's allowed campaigns do not include this campaign. Ask an administrator to grant access.",
+      });
+      continue;
+    }
+
+    if (mapped && mapped.size > 0 && !mapped.has(campaignId)) {
+      blockers.push({
+        campaignId,
+        campaignName,
+        reason: "campaign_agent_mapping",
+        detail: "This agent is not mapped to the campaign in VICIdial's agent-campaign list.",
+      });
+    }
+  }
+
+  return blockers;
+}
+
 /* ------------------------------- Live agents ------------------------------- */
 
 /* --------------------- Campaign detail (stage 4 inputs) -------------------- */
