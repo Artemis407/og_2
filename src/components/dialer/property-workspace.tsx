@@ -204,9 +204,10 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
                 Google Maps connection required
               </p>
               <p className="max-w-md text-[11.5px] leading-[1.6] text-muted-foreground">
-                Developer setup: add <code className="text-gold">VITE_GOOGLE_MAPS_API_KEY</code> to
-                your environment (see <code className="text-gold">.env.example</code>) and enable
-                Maps JavaScript, Places, and Geocoding APIs for a domain-restricted key.
+                Set <code className="text-gold">VITE_GOOGLE_MAPS_API_KEY</code> in the server
+                environment (<code className="text-gold">.env.local</code> on the production host)
+                and enable Maps JavaScript, Places, Geocoding, and Street View for that
+                referrer-restricted key.
               </p>
             </div>
           </>

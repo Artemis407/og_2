@@ -343,6 +343,14 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   /* ---------- mock service layer ---------- */
   const startDialing = useCallback(() => {
     if (callStatus === "dialing" || callStatus === "connected") return;
+    if (!DEMO_DATA_ENABLED) {
+      // Never simulate a call in the authenticated production cockpit.
+      toast("Dialing unavailable", {
+        description:
+          "A VICIdial live-agent session and campaign lead delivery must be active before dialing.",
+      });
+      return;
+    }
     lineRef.current = 0;
     setTranscript([]);
     setSeconds(0);
