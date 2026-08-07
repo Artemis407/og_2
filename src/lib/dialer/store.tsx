@@ -62,13 +62,19 @@ export type LeadState = {
 type PersistShape = Record<string, LeadState>;
 
 const STORAGE_KEY = "artemis-dialer-state-v1";
+const PREVIEW_STORAGE_KEY = "artemis-dialer-preview-state-v1";
 
 /**
- * Leads available to the cockpit. Demo leads exist ONLY in an explicitly opted-in
- * development build; the authenticated production cockpit starts with no lead
- * loaded until real VICIdial lead delivery is wired.
+ * Leads available to the cockpit.
+ *
+ * Demo/preview fixtures are available ONLY when the caller explicitly opts in:
+ * either an opted-in development build (`DEMO_DATA_ENABLED`) or the isolated
+ * `/cockpit-preview` route. The authenticated production cockpit always starts
+ * with no lead loaded until real VICIdial lead delivery is wired.
  */
-const ACTIVE_LEADS: Lead[] = DEMO_DATA_ENABLED ? LEADS : [];
+export function activeLeadsFor(demoEnabled: boolean): Lead[] {
+  return demoEnabled ? LEADS : [];
+}
 
 /** Real authenticated agent identity rendered by the cockpit chrome. */
 export type AgentIdentity = {
@@ -87,28 +93,30 @@ function uid(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-function baseLeadState(lead: Lead): LeadState {
+function baseLeadState(lead: Lead, demoEnabled: boolean): LeadState {
+  const seeded = demoEnabled && lead.id === LEADS[0]!.id;
   return {
     stage: lead.stage,
     disposition: null,
-    timeline: DEMO_DATA_ENABLED && lead.id === LEADS[0]!.id ? DEMO_TIMELINE : [],
-    notes:
-      DEMO_DATA_ENABLED && lead.id === LEADS[0]!.id
-        ? [
-            {
-              id: "n-demo",
-              body: "Homeowner confirmed tile roof and asked about neighbor savings. Wants numbers before committing to a visit.",
-              author: AGENT.name,
-              at: "Apr 12 · 5:46 PM",
-            },
-          ]
-        : [],
+    timeline: seeded ? DEMO_TIMELINE : [],
+    notes: seeded
+      ? [
+          {
+            id: "n-demo",
+            body: "Homeowner confirmed tile roof and asked about neighbor savings. Wants numbers before committing to a visit.",
+            author: AGENT.name,
+            at: "Apr 12 · 5:46 PM",
+          },
+        ]
+      : [],
     appointment: null,
   };
 }
 
-function initialLeadStates(): PersistShape {
-  return Object.fromEntries(ACTIVE_LEADS.map((l) => [l.id, baseLeadState(l)]));
+function initialLeadStates(demoEnabled: boolean): PersistShape {
+  return Object.fromEntries(
+    activeLeadsFor(demoEnabled).map((l) => [l.id, baseLeadState(l, demoEnabled)]),
+  );
 }
 
 export type ComingSoon = { title: string; body: string } | null;
