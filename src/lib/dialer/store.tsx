@@ -190,9 +190,27 @@ type DialerContextValue = {
 
 const DialerContext = createContext<DialerContextValue | null>(null);
 
-export function DialerProvider({ children }: { children: ReactNode }) {
+/**
+ * Cockpit state provider.
+ *
+ * @param preview  When true the provider runs in isolated PREVIEW MODE: demo
+ *                 fixtures are loaded and every telephony control is simulated
+ *                 locally. Preview state is persisted under its own storage key
+ *                 and can never leak into the production `/cockpit` provider.
+ */
+export function DialerProvider({
+  children,
+  preview = false,
+}: {
+  children: ReactNode;
+  preview?: boolean;
+}) {
+  const demoEnabled = DEMO_DATA_ENABLED || preview;
+  const activeLeads = useMemo(() => activeLeadsFor(demoEnabled), [demoEnabled]);
+  const storageKey = preview ? PREVIEW_STORAGE_KEY : STORAGE_KEY;
+
   const [leadIndex, setLeadIndex] = useState(0);
-  const [states, setStates] = useState<PersistShape>(initialLeadStates);
+  const [states, setStates] = useState<PersistShape>(() => initialLeadStates(demoEnabled));
   const [hydrated, setHydrated] = useState(false);
   const [properties, setProperties] = useState<Record<string, SelectedProperty>>({});
   const [geocoded, setGeocoded] = useState<Record<string, SelectedProperty>>({});
