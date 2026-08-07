@@ -792,8 +792,8 @@ export const INSERT_LIVE_AGENT_AUTODIAL_SQL = `INSERT INTO vicidial_live_agents
     manager_ingroup_set, on_hook_ring_time, on_hook_agent, pause_code)
  VALUES (?, ?, ?, ?, 'PAUSED', 0, ?, '', '', '', ?, NOW(), NOW(), NOW(),
          ?, ?, ?, '', 0, 0,
-         0, '', '', '', '',
-         '', NOW(), 0, NOW(),
+         '0', '', '', '', '',
+         '0', NOW(), 0, NOW(),
          NOW(), 1, 'Y',
          'N', 15, 'N', 'LOGIN')`;
 
@@ -807,8 +807,8 @@ export const INSERT_LIVE_AGENT_MANUAL_SQL = `INSERT INTO vicidial_live_agents
     manager_ingroup_set, on_hook_ring_time, on_hook_agent)
  VALUES (?, ?, ?, ?, 'PAUSED', 0, ?, '', '', '', ?, NOW(), NOW(), NOW(),
          ?, ?, '', 0, 0,
-         0, '', '', '', '',
-         '', NOW(), 0, NOW(),
+         '0', '', '', '', '',
+         '0', NOW(), 0, NOW(),
          NOW(), 1, 'N',
          'N', 15, 'N')`;
 
