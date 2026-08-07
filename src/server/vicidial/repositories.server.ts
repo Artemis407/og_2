@@ -17,12 +17,15 @@ import type {
   VicidialServer,
   VicidialAgentUser,
   VicidialCampaign,
+  VicidialConference,
   VicidialPermissionFlags,
   VicidialPhone,
   VicidialUserGroup,
   VicidialLiveAgentState,
 } from "@/lib/vicidial/types";
-import { vicidialQuery, vicidialServerIp, yn } from "./db.server";
+import type { VicidialTx } from "./db.server";
+import { vicidialExecute, vicidialQuery, vicidialServerIp, yn } from "./db.server";
+
 import { verifyVicidialPassword, verifyVicidialPhonePassword } from "./password.server";
 
 export class VicidialSchemaPendingError extends Error {
