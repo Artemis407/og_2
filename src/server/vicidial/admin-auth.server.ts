@@ -25,7 +25,6 @@ import {
   VicidialUnavailableError,
   isVicidialConfigured,
   vicidialQuery,
-  yn,
 } from "./db.server";
 import { verifyVicidialPassword } from "./password.server";
 import { destroyAdminSession, readAdminSession, writeAdminSession } from "./admin-session.server";
@@ -43,6 +42,39 @@ export function minimumAdminUserLevel(): number {
   const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
   if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 9) return parsed;
   return 8;
+}
+
+/**
+ * Normalizes a native VICIdial administrative permission flag.
+ *
+ * VICIdial installations store `modify_*` permissions inconsistently: some use
+ * the Y/N enum convention, others store numeric/tinyint 1/0 (and some return
+ * them as strings through the driver). The shared `yn()` helper only understands
+ * Y/N and maps everything else to `null`, which silently denied privilege to
+ * genuine administrators. This normalizer is intentionally scoped to the
+ * administrative privilege check and does not change `yn()` for other callers.
+ *
+ * Rules: 1 / "1" / Y / "Y" / true -> true; 0 / "0" / N / "N" / false -> false;
+ * anything else (including null/undefined/unknown text) -> null.
+ */
+export function normalizeAdminPermissionFlag(value: unknown): boolean | null {
+  if (value == null) return null;
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") {
+    if (value === 1) return true;
+    if (value === 0) return false;
+    return null;
+  }
+  if (typeof value === "bigint") {
+    if (value === 1n) return true;
+    if (value === 0n) return false;
+    return null;
+  }
+  if (Buffer.isBuffer(value)) return normalizeAdminPermissionFlag(value.toString("utf8"));
+  const v = String(value).trim().toUpperCase();
+  if (v === "1" || v === "Y" || v === "YES" || v === "TRUE") return true;
+  if (v === "0" || v === "N" || v === "NO" || v === "FALSE") return false;
+  return null;
 }
 
 /**
@@ -281,7 +313,9 @@ export async function authenticateAdministrator(input: {
 
     const hasAdminPermission =
       permissionColumns.length === 0 ||
-      permissionColumns.some((column) => yn(row?.[column] as unknown) === true);
+      permissionColumns.some(
+        (column) => normalizeAdminPermissionFlag(row?.[column] as unknown) === true,
+      );
 
     if (userLevel < minimum || !hasAdminPermission) {
       return {
