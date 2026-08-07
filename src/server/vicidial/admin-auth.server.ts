@@ -28,11 +28,7 @@ import {
   yn,
 } from "./db.server";
 import { verifyVicidialPassword } from "./password.server";
-import {
-  destroyAdminSession,
-  readAdminSession,
-  writeAdminSession,
-} from "./admin-session.server";
+import { destroyAdminSession, readAdminSession, writeAdminSession } from "./admin-session.server";
 import { discoverNativeAdminEntryPoint, resolveDialerTarget } from "./dialer-registry.server";
 
 /**
@@ -141,7 +137,9 @@ export async function getAdminGatewayStatus(dialerId?: string): Promise<AdminGat
   };
 }
 
-function toSummary(session: Awaited<ReturnType<typeof readAdminSession>>): AdminSessionSummary | null {
+function toSummary(
+  session: Awaited<ReturnType<typeof readAdminSession>>,
+): AdminSessionSummary | null {
   if (!session) return null;
   return {
     user: session.user,
@@ -350,4 +348,3 @@ export async function endAdminSession(): Promise<{ ok: true }> {
 export function __resetAdminColumnCache(): void {
   cachedAdminColumns = null;
 }
-
