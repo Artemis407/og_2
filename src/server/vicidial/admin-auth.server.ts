@@ -45,6 +45,39 @@ export function minimumAdminUserLevel(): number {
 }
 
 /**
+ * Normalizes a native VICIdial administrative permission flag.
+ *
+ * VICIdial installations store `modify_*` permissions inconsistently: some use
+ * the Y/N enum convention, others store numeric/tinyint 1/0 (and some return
+ * them as strings through the driver). The shared `yn()` helper only understands
+ * Y/N and maps everything else to `null`, which silently denied privilege to
+ * genuine administrators. This normalizer is intentionally scoped to the
+ * administrative privilege check and does not change `yn()` for other callers.
+ *
+ * Rules: 1 / "1" / Y / "Y" / true -> true; 0 / "0" / N / "N" / false -> false;
+ * anything else (including null/undefined/unknown text) -> null.
+ */
+export function normalizeAdminPermissionFlag(value: unknown): boolean | null {
+  if (value == null) return null;
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") {
+    if (value === 1) return true;
+    if (value === 0) return false;
+    return null;
+  }
+  if (typeof value === "bigint") {
+    if (value === 1n) return true;
+    if (value === 0n) return false;
+    return null;
+  }
+  if (Buffer.isBuffer(value)) return normalizeAdminPermissionFlag(value.toString("utf8"));
+  const v = String(value).trim().toUpperCase();
+  if (v === "1" || v === "Y" || v === "YES" || v === "TRUE") return true;
+  if (v === "0" || v === "N" || v === "NO" || v === "FALSE") return false;
+  return null;
+}
+
+/**
  * Native VICIdial administrative permission columns. Presence is detected at
  * runtime (never assumed) so Artemis cannot emit a bad-field query.
  */
