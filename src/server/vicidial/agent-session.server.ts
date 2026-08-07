@@ -424,15 +424,22 @@ export async function getCockpitBootstrap(): Promise<VicidialCockpitBootstrap> {
       : null) ??
     null;
 
+  const campaign = stored.campaignId
+    ? (discovery.permittedCampaigns.find((c) => c.campaignId === stored.campaignId) ?? null)
+    : null;
+
+  // Real VICIdial live-agent state, read only when a stage-4 session exists.
+  const liveAgent =
+    stored.liveSession && server
+      ? await findLiveAgentState({ user: profile.user, serverIp: server.serverIp }).catch(() => null)
+      : null;
+
   const operational = operationalFor({
     authenticated: true,
     campaigns,
     phoneAssociated: Boolean(phone),
+    liveAgent,
   });
-
-  const campaign = stored.campaignId
-    ? (discovery.permittedCampaigns.find((c) => c.campaignId === stored.campaignId) ?? null)
-    : null;
 
   const session: VicidialAgentSession = {
     artemisSessionId: stored.artemisSessionId,
@@ -444,8 +451,9 @@ export async function getCockpitBootstrap(): Promise<VicidialCockpitBootstrap> {
     campaign,
     availableCampaigns: campaigns,
     userGroup,
-    liveAgent: null,
+    liveAgent,
   };
+
 
   return {
     mode: "vicidial",
