@@ -295,7 +295,12 @@ function LayerToggle({
 }
 
 export function FullReportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { lead, propertyIntel, selectedProperty, leadState } = useDialer();
+  const { lead, propertyIntel, selectedProperty, leadState, demoDataEnabled } = useDialer();
+  /* Ownership / parcel / roof / solar records have no backend provider yet, so
+     the production report shows only what Google Maps actually returned. */
+  const report = demoDataEnabled
+    ? FULL_REPORT
+    : { parcel: [], ownership: [], roof: [], solar: [] };
   const sections: [string, [string, string][]][] = [
     [
       "Overview",
@@ -317,25 +322,29 @@ export function FullReportDialog({ open, onClose }: { open: boolean; onClose: ()
       [
         ["Parcel number", propertyIntel.parcelNumber],
         ["HOA", propertyIntel.hoa],
-        ...(FULL_REPORT.parcel as [string, string][]),
+        ...(report.parcel as [string, string][]),
       ],
     ],
-    ["Ownership", FULL_REPORT.ownership as [string, string][]],
-    ["Roof", [["Roof type", propertyIntel.roofType], ...(FULL_REPORT.roof as [string, string][])]],
+    ["Ownership", report.ownership as [string, string][]],
+    ["Roof", [["Roof type", propertyIntel.roofType], ...(report.roof as [string, string][])]],
     [
       "Solar",
       [
         ["Solar suitability", propertyIntel.solarSuitability],
-        ...(FULL_REPORT.solar as [string, string][]),
+        ...(report.solar as [string, string][]),
       ],
     ],
   ];
 
-  const aiAnalysis = [
+  const aiAnalysis = !demoDataEnabled
+    ? [
+        "AI property analysis is not connected yet — no automated insight is generated for this address.",
+      ]
+    : [
     `Pool status — ${propertyIntel.poolVisible}. Position the offer accordingly.`,
     `Valuation ${propertyIntel.estimatedValue} with ${propertyIntel.livingArea} living area supports a premium package and financing approval.`,
     `${propertyIntel.roofType} roof plus ${propertyIntel.solarSuitability.split("—")[0]?.trim().toLowerCase()} exposure — lead with efficiency savings.`,
-  ];
+      ];
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>

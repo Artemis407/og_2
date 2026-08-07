@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 
 export function TranscriptPanel() {
-  const { transcript, isLive, autoScroll, setAutoScroll, demoMode, callStatus } = useDialer();
+  const { transcript, isLive, autoScroll, setAutoScroll, callStatus } = useDialer();
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

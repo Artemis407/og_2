@@ -17,7 +17,8 @@ import {
  * the reading flow is navigation → customer → map → AI assistance.
  */
 export function ContactPanel() {
-  const { lead, leadState, sendSMS, sendEmail, selectedProperty, effectiveAddress } = useDialer();
+  const { lead, leadState, sendSMS, sendEmail, selectedProperty, effectiveAddress, hasLead } =
+    useDialer();
   const [profileOpen, setProfileOpen] = useState(false);
 
   const address = selectedProperty?.formattedAddress ?? effectiveAddress ?? lead.address;
@@ -26,6 +27,18 @@ export function ContactPanel() {
     <Panel className="w-[246px] shrink-0">
       <PanelHeader title="Current Customer" icon={<UserRound className="size-3.5" />} />
 
+      {!hasLead ? (
+        <div className="flex min-h-0 flex-1 flex-col items-start gap-2 p-4">
+          <span className="grid size-11 place-items-center rounded-xl border border-border bg-panel-raised text-muted-foreground">
+            <UserRound className="size-4" />
+          </span>
+          <div className="font-display text-[14px] text-foreground">No lead loaded</div>
+          <p className="text-[12px] leading-[1.6] text-muted-foreground">
+            Waiting for VICIdial session. Customer records appear here once lead delivery from the
+            active campaign is connected.
+          </p>
+        </div>
+      ) : (
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
         <div className="flex items-center gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-gold/25 bg-gold/[0.08] font-display text-[15px] font-medium text-gold shadow-raised">
@@ -93,6 +106,7 @@ export function ContactPanel() {
           </ToolButton>
         </div>
       </div>
+      )}
 
       <Sheet open={profileOpen} onOpenChange={setProfileOpen}>
         <SheetContent side="right" className="w-full border-border bg-panel sm:max-w-lg">
