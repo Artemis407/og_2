@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 
 export function TranscriptPanel() {
-  const { transcript, isLive, autoScroll, setAutoScroll, demoMode, callStatus } = useDialer();
+  const { transcript, isLive, autoScroll, setAutoScroll, callStatus } = useDialer();
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -38,8 +38,8 @@ export function TranscriptPanel() {
       <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto p-4">
         {transcript.length === 0 ? (
           <p className="max-w-md text-[13px] leading-relaxed text-muted-foreground">
-            {demoMode === "neutral" && callStatus === "idle"
-              ? "Transcription is armed. Lines will stream here as soon as the call connects."
+            {callStatus === "idle"
+              ? "No active call. Live transcription starts when a VICIdial call connects — real-time speech-to-text is not connected yet."
               : "Waiting for the first spoken line…"}
           </p>
         ) : (

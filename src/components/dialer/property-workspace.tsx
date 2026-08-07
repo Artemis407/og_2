@@ -43,8 +43,14 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 const FALLBACK_CENTER = { lat: 28.479, lng: -81.61 }; /* Windermere, FL demo property */
 
 export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "street" }) {
-  const { lead, selectedProperty, propertyIntel, selectProperty, effectiveAddress, resolveEffectiveAddress } =
-    useDialer();
+  const {
+    lead,
+    selectedProperty,
+    propertyIntel,
+    selectProperty,
+    effectiveAddress,
+    resolveEffectiveAddress,
+  } = useDialer();
   const [zoom, setZoom] = useState(19);
   const [satellite, setSatellite] = useState(true);
   const [labels, setLabels] = useState(true);
@@ -124,7 +130,11 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
                   checked={parcelLayer}
                   onChange={setParcelLayer}
                 />
-                <LayerToggle label="Satellite imagery" checked={satellite} onChange={setSatellite} />
+                <LayerToggle
+                  label="Satellite imagery"
+                  checked={satellite}
+                  onChange={setSatellite}
+                />
               </div>
             </PopoverContent>
           </Popover>
@@ -204,9 +214,10 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
                 Google Maps connection required
               </p>
               <p className="max-w-md text-[11.5px] leading-[1.6] text-muted-foreground">
-                Developer setup: add <code className="text-gold">VITE_GOOGLE_MAPS_API_KEY</code> to
-                your environment (see <code className="text-gold">.env.example</code>) and enable
-                Maps JavaScript, Places, and Geocoding APIs for a domain-restricted key.
+                Set <code className="text-gold">VITE_GOOGLE_MAPS_API_KEY</code> in the server
+                environment (<code className="text-gold">.env.local</code> on the production host)
+                and enable Maps JavaScript, Places, Geocoding, and Street View for that
+                referrer-restricted key.
               </p>
             </div>
           </>
@@ -235,7 +246,6 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
           loading={mapsReady && !selectedProperty}
           onOpenReport={() => setReportOpen(true)}
         />
-
       </div>
 
       <FullReportDialog open={reportOpen} onClose={() => setReportOpen(false)} />
@@ -249,19 +259,21 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
-            {["Upload from device", "Capture from satellite imagery", "Import from county records"].map(
-              (o) => (
-                <div
-                  key={o}
-                  className="rounded-lg border border-border bg-panel-raised px-3 py-2.5 text-[12.5px] text-foreground"
-                >
-                  {o}
-                  <span className="ml-2 text-[11px] font-medium text-muted-foreground">
-                    Coming soon
-                  </span>
-                </div>
-              ),
-            )}
+            {[
+              "Upload from device",
+              "Capture from satellite imagery",
+              "Import from county records",
+            ].map((o) => (
+              <div
+                key={o}
+                className="rounded-lg border border-border bg-panel-raised px-3 py-2.5 text-[12.5px] text-foreground"
+              >
+                {o}
+                <span className="ml-2 text-[11px] font-medium text-muted-foreground">
+                  Coming soon
+                </span>
+              </div>
+            ))}
           </div>
           <DialogFooter>
             <Button
@@ -295,7 +307,10 @@ function LayerToggle({
 }
 
 export function FullReportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { lead, propertyIntel, selectedProperty, leadState } = useDialer();
+  const { lead, propertyIntel, selectedProperty, leadState, demoDataEnabled } = useDialer();
+  /* Ownership / parcel / roof / solar records have no backend provider yet, so
+     the production report shows only what Google Maps actually returned. */
+  const report = demoDataEnabled ? FULL_REPORT : { parcel: [], ownership: [], roof: [], solar: [] };
   const sections: [string, [string, string][]][] = [
     [
       "Overview",
@@ -317,25 +332,29 @@ export function FullReportDialog({ open, onClose }: { open: boolean; onClose: ()
       [
         ["Parcel number", propertyIntel.parcelNumber],
         ["HOA", propertyIntel.hoa],
-        ...(FULL_REPORT.parcel as [string, string][]),
+        ...(report.parcel as [string, string][]),
       ],
     ],
-    ["Ownership", FULL_REPORT.ownership as [string, string][]],
-    ["Roof", [["Roof type", propertyIntel.roofType], ...(FULL_REPORT.roof as [string, string][])]],
+    ["Ownership", report.ownership as [string, string][]],
+    ["Roof", [["Roof type", propertyIntel.roofType], ...(report.roof as [string, string][])]],
     [
       "Solar",
       [
         ["Solar suitability", propertyIntel.solarSuitability],
-        ...(FULL_REPORT.solar as [string, string][]),
+        ...(report.solar as [string, string][]),
       ],
     ],
   ];
 
-  const aiAnalysis = [
-    `Pool status — ${propertyIntel.poolVisible}. Position the offer accordingly.`,
-    `Valuation ${propertyIntel.estimatedValue} with ${propertyIntel.livingArea} living area supports a premium package and financing approval.`,
-    `${propertyIntel.roofType} roof plus ${propertyIntel.solarSuitability.split("—")[0]?.trim().toLowerCase()} exposure — lead with efficiency savings.`,
-  ];
+  const aiAnalysis = !demoDataEnabled
+    ? [
+        "AI property analysis is not connected yet — no automated insight is generated for this address.",
+      ]
+    : [
+        `Pool status — ${propertyIntel.poolVisible}. Position the offer accordingly.`,
+        `Valuation ${propertyIntel.estimatedValue} with ${propertyIntel.livingArea} living area supports a premium package and financing approval.`,
+        `${propertyIntel.roofType} roof plus ${propertyIntel.solarSuitability.split("—")[0]?.trim().toLowerCase()} exposure — lead with efficiency savings.`,
+      ];
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
@@ -419,4 +438,3 @@ export function FullReportDialog({ open, onClose }: { open: boolean; onClose: ()
     </Sheet>
   );
 }
-

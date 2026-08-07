@@ -27,9 +27,11 @@ export function CockpitHeader() {
     lines,
     setLines,
     nextCallIn,
+    hasLead,
+    agent,
   } = useDialer();
 
-  const nextLead = leads[(leadIndex + 1) % leads.length]!;
+  const nextLead = leads.length > 0 ? leads[(leadIndex + 1) % leads.length]! : null;
   const live = callStatus === "connected";
 
   const stateLabel =
@@ -51,14 +53,18 @@ export function CockpitHeader() {
           <div className="label-caps">Current Call</div>
           <div className="flex items-center gap-2">
             <span className="truncate font-display text-[16px] font-semibold text-foreground">
-              {lead.name}
+              {hasLead ? lead.name : "No lead loaded"}
             </span>
-            <span className="text-[12px] text-muted-foreground">{lead.city}</span>
+            <span className="text-[12px] text-muted-foreground">
+              {hasLead ? lead.city : "Waiting for VICIdial lead delivery"}
+            </span>
           </div>
         </div>
         <div className="hidden shrink-0 items-center gap-2 border-l border-border pl-3 xl:flex">
           <Phone className="size-3.5 text-gold/80" />
-          <span className="font-instrument text-[12px] text-foreground">{lead.phone}</span>
+          <span className="font-instrument text-[12px] text-foreground">
+            {hasLead ? lead.phone : "—"}
+          </span>
         </div>
       </div>
 
@@ -68,9 +74,7 @@ export function CockpitHeader() {
         <div
           className={cn(
             "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1",
-            live && !onHold
-              ? "border-live/40 bg-live/[0.09]"
-              : "border-border/80 bg-white/[0.025]",
+            live && !onHold ? "border-live/40 bg-live/[0.09]" : "border-border/80 bg-white/[0.025]",
           )}
         >
           <StatusDot tone={live && !onHold ? "live" : onHold ? "warn" : "idle"} />
@@ -94,22 +98,31 @@ export function CockpitHeader() {
         <div>
           <div className="label-caps">Next Call</div>
           <div className="text-[12px] text-foreground">
-            {nextLead.name}{" "}
-            <span className="font-numeric text-[11px] text-gold">
-              in {String(nextCallIn).padStart(2, "0")}s
-            </span>
+            {nextLead ? (
+              <>
+                {nextLead.name}{" "}
+                <span className="font-numeric text-[11px] text-gold">
+                  in {String(nextCallIn).padStart(2, "0")}s
+                </span>
+              </>
+            ) : (
+              <span className="text-muted-foreground">No lead queued</span>
+            )}
           </div>
+        </div>
+      </div>
+
+      {/* Campaign — real authenticated VICIdial value */}
+      <div className="hidden shrink-0 border-l border-border pl-4 lg:block">
+        <div className="label-caps">Campaign</div>
+        <div className="max-w-[190px] truncate text-[12px] text-foreground" title={agent.campaign}>
+          {agent.campaign}
         </div>
       </div>
 
       {/* Controls */}
       <div className="flex shrink-0 items-center gap-2 border-l border-border pl-4">
-        <ToolButton
-          onClick={muteCall}
-          active={muted}
-          ariaPressed={muted}
-          title="Toggle microphone"
-        >
+        <ToolButton onClick={muteCall} active={muted} ariaPressed={muted} title="Toggle microphone">
           {muted ? <MicOff className="size-3.5" /> : <Mic className="size-3.5" />}
           {muted ? "Muted" : "Mute"}
         </ToolButton>
