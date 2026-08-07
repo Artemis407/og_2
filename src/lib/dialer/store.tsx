@@ -127,6 +127,8 @@ type DialerContextValue = {
   hasLead: boolean;
   /** True only in an opted-in development build. Never true in production. */
   demoDataEnabled: boolean;
+  /** True only on the isolated /cockpit-preview route. */
+  previewMode: boolean;
   leads: Lead[];
   lead: Lead;
   leadIndex: number;
@@ -298,7 +300,7 @@ export function DialerProvider({
         prev[id] ?? baseLeadState(activeLeads.find((l: Lead) => l.id === id) ?? EMPTY_LEAD, demoEnabled);
       return { ...prev, [id]: patch(current) };
     });
-  }, []);
+  }, [activeLeads, demoEnabled]);
 
   const addTimelineEvent = useCallback(
     (kind: TimelineKind, title: string, detail: string) => {
@@ -354,7 +356,7 @@ export function DialerProvider({
       ]);
     }, 2400);
     return () => window.clearInterval(t);
-  }, [callStatus, onHold]);
+  }, [callStatus, onHold, demoEnabled]);
 
   /* ---------- next call countdown ---------- */
   useEffect(() => {
@@ -527,7 +529,7 @@ export function DialerProvider({
       setCallStatus("idle");
       setDemoMode("neutral");
     },
-    [callStatus],
+    [callStatus, activeLeads],
   );
 
   const getNextLead = useCallback(() => moveLead(1), [moveLead]);
@@ -535,7 +537,7 @@ export function DialerProvider({
 
   const loadProperty = useCallback(
     (leadId?: string) => (activeLeads.find((l) => l.id === leadId) ?? lead).property,
-    [lead],
+    [lead, activeLeads],
   );
   const loadTranscript = useCallback(() => transcript, [transcript]);
   const loadAISummary = useCallback(() => AI_SUMMARY, []);
@@ -670,6 +672,7 @@ export function DialerProvider({
     agent,
     hasLead,
     demoDataEnabled: demoEnabled,
+    previewMode: preview,
     leads: activeLeads,
     lead,
     leadIndex,
