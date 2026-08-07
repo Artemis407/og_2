@@ -693,7 +693,6 @@ export async function insertUserDialLog(input: {
   await input.tx.execute(INSERT_USER_DIAL_LOG_SQL, [input.callerCode, input.user, notes]);
 }
 
-
 /* ------------------------------- Live agents ------------------------------- */
 
 type LiveAgentRow = RowDataPacket & {

@@ -152,7 +152,6 @@ export async function establishVicidialLiveAgentSession(input: {
         tx,
       });
 
-
       const originate = await queueAgentLoginOriginate({
         serverIp: server.serverIp,
         sipUser,
