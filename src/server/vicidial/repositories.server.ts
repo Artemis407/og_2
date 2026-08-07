@@ -216,11 +216,8 @@ export async function findUserGroup(userGroupId: string): Promise<VicidialUserGr
     const row = rows[0];
     if (!row) return null;
 
-    const allowedRaw = (row.allowed_campaigns ?? "").trim();
-    const allowedCampaignIds = allowedRaw
-      .split(/[\s,]+/)
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0 && s !== "-");
+    const allowedCampaignIds = parseAllowedCampaigns(row.allowed_campaigns);
+
 
     return {
       userGroupId: String(row.user_group),
