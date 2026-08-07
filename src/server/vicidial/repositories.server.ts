@@ -17,12 +17,15 @@ import type {
   VicidialServer,
   VicidialAgentUser,
   VicidialCampaign,
+  VicidialConference,
   VicidialPermissionFlags,
   VicidialPhone,
   VicidialUserGroup,
   VicidialLiveAgentState,
 } from "@/lib/vicidial/types";
-import { vicidialQuery, vicidialServerIp, yn } from "./db.server";
+import type { VicidialTx } from "./db.server";
+import { vicidialExecute, vicidialQuery, vicidialServerIp, yn } from "./db.server";
+
 import { verifyVicidialPassword, verifyVicidialPhonePassword } from "./password.server";
 
 export class VicidialSchemaPendingError extends Error {
@@ -404,11 +407,417 @@ export async function listPermittedCampaigns(input: {
 
 /* ------------------------------- Live agents ------------------------------- */
 
-export async function findLiveAgentState(_input: {
+/* --------------------- Campaign detail (stage 4 inputs) -------------------- */
+
+type CampaignDetailRow = RowDataPacket & {
+  campaign_id: string;
+  campaign_name: string | null;
+  active: string | null;
+  dial_method: string | null;
+  auto_dial_level: string | null;
+  campaign_allow_inbound: string | null;
+  campaign_cid: string | null;
+  closer_campaigns: string | null;
+  campaign_vdad_exten: string | null;
+};
+
+export type VicidialCampaignSessionDetail = {
+  campaign: VicidialCampaign;
+  /** Numeric auto_dial_level; 0 (or unparseable) means manual dialing. */
+  autoDialLevelNumeric: number;
+  campaignCid: string | null;
+  closerCampaigns: string | null;
+};
+
+/**
+ * Reads the campaign fields the live-agent session insert needs. Only columns
+ * verified on this installation are selected.
+ */
+export async function findCampaignSessionDetail(
+  campaignId: string,
+): Promise<VicidialCampaignSessionDetail | null> {
+  const rows = await vicidialQuery<CampaignDetailRow>(
+    "SELECT campaign_id, campaign_name, active, dial_method, auto_dial_level, campaign_allow_inbound, campaign_cid, closer_campaigns, campaign_vdad_exten FROM vicidial_campaigns WHERE campaign_id = ? LIMIT 1",
+    [campaignId],
+  );
+  const row = rows[0];
+  if (!row) return null;
+
+  const level = Number.parseFloat(String(row.auto_dial_level ?? "0"));
+
+  return {
+    campaign: {
+      campaignId: String(row.campaign_id),
+      campaignName: row.campaign_name ?? null,
+      active: yn(row.active) === true,
+      dialMethod: row.dial_method ?? null,
+      allowsInbound: yn(row.campaign_allow_inbound) ?? undefined,
+      autoDialLevel: row.auto_dial_level ?? null,
+      permitted: true,
+    },
+    autoDialLevelNumeric: Number.isFinite(level) ? level : 0,
+    campaignCid: row.campaign_cid ?? null,
+    closerCampaigns: row.closer_campaigns ?? null,
+  };
+}
+
+/* ------------------------------ Conferences -------------------------------- */
+
+type ConferenceRow = RowDataPacket & {
+  conf_exten: number | string;
+  server_ip: string;
+  extension: string | null;
+};
+
+/**
+ * MEETME conference allocation (verified: this server runs conf_engine MEETME,
+ * so `vicidial_conferences` is the allocation table — never `conferences`).
+ *
+ * Race safety: reservation is a single atomic `UPDATE ... LIMIT 1` guarded by
+ * `extension IS NULL OR extension = ''`. Two concurrent logins cannot claim the
+ * same row because MariaDB serializes the row locks inside the statement, and
+ * the second statement no longer matches the now-populated row.
+ */
+export async function findAssignedConference(input: {
+  sipUser: string;
+  serverIp: string;
+  tx?: VicidialTx;
+}): Promise<VicidialConference | null> {
+  const run = input.tx
+    ? input.tx.query.bind(input.tx)
+    : (sql: string, params: readonly unknown[]) => vicidialQuery<ConferenceRow>(sql, params);
+
+  const rows = (await run(
+    "SELECT conf_exten, server_ip, extension FROM vicidial_conferences WHERE extension = ? AND server_ip = ? ORDER BY conf_exten LIMIT 1",
+    [input.sipUser, input.serverIp],
+  )) as ConferenceRow[];
+
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    conferenceId: String(row.conf_exten),
+    serverIp: String(row.server_ip),
+    extension: row.extension ?? null,
+    inUse: true,
+  };
+}
+
+/**
+ * Resolves the conference already bound to this SIP user, otherwise reserves a
+ * free room. Returns null when the server has no free conference rooms.
+ */
+export async function resolveOrReserveConference(input: {
+  sipUser: string;
+  serverIp: string;
+  tx: VicidialTx;
+}): Promise<VicidialConference | null> {
+  const existing = await findAssignedConference(input);
+  if (existing) return existing;
+
+  const reserved = await input.tx.execute(
+    "UPDATE vicidial_conferences SET extension = ?, leave_3way = '0' WHERE server_ip = ? AND (extension IS NULL OR extension = '') LIMIT 1",
+    [input.sipUser, input.serverIp],
+  );
+  if (reserved.affectedRows !== 1) return null;
+
+  return findAssignedConference(input);
+}
+
+/** Releases the conference room bound to a SIP user (logout / rollback). */
+export async function releaseConference(input: {
+  sipUser: string;
+  serverIp: string;
+  tx?: VicidialTx;
+}): Promise<void> {
+  const sql =
+    "UPDATE vicidial_conferences SET extension = '', leave_3way = '0' WHERE extension = ? AND server_ip = ?";
+  const params = [input.sipUser, input.serverIp];
+  if (input.tx) await input.tx.execute(sql, params);
+  else await vicidialExecute(sql, params);
+}
+
+/* --------------------------- Manager (originate) --------------------------- */
+
+/**
+ * Queues the agent-phone Originate for Asterisk, exactly as native
+ * vicidial.php does for MEETME:
+ *   status NEW / response N / action Originate,
+ *   channel  = TEMP<protocol>/<sip_user>-DiaL... (cmd_line_b)
+ *   context  = login context, extension = conf_exten (no CONFBRIDGE "2" prefix)
+ *
+ * Asterisk consumes this row asynchronously; nothing here waits on it.
+ */
+export async function queueAgentLoginOriginate(input: {
+  serverIp: string;
+  sipUser: string;
+  protocol: string | null;
+  confExten: string;
+  callerId: string;
+  loginContext: string;
+  tx: VicidialTx;
+}): Promise<{ manId: number; uniqueId: string }> {
+  const protocol = (input.protocol ?? "SIP").toUpperCase() === "IAX2" ? "IAX2" : "SIP";
+  const channel = `TEMP${protocol}/${input.sipUser}-DiaL`;
+  const uniqueId = `${Math.floor(Date.now() / 1000)}.${Math.floor(Math.random() * 1_000_000)}`;
+
+  const result = await input.tx.execute(
+    `INSERT INTO vicidial_manager
+       (man_id, uniqueid, entry_date, status, response, server_ip, channel, action, callerid,
+        cmd_line_b, cmd_line_c, cmd_line_d, cmd_line_e, cmd_line_f, cmd_line_g)
+     VALUES (NULL, ?, NOW(), 'NEW', 'N', ?, ?, 'Originate', ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      uniqueId,
+      input.serverIp,
+      channel,
+      input.callerId,
+      `Channel: ${protocol}/${input.sipUser}`,
+      `Context: ${input.loginContext}`,
+      // MEETME: the conference extension is used verbatim. CONFBRIDGE would
+      // prepend "2" here — this server is MEETME, so it must not.
+      `Exten: ${input.confExten}`,
+      "Priority: 1",
+      `Callerid: "${input.callerId}" <${input.confExten}>`,
+      "Timeout: 60000",
+    ],
+  );
+
+  return { manId: result.insertId, uniqueId };
+}
+
+/** Native VICIdial writes a user dial log row before queuing the originate. */
+export async function insertUserDialLog(input: {
+  user: string;
+  campaignId: string;
+  callerCode: string;
+  phoneNumber: string;
+  tx: VicidialTx;
+}): Promise<void> {
+  await input.tx.execute(
+    `INSERT INTO vicidial_user_dial_log
+       (caller_code, dial_time, user, campaign_id, phone_number)
+     VALUES (?, NOW(), ?, ?, ?)`,
+    [input.callerCode, input.user, input.campaignId, input.phoneNumber],
+  );
+}
+
+/* ------------------------------- Live agents ------------------------------- */
+
+type LiveAgentRow = RowDataPacket & {
+  live_agent_id: number | string | null;
+  user: string;
+  server_ip: string;
+  campaign_id: string | null;
+  extension: string | null;
+  conf_exten: number | string | null;
+  status: string | null;
+  last_update_time: string | Date | null;
+  calls_today: number | string | null;
+  pause_code: string | null;
+};
+
+function toLiveAgentState(row: LiveAgentRow): VicidialLiveAgentState {
+  const calls = row.calls_today == null ? null : Number.parseInt(String(row.calls_today), 10);
+  return {
+    liveAgentId: row.live_agent_id == null ? null : String(row.live_agent_id),
+    user: String(row.user),
+    serverIp: String(row.server_ip),
+    campaignId: row.campaign_id ? String(row.campaign_id) : null,
+    extension: row.extension ?? null,
+    status: row.status ?? null,
+    lastUpdateAt: row.last_update_time ? new Date(row.last_update_time).toISOString() : null,
+    callsToday: Number.isFinite(calls) ? calls : null,
+    pauseCode: row.pause_code ?? null,
+  };
+}
+
+const LIVE_AGENT_COLUMNS =
+  "live_agent_id, user, server_ip, campaign_id, extension, conf_exten, status, last_update_time, calls_today, pause_code";
+
+export async function findLiveAgentState(input: {
   user: string;
   serverIp: string;
+  tx?: VicidialTx;
 }): Promise<VicidialLiveAgentState | null> {
-  throw new VicidialSchemaPendingError("vicidial_live_agents session columns");
+  const sql = `SELECT ${LIVE_AGENT_COLUMNS} FROM vicidial_live_agents WHERE user = ? AND server_ip = ? ORDER BY live_agent_id DESC LIMIT 1`;
+  const params = [input.user, input.serverIp];
+  const rows = input.tx
+    ? ((await input.tx.query(sql, params)) as LiveAgentRow[])
+    : await vicidialQuery<LiveAgentRow>(sql, params);
+  const row = rows[0];
+  return row ? toLiveAgentState(row) : null;
+}
+
+/**
+ * Minimum verified login-safe cleanup: removes this agent's own stale
+ * live-agent and live-inbound-agent rows for this server. Native VICIdial also
+ * performs broader hopper/queue cleanup on kick-all style logins; Artemis does
+ * NOT reproduce that, because it can affect other agents and calls.
+ */
+export async function clearStaleAgentSession(input: {
+  user: string;
+  serverIp: string;
+  tx?: VicidialTx;
+}): Promise<{ liveAgentsRemoved: number; inboundRemoved: number }> {
+  const params = [input.user, input.serverIp];
+  const exec = input.tx
+    ? input.tx.execute.bind(input.tx)
+    : (sql: string, p: readonly unknown[]) => vicidialExecute(sql, p);
+
+  const live = await exec(
+    "DELETE FROM vicidial_live_agents WHERE user = ? AND server_ip = ?",
+    params,
+  );
+
+  let inboundRemoved = 0;
+  try {
+    const inbound = await exec(
+      "DELETE FROM vicidial_live_inbound_agents WHERE user = ? AND server_ip = ?",
+      params,
+    );
+    inboundRemoved = inbound.affectedRows;
+  } catch {
+    // Installations without the inbound table must not fail login.
+  }
+
+  return { liveAgentsRemoved: live.affectedRows, inboundRemoved };
+}
+
+/**
+ * Inserts the live-agent row. Native VICIdial branches on auto_dial_level:
+ *  - auto_dial_level > 0 → outbound_autodial 'Y', pause_code 'LOGIN',
+ *    closer_campaigns carried from the campaign.
+ *  - otherwise           → outbound_autodial 'N', no pause_code, no closers.
+ * Both branches are preserved distinctly below.
+ */
+export async function insertLiveAgent(input: {
+  user: string;
+  serverIp: string;
+  confExten: string;
+  extension: string;
+  campaignId: string;
+  userLevel: number | null;
+  autoDialLevelNumeric: number;
+  closerCampaigns: string | null;
+  tx: VicidialTx;
+}): Promise<number> {
+  const randomId = Math.floor(Math.random() * 10_000_000);
+  const autodial = input.autoDialLevelNumeric > 0;
+
+  if (autodial) {
+    const result = await input.tx.execute(
+      `INSERT INTO vicidial_live_agents
+         (user, server_ip, conf_exten, extension, status, lead_id, campaign_id, uniqueid,
+          callerid, channel, random_id, last_call_time, last_update_time, last_call_finish,
+          closer_campaigns, call_server_ip, user_level, comments, campaign_weight, calls_today,
+          external_hangup, external_status, external_pause, external_dial, external_ingroups,
+          external_blended, last_state_change, agent_log_id, last_inbound_call_time,
+          last_inbound_call_finish, campaign_grade, calls_campaign_today, outbound_autodial,
+          manager_ingroup_set, on_hook_ring_time, on_hook_agent, pause_code)
+       VALUES (?, ?, ?, ?, 'PAUSED', 0, ?, '', '', '', ?, NOW(), NOW(), NOW(),
+               ?, ?, ?, '', 0, 0,
+               0, '', '', '', '',
+               '', NOW(), 0, NOW(),
+               NOW(), 1, 0, 'Y',
+               'N', 15, 'N', 'LOGIN')`,
+      [
+        input.user,
+        input.serverIp,
+        input.confExten,
+        input.extension,
+        input.campaignId,
+        randomId,
+        input.closerCampaigns ?? "",
+        input.serverIp,
+        input.userLevel ?? 1,
+      ],
+    );
+    return result.insertId;
+  }
+
+  const result = await input.tx.execute(
+    `INSERT INTO vicidial_live_agents
+       (user, server_ip, conf_exten, extension, status, lead_id, campaign_id, uniqueid,
+        callerid, channel, random_id, last_call_time, last_update_time, last_call_finish,
+        call_server_ip, user_level, comments, campaign_weight, calls_today,
+        external_hangup, external_status, external_pause, external_dial, external_ingroups,
+        external_blended, last_state_change, agent_log_id, last_inbound_call_time,
+        last_inbound_call_finish, campaign_grade, calls_campaign_today, outbound_autodial,
+        manager_ingroup_set, on_hook_ring_time, on_hook_agent)
+     VALUES (?, ?, ?, ?, 'PAUSED', 0, ?, '', '', '', ?, NOW(), NOW(), NOW(),
+             ?, ?, '', 0, 0,
+             0, '', '', '', '',
+             '', NOW(), 0, NOW(),
+             NOW(), 1, 0, 'N',
+             'N', 15, 'N')`,
+    [
+      input.user,
+      input.serverIp,
+      input.confExten,
+      input.extension,
+      input.campaignId,
+      randomId,
+      input.serverIp,
+      input.userLevel ?? 1,
+    ],
+  );
+  return result.insertId;
+}
+
+/** Binds the freshly created agent-log id onto the live-agent row. */
+export async function attachAgentLogId(input: {
+  liveAgentId: number;
+  agentLogId: number;
+  tx: VicidialTx;
+}): Promise<void> {
+  await input.tx.execute(
+    "UPDATE vicidial_live_agents SET agent_log_id = ? WHERE live_agent_id = ? LIMIT 1",
+    [input.agentLogId, input.liveAgentId],
+  );
+}
+
+/* ------------------------------- Agent log -------------------------------- */
+
+/** Native LOGIN agent-log record (sub_status LOGIN, pause_type AGENT). */
+export async function insertAgentLoginLog(input: {
+  user: string;
+  serverIp: string;
+  campaignId: string;
+  userGroup: string | null;
+  tx: VicidialTx;
+}): Promise<number> {
+  const epoch = Math.floor(Date.now() / 1000);
+  const result = await input.tx.execute(
+    `INSERT INTO vicidial_agent_log
+       (user, server_ip, event_time, campaign_id, pause_epoch, pause_sec, wait_epoch,
+        user_group, sub_status, pause_type)
+     VALUES (?, ?, NOW(), ?, ?, 0, ?, ?, 'LOGIN', 'AGENT')`,
+    [input.user, input.serverIp, input.campaignId, epoch, epoch, input.userGroup ?? ""],
+  );
+  return result.insertId;
+}
+
+/** Closes the open LOGIN agent-log record on logout. */
+export async function closeAgentLoginLog(input: {
+  agentLogId: number;
+  tx?: VicidialTx;
+}): Promise<void> {
+  const epoch = Math.floor(Date.now() / 1000);
+  const sql =
+    "UPDATE vicidial_agent_log SET pause_sec = (? - pause_epoch) WHERE agent_log_id = ? LIMIT 1";
+  const params = [epoch, input.agentLogId];
+  if (input.tx) await input.tx.execute(sql, params);
+  else await vicidialExecute(sql, params);
+}
+
+/** Native VICIdial stamps campaign_logindate on agent login. */
+export async function touchCampaignLoginDate(input: {
+  campaignId: string;
+  tx: VicidialTx;
+}): Promise<void> {
+  await input.tx.execute(
+    "UPDATE vicidial_campaigns SET campaign_logindate = NOW() WHERE campaign_id = ? LIMIT 1",
+    [input.campaignId],
+  );
 }
 
 /* ----------------------------- System settings ----------------------------- */

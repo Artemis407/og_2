@@ -25,16 +25,20 @@ import type {
   VicidialAgentSession,
   VicidialAgentUser,
   VicidialCampaign,
+  VicidialLiveAgentState,
 } from "@/lib/vicidial/types";
+
 import { isVicidialConfigured } from "./db.server";
 import {
   authenticateAgent,
   authenticatePhone,
   findConfiguredServer,
+  findLiveAgentState,
   findUserGroup,
   listPermittedCampaigns,
   listPhonesForUser,
 } from "./repositories.server";
+
 import { destroyAgentSession, readAgentSession, writeAgentSession } from "./session.server";
 
 const GENERIC_FAILURE = "Invalid credentials or inactive account.";
@@ -243,21 +247,25 @@ function operationalFor(input: {
   authenticated: boolean;
   campaigns: VicidialCampaign[];
   phoneAssociated: boolean;
+  /** The confirmed vicidial_live_agents row, when a stage-4 session exists. */
+  liveAgent?: VicidialLiveAgentState | null;
 }): VicidialOperationalState {
   const permitted = input.campaigns.filter((c) => c.permitted && c.active);
   const blockers: VicidialOperationalState["blockers"] = [];
+  const liveSessionActive = Boolean(input.liveAgent && input.liveAgent.campaignId);
 
   if (!input.authenticated) blockers.push("not_authenticated");
   if (permitted.length === 0) blockers.push("no_active_campaign");
   if (!input.phoneAssociated) blockers.push("no_phone_association");
-  if (input.authenticated) blockers.push("live_agent_session_not_started");
+  if (input.authenticated && !liveSessionActive) blockers.push("live_agent_session_not_started");
 
   return {
     authenticated: input.authenticated,
     campaignSelectionRequired: permitted.length > 1,
-    // A VICIdial live-agent session does not exist yet, so dialing is never
-    // reported as available. This is intentional, not a placeholder.
-    dialingAvailable: false,
+    // Dialing is only advertised once VICIdial itself holds a live-agent row
+    // for this agent on an active campaign.
+    dialingAvailable:
+      input.authenticated && input.phoneAssociated && liveSessionActive && permitted.length > 0,
     phoneAssociated: input.phoneAssociated,
     blockers,
   };
@@ -348,12 +356,29 @@ export async function authenticateAgentSession(
     phoneStage,
     user: profile,
     campaignId: campaign?.campaignId ?? null,
+    liveSession: null,
   });
+
+  // Stage 4 runs ONLY with a real, permitted, active campaign. With zero
+  // campaigns this is skipped entirely and no fake campaign is invented.
+  if (campaign) {
+    const { establishVicidialLiveAgentSession } = await import("./live-session.server");
+    const live = await establishVicidialLiveAgentSession({ campaignId: campaign.campaignId });
+    if (live.ok) session.liveAgent = live.liveAgent;
+  }
 
   return { ok: true, session, campaignDiscovery: discovery };
 }
 
 export async function endAgentSession(): Promise<{ ok: true }> {
+  // VICIdial-side cleanup first, so no stale conference or live-agent row is
+  // left behind even if the cookie is already gone.
+  try {
+    const { teardownVicidialLiveAgentSession } = await import("./live-session.server");
+    await teardownVicidialLiveAgentSession();
+  } catch {
+    // Logout must always succeed for the agent.
+  }
   await destroyAgentSession();
   return { ok: true };
 }
@@ -399,15 +424,24 @@ export async function getCockpitBootstrap(): Promise<VicidialCockpitBootstrap> {
       : null) ??
     null;
 
+  const campaign = stored.campaignId
+    ? (discovery.permittedCampaigns.find((c) => c.campaignId === stored.campaignId) ?? null)
+    : null;
+
+  // Real VICIdial live-agent state, read only when a stage-4 session exists.
+  const liveAgent =
+    stored.liveSession && server
+      ? await findLiveAgentState({ user: profile.user, serverIp: server.serverIp }).catch(
+          () => null,
+        )
+      : null;
+
   const operational = operationalFor({
     authenticated: true,
     campaigns,
     phoneAssociated: Boolean(phone),
+    liveAgent,
   });
-
-  const campaign = stored.campaignId
-    ? (discovery.permittedCampaigns.find((c) => c.campaignId === stored.campaignId) ?? null)
-    : null;
 
   const session: VicidialAgentSession = {
     artemisSessionId: stored.artemisSessionId,
@@ -419,7 +453,7 @@ export async function getCockpitBootstrap(): Promise<VicidialCockpitBootstrap> {
     campaign,
     availableCampaigns: campaigns,
     userGroup,
-    liveAgent: null,
+    liveAgent,
   };
 
   return {
