@@ -223,7 +223,6 @@ export async function findUserGroup(userGroupId: string): Promise<VicidialUserGr
 
     const allowedCampaignIds = parseAllowedCampaigns(row.allowed_campaigns);
 
-
     return {
       userGroupId: String(row.user_group),
       groupName: row.group_name ?? null,
