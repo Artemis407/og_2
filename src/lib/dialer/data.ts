@@ -381,3 +381,39 @@ export const NAV_ITEMS = [
   { id: "reports", label: "Reports", icon: "BarChart3" },
   { id: "settings", label: "Settings", icon: "Settings" },
 ] as const;
+
+/**
+ * Neutral lead placeholder used by the authenticated production cockpit when no
+ * real VICIdial lead has been loaded. Contains no fabricated customer data.
+ */
+export const EMPTY_LEAD: Lead = {
+  id: "no-lead",
+  name: "",
+  phone: "",
+  altPhone: "",
+  email: "",
+  city: "",
+  state: "",
+  address: "",
+  addressQuery: "",
+  list: "",
+  source: "",
+  owner: "",
+  score: 0,
+  rank: "",
+  attempt: 0,
+  lastContact: "",
+  bestTime: "",
+  timezone: "",
+  stage: "Lead",
+  tags: [],
+  property: {
+    lotSize: "",
+    livingArea: "",
+    yearBuilt: "",
+    roofType: "",
+    hoa: "",
+    estimatedValue: "",
+  },
+  views: PROPERTY_VIEWS,
+};

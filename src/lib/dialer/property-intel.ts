@@ -57,3 +57,20 @@ export function deriveIntel(
     poolVisible: seed % 2 === 0 ? "Yes — in-ground detected" : "No pool detected",
   };
 }
+
+/**
+ * Production placeholder. Ownership, valuation, parcel, roof, and solar records
+ * are NOT provided by Google Maps and have no backend provider yet, so the
+ * authenticated cockpit reports them as unavailable instead of deriving values.
+ */
+export const UNAVAILABLE_INTEL: PropertyIntelExtended = {
+  lotSize: "Not available",
+  livingArea: "Not available",
+  yearBuilt: "Not available",
+  roofType: "Not available",
+  hoa: "Not available",
+  estimatedValue: "Not available",
+  parcelNumber: "Not available",
+  solarSuitability: "Not available",
+  poolVisible: "Not available",
+};
