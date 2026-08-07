@@ -13,6 +13,11 @@
  */
 import type { RowDataPacket } from "mysql2";
 
+import {
+  isCampaignAllowedByUserGroup,
+  parseAllowedCampaigns,
+} from "@/lib/vicidial/campaign-permissions";
+
 import type {
   VicidialServer,
   VicidialAgentUser,
@@ -389,7 +394,6 @@ export async function listPermittedCampaigns(input: {
   );
 
   const allowed = input.allowedCampaignIds ?? [];
-  const allowAll = allowed.length === 0 || allowed.includes("ALL-CAMPAIGNS");
 
   return rows.map((row) => ({
     campaignId: String(row.campaign_id),
@@ -398,7 +402,7 @@ export async function listPermittedCampaigns(input: {
     dialMethod: row.dial_method ?? null,
     allowsInbound: yn(row.campaign_allow_inbound) ?? undefined,
     autoDialLevel: row.auto_dial_level ?? null,
-    permitted: allowAll || allowed.includes(String(row.campaign_id)),
+    permitted: isCampaignAllowedByUserGroup(allowed, String(row.campaign_id)),
   }));
 }
 
@@ -428,7 +432,6 @@ export async function findCampaignAccessDiagnostics(input: {
   );
 
   const allowed = input.allowedCampaignIds ?? [];
-  const allowAll = allowed.length === 0 || allowed.includes("ALL-CAMPAIGNS");
 
   // Optional agent↔campaign mapping table; absent on some installations.
   let mapped: Set<string> | null = null;
@@ -448,7 +451,7 @@ export async function findCampaignAccessDiagnostics(input: {
     const campaignId = String(row.campaign_id);
     const campaignName = row.campaign_name ?? null;
     const active = yn(row.active) === true;
-    const permitted = allowAll || allowed.includes(campaignId);
+    const permitted = isCampaignAllowedByUserGroup(allowed, campaignId);
 
     if (!active) {
       blockers.push({
