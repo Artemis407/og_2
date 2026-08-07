@@ -782,6 +782,36 @@ export async function clearStaleAgentSession(input: {
  *  - otherwise           → outbound_autodial 'N', no pause_code, no closers.
  * Both branches are preserved distinctly below.
  */
+export const INSERT_LIVE_AGENT_AUTODIAL_SQL = `INSERT INTO vicidial_live_agents
+   (user, server_ip, conf_exten, extension, status, lead_id, campaign_id, uniqueid,
+    callerid, channel, random_id, last_call_time, last_update_time, last_call_finish,
+    closer_campaigns, call_server_ip, user_level, comments, campaign_weight, calls_today,
+    external_hangup, external_status, external_pause, external_dial, external_ingroups,
+    external_blended, last_state_change, agent_log_id, last_inbound_call_time,
+    last_inbound_call_finish, campaign_grade, outbound_autodial,
+    manager_ingroup_set, on_hook_ring_time, on_hook_agent, pause_code)
+ VALUES (?, ?, ?, ?, 'PAUSED', 0, ?, '', '', '', ?, NOW(), NOW(), NOW(),
+         ?, ?, ?, '', 0, 0,
+         0, '', '', '', '',
+         '', NOW(), 0, NOW(),
+         NOW(), 1, 'Y',
+         'N', 15, 'N', 'LOGIN')`;
+
+export const INSERT_LIVE_AGENT_MANUAL_SQL = `INSERT INTO vicidial_live_agents
+   (user, server_ip, conf_exten, extension, status, lead_id, campaign_id, uniqueid,
+    callerid, channel, random_id, last_call_time, last_update_time, last_call_finish,
+    call_server_ip, user_level, comments, campaign_weight, calls_today,
+    external_hangup, external_status, external_pause, external_dial, external_ingroups,
+    external_blended, last_state_change, agent_log_id, last_inbound_call_time,
+    last_inbound_call_finish, campaign_grade, outbound_autodial,
+    manager_ingroup_set, on_hook_ring_time, on_hook_agent)
+ VALUES (?, ?, ?, ?, 'PAUSED', 0, ?, '', '', '', ?, NOW(), NOW(), NOW(),
+         ?, ?, '', 0, 0,
+         0, '', '', '', '',
+         '', NOW(), 0, NOW(),
+         NOW(), 1, 'N',
+         'N', 15, 'N')`;
+
 export async function insertLiveAgent(input: {
   user: string;
   serverIp: string;
@@ -797,64 +827,33 @@ export async function insertLiveAgent(input: {
   const autodial = input.autoDialLevelNumeric > 0;
 
   if (autodial) {
-    const result = await input.tx.execute(
-      `INSERT INTO vicidial_live_agents
-         (user, server_ip, conf_exten, extension, status, lead_id, campaign_id, uniqueid,
-          callerid, channel, random_id, last_call_time, last_update_time, last_call_finish,
-          closer_campaigns, call_server_ip, user_level, comments, campaign_weight, calls_today,
-          external_hangup, external_status, external_pause, external_dial, external_ingroups,
-          external_blended, last_state_change, agent_log_id, last_inbound_call_time,
-          last_inbound_call_finish, campaign_grade, calls_campaign_today, outbound_autodial,
-          manager_ingroup_set, on_hook_ring_time, on_hook_agent, pause_code)
-       VALUES (?, ?, ?, ?, 'PAUSED', 0, ?, '', '', '', ?, NOW(), NOW(), NOW(),
-               ?, ?, ?, '', 0, 0,
-               0, '', '', '', '',
-               '', NOW(), 0, NOW(),
-               NOW(), 1, 0, 'Y',
-               'N', 15, 'N', 'LOGIN')`,
-      [
-        input.user,
-        input.serverIp,
-        input.confExten,
-        input.extension,
-        input.campaignId,
-        randomId,
-        input.closerCampaigns ?? "",
-        input.serverIp,
-        input.userLevel ?? 1,
-      ],
-    );
-    return result.insertId;
-  }
-
-  const result = await input.tx.execute(
-    `INSERT INTO vicidial_live_agents
-       (user, server_ip, conf_exten, extension, status, lead_id, campaign_id, uniqueid,
-        callerid, channel, random_id, last_call_time, last_update_time, last_call_finish,
-        call_server_ip, user_level, comments, campaign_weight, calls_today,
-        external_hangup, external_status, external_pause, external_dial, external_ingroups,
-        external_blended, last_state_change, agent_log_id, last_inbound_call_time,
-        last_inbound_call_finish, campaign_grade, calls_campaign_today, outbound_autodial,
-        manager_ingroup_set, on_hook_ring_time, on_hook_agent)
-     VALUES (?, ?, ?, ?, 'PAUSED', 0, ?, '', '', '', ?, NOW(), NOW(), NOW(),
-             ?, ?, '', 0, 0,
-             0, '', '', '', '',
-             '', NOW(), 0, NOW(),
-             NOW(), 1, 0, 'N',
-             'N', 15, 'N')`,
-    [
+    const result = await input.tx.execute(INSERT_LIVE_AGENT_AUTODIAL_SQL, [
       input.user,
       input.serverIp,
       input.confExten,
       input.extension,
       input.campaignId,
       randomId,
+      input.closerCampaigns ?? "",
       input.serverIp,
       input.userLevel ?? 1,
-    ],
-  );
+    ]);
+    return result.insertId;
+  }
+
+  const result = await input.tx.execute(INSERT_LIVE_AGENT_MANUAL_SQL, [
+    input.user,
+    input.serverIp,
+    input.confExten,
+    input.extension,
+    input.campaignId,
+    randomId,
+    input.serverIp,
+    input.userLevel ?? 1,
+  ]);
   return result.insertId;
 }
+
 
 /** Binds the freshly created agent-log id onto the live-agent row. */
 export async function attachAgentLogId(input: {
