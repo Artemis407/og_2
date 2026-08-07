@@ -348,15 +348,33 @@ export async function authenticateAgentSession(
     phoneStage,
     user: profile,
     campaignId: campaign?.campaignId ?? null,
+    liveSession: null,
   });
+
+  // Stage 4 runs ONLY with a real, permitted, active campaign. With zero
+  // campaigns this is skipped entirely and no fake campaign is invented.
+  if (campaign) {
+    const { establishVicidialLiveAgentSession } = await import("./live-session.server");
+    const live = await establishVicidialLiveAgentSession({ campaignId: campaign.campaignId });
+    if (live.ok) session.liveAgent = live.liveAgent;
+  }
 
   return { ok: true, session, campaignDiscovery: discovery };
 }
 
 export async function endAgentSession(): Promise<{ ok: true }> {
+  // VICIdial-side cleanup first, so no stale conference or live-agent row is
+  // left behind even if the cookie is already gone.
+  try {
+    const { teardownVicidialLiveAgentSession } = await import("./live-session.server");
+    await teardownVicidialLiveAgentSession();
+  } catch {
+    // Logout must always succeed for the agent.
+  }
   await destroyAgentSession();
   return { ok: true };
 }
+
 
 /* ------------------------------ Cockpit bootstrap -------------------------- */
 
