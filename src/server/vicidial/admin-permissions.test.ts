@@ -127,7 +127,7 @@ describe("administrative privilege check with native permission flags", () => {
     }
   });
 
-  it("grants privilege for string \"1\" permissions", async () => {
+  it('grants privilege for string "1" permissions', async () => {
     state.userRow = row("1");
     expect((await login()).ok).toBe(true);
   });
@@ -137,7 +137,7 @@ describe("administrative privilege check with native permission flags", () => {
     expect((await login()).ok).toBe(true);
   });
 
-  it("denies privilege for 0, \"0\" and N permissions", async () => {
+  it('denies privilege for 0, "0" and N permissions', async () => {
     for (const flag of [0, "0", "N"]) {
       __resetAdminColumnCache();
       state.userRow = row(flag);
