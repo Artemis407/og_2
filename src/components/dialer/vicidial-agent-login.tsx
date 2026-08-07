@@ -105,8 +105,7 @@ export function VicidialAgentLoginForm() {
   });
 
   const refresh = useMutation({
-    mutationFn: () =>
-      refreshCampaignsFn({ data: { user: user.trim(), password } }),
+    mutationFn: () => refreshCampaignsFn({ data: { user: user.trim(), password } }),
     onSuccess: (discovery) => applyDiscovery(discovery),
     onError: () => setCampaignNotice("Could not reach the campaign list. Please try again."),
   });
@@ -294,7 +293,10 @@ export function VicidialAgentLoginForm() {
             {campaigns.length === 0 && campaignBlockers.length > 0 && (
               <ul className="space-y-1 rounded-md border border-border bg-panel-raised/60 px-3 py-2">
                 {campaignBlockers.slice(0, 4).map((blocker) => (
-                  <li key={`${blocker.campaignId}-${blocker.reason}`} className="text-[11px] text-muted-foreground">
+                  <li
+                    key={`${blocker.campaignId}-${blocker.reason}`}
+                    className="text-[11px] text-muted-foreground"
+                  >
                     <span className="text-gold">{blocker.campaignName ?? blocker.campaignId}</span>{" "}
                     · {blocker.detail}
                   </li>
