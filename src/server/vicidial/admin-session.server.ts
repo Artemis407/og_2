@@ -57,9 +57,11 @@ export async function readAdminSession(): Promise<ArtemisAdminSessionData | null
       userGroupId: data.userGroupId ?? null,
       dialerId: data.dialerId ?? "primary",
     };
-
+  } catch {
+    return null;
   }
 }
+
 
 export async function writeAdminSession(data: ArtemisAdminSessionData): Promise<void> {
   await updateSession(config(), data);
