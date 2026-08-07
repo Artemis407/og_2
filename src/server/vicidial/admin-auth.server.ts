@@ -313,7 +313,9 @@ export async function authenticateAdministrator(input: {
 
     const hasAdminPermission =
       permissionColumns.length === 0 ||
-      permissionColumns.some((column) => yn(row?.[column] as unknown) === true);
+      permissionColumns.some(
+        (column) => normalizeAdminPermissionFlag(row?.[column] as unknown) === true,
+      );
 
     if (userLevel < minimum || !hasAdminPermission) {
       return {
