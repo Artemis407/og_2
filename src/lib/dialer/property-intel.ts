@@ -24,7 +24,11 @@ function hash(input: string) {
 }
 
 const ROOFS = ["Concrete tile", "Asphalt shingle", "Clay tile", "Metal standing seam", "Flat foam"];
-const SOLAR = ["Excellent — 5.9 kWh/m²/day", "Strong — 5.4 kWh/m²/day", "Moderate — 4.6 kWh/m²/day"];
+const SOLAR = [
+  "Excellent — 5.9 kWh/m²/day",
+  "Strong — 5.4 kWh/m²/day",
+  "Moderate — 4.6 kWh/m²/day",
+];
 
 export function deriveIntel(
   base: PropertyIntel,

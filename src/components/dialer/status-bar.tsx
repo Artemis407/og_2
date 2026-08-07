@@ -81,7 +81,9 @@ export function StatusBar() {
       <div className="flex shrink-0 items-center gap-2 border-l border-border pl-4">
         <div className="hidden 2xl:block">
           <span className="label-caps">Appts Today</span>
-          <div className="font-numeric text-[15px] font-semibold text-gold">{appointmentsToday}</div>
+          <div className="font-numeric text-[15px] font-semibold text-gold">
+            {appointmentsToday}
+          </div>
         </div>
         <ToolButton onClick={() => setApptOpen(true)} tone="gold">
           <CalendarDays className="size-3.5" /> Book

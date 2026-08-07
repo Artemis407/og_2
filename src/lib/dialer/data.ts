@@ -36,13 +36,7 @@ export const DIALING_MODES = [
 ] as const;
 export type DialingMode = (typeof DIALING_MODES)[number];
 
-export type TimelineKind =
-  | "call"
-  | "sms"
-  | "email"
-  | "disposition"
-  | "appointment"
-  | "note";
+export type TimelineKind = "call" | "sms" | "email" | "disposition" | "appointment" | "note";
 
 export type TimelineEvent = {
   id: string;
@@ -225,17 +219,38 @@ export const PARTICIPANTS = [
 ];
 
 export const DEMO_TRANSCRIPT: { speaker: "Agent" | "Customer"; text: string }[] = [
-  { speaker: "Agent", text: "Hi James, this is Marcus with Artemis Home Energy — is now a decent time?" },
+  {
+    speaker: "Agent",
+    text: "Hi James, this is Marcus with Artemis Home Energy — is now a decent time?",
+  },
   { speaker: "Customer", text: "Sure, I've got a couple of minutes." },
-  { speaker: "Agent", text: "Appreciate it. I'm calling about the roof and energy review you requested for the Washington Street property." },
+  {
+    speaker: "Agent",
+    text: "Appreciate it. I'm calling about the roof and energy review you requested for the Washington Street property.",
+  },
   { speaker: "Customer", text: "Right, I filled something out a while back." },
-  { speaker: "Agent", text: "Exactly. Our records show a concrete tile roof from 2004 and about 2,400 square feet of conditioned space." },
-  { speaker: "Customer", text: "That sounds about right. Honestly though, I'm not interested right now." },
-  { speaker: "Agent", text: "Totally fair — most homeowners say that before they see the numbers. Can I share what neighbors on your block are saving?" },
+  {
+    speaker: "Agent",
+    text: "Exactly. Our records show a concrete tile roof from 2004 and about 2,400 square feet of conditioned space.",
+  },
+  {
+    speaker: "Customer",
+    text: "That sounds about right. Honestly though, I'm not interested right now.",
+  },
+  {
+    speaker: "Agent",
+    text: "Totally fair — most homeowners say that before they see the numbers. Can I share what neighbors on your block are saving?",
+  },
   { speaker: "Customer", text: "How much are we talking about?" },
-  { speaker: "Agent", text: "Homes your size in Westview are averaging $180 to $240 off the monthly utility bill, with no upfront cost." },
+  {
+    speaker: "Agent",
+    text: "Homes your size in Westview are averaging $180 to $240 off the monthly utility bill, with no upfront cost.",
+  },
   { speaker: "Customer", text: "That's more than I expected. What would the next step look like?" },
-  { speaker: "Agent", text: "A 30-minute on-site assessment. Devon covers your territory — would Thursday evening work?" },
+  {
+    speaker: "Agent",
+    text: "A 30-minute on-site assessment. Devon covers your territory — would Thursday evening work?",
+  },
   { speaker: "Customer", text: "Thursday after 5:30 could work." },
 ];
 
@@ -296,10 +311,34 @@ export const AI_SUMMARY = {
 };
 
 export const DEMO_TIMELINE: TimelineEvent[] = [
-  { id: "d1", kind: "call", title: "Call Connected", detail: "Outbound · 4m 18s · Recorded", at: "Apr 12 · 5:34 PM" },
-  { id: "d2", kind: "sms", title: "SMS Sent", detail: "Savings summary link delivered", at: "Apr 12 · 5:41 PM" },
-  { id: "d3", kind: "email", title: "Email Sent", detail: "Westview neighborhood report", at: "Apr 12 · 5:44 PM" },
-  { id: "d4", kind: "disposition", title: "Call Disposition", detail: "Follow Up — callback requested", at: "Apr 12 · 5:46 PM" },
+  {
+    id: "d1",
+    kind: "call",
+    title: "Call Connected",
+    detail: "Outbound · 4m 18s · Recorded",
+    at: "Apr 12 · 5:34 PM",
+  },
+  {
+    id: "d2",
+    kind: "sms",
+    title: "SMS Sent",
+    detail: "Savings summary link delivered",
+    at: "Apr 12 · 5:41 PM",
+  },
+  {
+    id: "d3",
+    kind: "email",
+    title: "Email Sent",
+    detail: "Westview neighborhood report",
+    at: "Apr 12 · 5:44 PM",
+  },
+  {
+    id: "d4",
+    kind: "disposition",
+    title: "Call Disposition",
+    detail: "Follow Up — callback requested",
+    at: "Apr 12 · 5:46 PM",
+  },
 ];
 
 export const FULL_REPORT = {

@@ -39,73 +39,72 @@ export function ContactPanel() {
           </p>
         </div>
       ) : (
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-        <div className="flex items-center gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-gold/25 bg-gold/[0.08] font-display text-[15px] font-medium text-gold shadow-raised">
-            {lead.name
-              .split(" ")
-              .map((p) => p[0])
-              .join("")}
-          </span>
-          <div className="min-w-0">
-            <div className="truncate font-display text-[16px] font-medium tracking-[-0.01em] text-foreground">
-              {lead.name}
-            </div>
-            <div className="mt-1 flex items-center gap-1.5">
-              <StatusDot tone="live" />
-              <span className="truncate text-[11.5px] text-live">{leadState.stage}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-2.5">
-          <Line icon={<Phone className="size-3.5" />} value={lead.phone} />
-          <Line icon={<Mail className="size-3.5" />} value={lead.email} />
-          <Line icon={<MapPin className="size-3.5" />} value={address} />
-        </div>
-
-        <div className="border-t border-border/70 pt-3">
-          <div className="flex items-baseline justify-between">
-            <span className="label-caps">Lead score</span>
-            <span className="font-numeric text-[12.5px] font-semibold text-cc-violet">
-              {lead.score}
-              <span className="text-cc-muted"> / 100</span>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+          <div className="flex items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-gold/25 bg-gold/[0.08] font-display text-[15px] font-medium text-gold shadow-raised">
+              {lead.name
+                .split(" ")
+                .map((p) => p[0])
+                .join("")}
             </span>
+            <div className="min-w-0">
+              <div className="truncate font-display text-[16px] font-medium tracking-[-0.01em] text-foreground">
+                {lead.name}
+              </div>
+              <div className="mt-1 flex items-center gap-1.5">
+                <StatusDot tone="live" />
+                <span className="truncate text-[11.5px] text-live">{leadState.stage}</span>
+              </div>
+            </div>
           </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
-            <div
-              className="h-full rounded-full cc-gradient-violet transition-[width] duration-700 ease-[var(--ease-out-expo)]"
-              style={{ width: `${Math.min(100, Math.max(0, lead.score))}%` }}
-            />
+
+          <div className="space-y-2.5">
+            <Line icon={<Phone className="size-3.5" />} value={lead.phone} />
+            <Line icon={<Mail className="size-3.5" />} value={lead.email} />
+            <Line icon={<MapPin className="size-3.5" />} value={address} />
           </div>
-        </div>
 
-        <div className="grid grid-cols-2 gap-1.5">
-          <MiniMetric label="Attempt" value={`#${lead.attempt}`} tone="cyan" />
-          <MiniMetric label="Rank" value={lead.rank} tone="violet" />
-          <MiniMetric label="Source" value={lead.source} tone="green" />
-          <MiniMetric label="Last" value={lead.lastContact} tone="amber" />
-        </div>
+          <div className="border-t border-border/70 pt-3">
+            <div className="flex items-baseline justify-between">
+              <span className="label-caps">Lead score</span>
+              <span className="font-numeric text-[12.5px] font-semibold text-cc-violet">
+                {lead.score}
+                <span className="text-cc-muted"> / 100</span>
+              </span>
+            </div>
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+              <div
+                className="h-full rounded-full cc-gradient-violet transition-[width] duration-700 ease-[var(--ease-out-expo)]"
+                style={{ width: `${Math.min(100, Math.max(0, lead.score))}%` }}
+              />
+            </div>
+          </div>
 
-        <dl className="border-t border-border/70 pt-1">
-          <MetaRow label="Best time" value={lead.bestTime} />
-        </dl>
-
-
-        <div className="mt-auto grid gap-1.5">
           <div className="grid grid-cols-2 gap-1.5">
-            <ToolButton onClick={() => sendSMS("Savings summary link delivered")}>
-              <MessageSquare className="size-3.5" /> SMS
-            </ToolButton>
-            <ToolButton onClick={() => sendEmail("Westview savings breakdown")}>
-              <Mail className="size-3.5" /> Email
+            <MiniMetric label="Attempt" value={`#${lead.attempt}`} tone="cyan" />
+            <MiniMetric label="Rank" value={lead.rank} tone="violet" />
+            <MiniMetric label="Source" value={lead.source} tone="green" />
+            <MiniMetric label="Last" value={lead.lastContact} tone="amber" />
+          </div>
+
+          <dl className="border-t border-border/70 pt-1">
+            <MetaRow label="Best time" value={lead.bestTime} />
+          </dl>
+
+          <div className="mt-auto grid gap-1.5">
+            <div className="grid grid-cols-2 gap-1.5">
+              <ToolButton onClick={() => sendSMS("Savings summary link delivered")}>
+                <MessageSquare className="size-3.5" /> SMS
+              </ToolButton>
+              <ToolButton onClick={() => sendEmail("Westview savings breakdown")}>
+                <Mail className="size-3.5" /> Email
+              </ToolButton>
+            </div>
+            <ToolButton tone="gold" onClick={() => setProfileOpen(true)}>
+              View Full Profile
             </ToolButton>
           </div>
-          <ToolButton tone="gold" onClick={() => setProfileOpen(true)}>
-            View Full Profile
-          </ToolButton>
         </div>
-      </div>
       )}
 
       <Sheet open={profileOpen} onOpenChange={setProfileOpen}>

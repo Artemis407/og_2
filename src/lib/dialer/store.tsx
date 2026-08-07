@@ -215,7 +215,8 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   }, [baseLead.addressQuery, baseLead.address]);
   const selectedProperty = properties[baseLead.id] ?? geocoded[effectiveAddress] ?? null;
   const propertyIntel = useMemo(
-    () => (DEMO_DATA_ENABLED ? deriveIntel(baseLead.property, selectedProperty) : UNAVAILABLE_INTEL),
+    () =>
+      DEMO_DATA_ENABLED ? deriveIntel(baseLead.property, selectedProperty) : UNAVAILABLE_INTEL,
     [baseLead.property, selectedProperty],
   );
   const lead: Lead = useMemo(
@@ -242,7 +243,6 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   const leadState = states[lead.id] ?? baseLeadState(lead);
   const isLive = callStatus === "connected" || callStatus === "dialing";
 
-
   /* ---------- persistence ---------- */
   useEffect(() => {
     try {
@@ -266,16 +266,13 @@ export function DialerProvider({ children }: { children: ReactNode }) {
     }
   }, [states, hydrated]);
 
-  const patchLead = useCallback(
-    (id: string, patch: (s: LeadState) => LeadState) => {
-      setStates((prev) => {
-        const current =
-          prev[id] ?? baseLeadState(ACTIVE_LEADS.find((l) => l.id === id) ?? EMPTY_LEAD);
-        return { ...prev, [id]: patch(current) };
-      });
-    },
-    [],
-  );
+  const patchLead = useCallback((id: string, patch: (s: LeadState) => LeadState) => {
+    setStates((prev) => {
+      const current =
+        prev[id] ?? baseLeadState(ACTIVE_LEADS.find((l) => l.id === id) ?? EMPTY_LEAD);
+      return { ...prev, [id]: patch(current) };
+    });
+  }, []);
 
   const addTimelineEvent = useCallback(
     (kind: TimelineKind, title: string, detail: string) => {
@@ -607,8 +604,7 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   }, [baseLead.id]);
 
   const appointmentsToday = useMemo(
-    () =>
-      Object.values(states).filter((s) => s.appointment).length + (DEMO_DATA_ENABLED ? 2 : 0),
+    () => Object.values(states).filter((s) => s.appointment).length + (DEMO_DATA_ENABLED ? 2 : 0),
     [states],
   );
 
@@ -639,7 +635,7 @@ export function DialerProvider({ children }: { children: ReactNode }) {
           : "Offline",
       extension: session.phone?.extension ?? "—",
       campaign: session.campaign
-        ? (session.campaign.campaignName?.trim() || session.campaign.campaignId)
+        ? session.campaign.campaignName?.trim() || session.campaign.campaignId
         : "No campaign selected",
     };
   }, [bootstrap]);

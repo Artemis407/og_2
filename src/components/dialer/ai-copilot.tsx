@@ -68,7 +68,6 @@ export function AiCopilotPanel() {
               </p>
             </div>
 
-
             <div>
               <div className="label-caps mb-2">Suggested response</div>
               <p className="rounded-xl border border-border panel-raised-surface p-3.5 text-[13px] leading-[1.7] text-foreground shadow-raised">
@@ -86,26 +85,24 @@ export function AiCopilotPanel() {
             <div>
               <div className="label-caps mb-2">Alternative angles</div>
               <ul className="space-y-2">
-                {AI_SUGGESTION.alternatives
-                  .slice(0, expanded ? undefined : 2)
-                  .map((a) => (
-                    <li
-                      key={a.id}
-                      className="hover-lift rounded-xl border border-border panel-raised-surface p-3.5 hover:border-gold/25"
+                {AI_SUGGESTION.alternatives.slice(0, expanded ? undefined : 2).map((a) => (
+                  <li
+                    key={a.id}
+                    className="hover-lift rounded-xl border border-border panel-raised-surface p-3.5 hover:border-gold/25"
+                  >
+                    <div className="label-caps text-gold">{a.angle}</div>
+                    <p className="mt-1.5 text-[12.5px] leading-[1.65] text-muted-foreground">
+                      {a.text}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => insertResponse(a.text)}
+                      className="mt-2 text-[11px] font-medium text-gold hover:underline"
                     >
-                      <div className="label-caps text-gold">{a.angle}</div>
-                      <p className="mt-1.5 text-[12.5px] leading-[1.65] text-muted-foreground">
-                        {a.text}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => insertResponse(a.text)}
-                        className="mt-2 text-[11px] font-medium text-gold hover:underline"
-                      >
-                        Use this response
-                      </button>
-                    </li>
-                  ))}
+                      Use this response
+                    </button>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
@@ -182,9 +179,7 @@ function AiCapabilityStrip({ live }: { live: boolean }) {
               !live && "opacity-55",
             )}
           >
-            <span
-              className={cn("size-[3px] rounded-full bg-current", live && "cc-animate-dot")}
-            />
+            <span className={cn("size-[3px] rounded-full bg-current", live && "cc-animate-dot")} />
             {c.label}
           </span>
         ))}

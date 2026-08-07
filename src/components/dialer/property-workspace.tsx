@@ -43,8 +43,14 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 const FALLBACK_CENTER = { lat: 28.479, lng: -81.61 }; /* Windermere, FL demo property */
 
 export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "street" }) {
-  const { lead, selectedProperty, propertyIntel, selectProperty, effectiveAddress, resolveEffectiveAddress } =
-    useDialer();
+  const {
+    lead,
+    selectedProperty,
+    propertyIntel,
+    selectProperty,
+    effectiveAddress,
+    resolveEffectiveAddress,
+  } = useDialer();
   const [zoom, setZoom] = useState(19);
   const [satellite, setSatellite] = useState(true);
   const [labels, setLabels] = useState(true);
@@ -124,7 +130,11 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
                   checked={parcelLayer}
                   onChange={setParcelLayer}
                 />
-                <LayerToggle label="Satellite imagery" checked={satellite} onChange={setSatellite} />
+                <LayerToggle
+                  label="Satellite imagery"
+                  checked={satellite}
+                  onChange={setSatellite}
+                />
               </div>
             </PopoverContent>
           </Popover>
@@ -236,7 +246,6 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
           loading={mapsReady && !selectedProperty}
           onOpenReport={() => setReportOpen(true)}
         />
-
       </div>
 
       <FullReportDialog open={reportOpen} onClose={() => setReportOpen(false)} />
@@ -250,19 +259,21 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
-            {["Upload from device", "Capture from satellite imagery", "Import from county records"].map(
-              (o) => (
-                <div
-                  key={o}
-                  className="rounded-lg border border-border bg-panel-raised px-3 py-2.5 text-[12.5px] text-foreground"
-                >
-                  {o}
-                  <span className="ml-2 text-[11px] font-medium text-muted-foreground">
-                    Coming soon
-                  </span>
-                </div>
-              ),
-            )}
+            {[
+              "Upload from device",
+              "Capture from satellite imagery",
+              "Import from county records",
+            ].map((o) => (
+              <div
+                key={o}
+                className="rounded-lg border border-border bg-panel-raised px-3 py-2.5 text-[12.5px] text-foreground"
+              >
+                {o}
+                <span className="ml-2 text-[11px] font-medium text-muted-foreground">
+                  Coming soon
+                </span>
+              </div>
+            ))}
           </div>
           <DialogFooter>
             <Button
@@ -299,9 +310,7 @@ export function FullReportDialog({ open, onClose }: { open: boolean; onClose: ()
   const { lead, propertyIntel, selectedProperty, leadState, demoDataEnabled } = useDialer();
   /* Ownership / parcel / roof / solar records have no backend provider yet, so
      the production report shows only what Google Maps actually returned. */
-  const report = demoDataEnabled
-    ? FULL_REPORT
-    : { parcel: [], ownership: [], roof: [], solar: [] };
+  const report = demoDataEnabled ? FULL_REPORT : { parcel: [], ownership: [], roof: [], solar: [] };
   const sections: [string, [string, string][]][] = [
     [
       "Overview",
@@ -342,9 +351,9 @@ export function FullReportDialog({ open, onClose }: { open: boolean; onClose: ()
         "AI property analysis is not connected yet — no automated insight is generated for this address.",
       ]
     : [
-    `Pool status — ${propertyIntel.poolVisible}. Position the offer accordingly.`,
-    `Valuation ${propertyIntel.estimatedValue} with ${propertyIntel.livingArea} living area supports a premium package and financing approval.`,
-    `${propertyIntel.roofType} roof plus ${propertyIntel.solarSuitability.split("—")[0]?.trim().toLowerCase()} exposure — lead with efficiency savings.`,
+        `Pool status — ${propertyIntel.poolVisible}. Position the offer accordingly.`,
+        `Valuation ${propertyIntel.estimatedValue} with ${propertyIntel.livingArea} living area supports a premium package and financing approval.`,
+        `${propertyIntel.roofType} roof plus ${propertyIntel.solarSuitability.split("—")[0]?.trim().toLowerCase()} exposure — lead with efficiency savings.`,
       ];
 
   return (
@@ -429,4 +438,3 @@ export function FullReportDialog({ open, onClose }: { open: boolean; onClose: ()
     </Sheet>
   );
 }
-

@@ -74,9 +74,7 @@ export function CockpitHeader() {
         <div
           className={cn(
             "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1",
-            live && !onHold
-              ? "border-live/40 bg-live/[0.09]"
-              : "border-border/80 bg-white/[0.025]",
+            live && !onHold ? "border-live/40 bg-live/[0.09]" : "border-border/80 bg-white/[0.025]",
           )}
         >
           <StatusDot tone={live && !onHold ? "live" : onHold ? "warn" : "idle"} />
@@ -124,12 +122,7 @@ export function CockpitHeader() {
 
       {/* Controls */}
       <div className="flex shrink-0 items-center gap-2 border-l border-border pl-4">
-        <ToolButton
-          onClick={muteCall}
-          active={muted}
-          ariaPressed={muted}
-          title="Toggle microphone"
-        >
+        <ToolButton onClick={muteCall} active={muted} ariaPressed={muted} title="Toggle microphone">
           {muted ? <MicOff className="size-3.5" /> : <Mic className="size-3.5" />}
           {muted ? "Muted" : "Mute"}
         </ToolButton>

@@ -273,9 +273,7 @@ export function SidebarCallControls({ railCollapsed }: { railCollapsed: boolean 
               >
                 <span className="flex-1 text-left">Dispositions</span>
                 {leadState.disposition ? (
-                  <span className="truncate text-[10.5px] text-live">
-                    {leadState.disposition}
-                  </span>
+                  <span className="truncate text-[10.5px] text-live">{leadState.disposition}</span>
                 ) : null}
                 <ChevronDown
                   className={cn(
@@ -306,9 +304,7 @@ export function SidebarCallControls({ railCollapsed }: { railCollapsed: boolean 
                         )}
                       >
                         {d}
-                        {selected ? (
-                          <StatusDot tone={destructive ? "danger" : "live"} />
-                        ) : null}
+                        {selected ? <StatusDot tone={destructive ? "danger" : "live"} /> : null}
                       </button>
                     );
                   })}

@@ -41,7 +41,6 @@ export function AiSummaryPanel() {
         </span>
       }
     >
-
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {!live ? (
           <p className="text-[12px] leading-relaxed text-muted-foreground">
