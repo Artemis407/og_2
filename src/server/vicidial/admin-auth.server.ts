@@ -28,11 +28,7 @@ import {
   yn,
 } from "./db.server";
 import { verifyVicidialPassword } from "./password.server";
-import {
-  destroyAdminSession,
-  readAdminSession,
-  writeAdminSession,
-} from "./admin-session.server";
+import { destroyAdminSession, readAdminSession, writeAdminSession } from "./admin-session.server";
 import { discoverNativeAdminEntryPoint, resolveDialerTarget } from "./dialer-registry.server";
 
 /**
@@ -141,7 +137,9 @@ export async function getAdminGatewayStatus(dialerId?: string): Promise<AdminGat
   };
 }
 
-function toSummary(session: Awaited<ReturnType<typeof readAdminSession>>): AdminSessionSummary | null {
+function toSummary(
+  session: Awaited<ReturnType<typeof readAdminSession>>,
+): AdminSessionSummary | null {
   if (!session) return null;
   return {
     user: session.user,
@@ -150,6 +148,38 @@ function toSummary(session: Awaited<ReturnType<typeof readAdminSession>>): Admin
     dialerId: session.dialerId,
     startedAt: session.startedAt,
   };
+}
+
+/**
+ * Diagnostic stages of the administrative login flow. Stage names are safe to
+ * log: they describe *where* the flow was, never *what* was supplied.
+ */
+export type AdminLoginStage =
+  | "resolve_dialer"
+  | "detect_permissions"
+  | "load_admin_user"
+  | "verify_password"
+  | "privilege_check"
+  | "write_admin_session"
+  | "discover_native_admin"
+  | "completed";
+
+/**
+ * Emits a credential-free diagnostic line for journalctl.
+ *
+ * Only the stage and non-sensitive error identity (name/code/message) are
+ * logged. Never passwords (supplied or stored), DB credentials, session
+ * secrets, cookies, or SQL parameter values.
+ */
+function logAdminLoginFailure(stage: AdminLoginStage, error: unknown): void {
+  const err = error as { name?: unknown; code?: unknown; message?: unknown } | null;
+  const safe = {
+    stage,
+    code: typeof err?.code === "string" ? err.code : null,
+    name: typeof err?.name === "string" ? err.name : typeof error,
+    message: typeof err?.message === "string" ? err.message.slice(0, 300) : "unknown error",
+  };
+  console.error("[vicidial-admin] login failed", safe);
 }
 
 /**
@@ -162,130 +192,151 @@ function toSummary(session: Awaited<ReturnType<typeof readAdminSession>>): Admin
  *  - when native administrative permission columns exist, at least one is enabled
  *
  * A valid *agent* credential is therefore never sufficient.
+ *
+ * Unexpected exceptions never escape to the client RPC: they are logged with a
+ * safe stage marker and reported as `unavailable`.
  */
 export async function authenticateAdministrator(input: {
   user: string;
   password: string;
   dialerId?: string;
 }): Promise<AdminLoginResult> {
-  const user = input.user.trim();
-  const target = resolveDialerTarget(input.dialerId);
-
-  if (!isVicidialConfigured() || !target) {
-    return {
-      ok: false,
-      reason: "not_configured",
-      message: "Administrative access is unavailable because no dialer is connected.",
-    };
-  }
-
-  if (!user || !input.password) {
-    return {
-      ok: false,
-      reason: "invalid_credentials",
-      message: "Enter your VICIdial administrator username and password.",
-    };
-  }
-
-  const permissionColumns = await detectAdminPermissionColumns();
-  const columns = [
-    "user",
-    "pass",
-    "full_name",
-    "user_level",
-    "user_group",
-    "active",
-    ...permissionColumns,
-  ].join(", ");
-
-  let row: AdminUserRow | undefined;
+  let stage: AdminLoginStage = "resolve_dialer";
   try {
-    const rows = await vicidialQuery<AdminUserRow>(
-      `SELECT ${columns} FROM vicidial_users WHERE user = ? AND active = 'Y' LIMIT 1`,
-      [user],
-    );
-    row = rows[0];
-  } catch (error) {
-    if (error instanceof VicidialNotConfiguredError) {
+    const user = input.user.trim();
+    const target = resolveDialerTarget(input.dialerId);
+
+    if (!isVicidialConfigured() || !target) {
       return {
         ok: false,
         reason: "not_configured",
         message: "Administrative access is unavailable because no dialer is connected.",
       };
     }
-    if (error instanceof VicidialUnavailableError) {
+
+    if (!user || !input.password) {
       return {
         ok: false,
-        reason: "unavailable",
-        message: "The dialer is temporarily unreachable. Please try again.",
+        reason: "invalid_credentials",
+        message: "Enter your VICIdial administrator username and password.",
       };
     }
-    throw error;
-  }
 
-  // Unknown user, wrong password and inactive account are indistinguishable.
-  const passwordOk = row ? await verifyVicidialPassword(input.password, row.pass ?? null) : false;
-  if (row) row.pass = null;
-  if (!row || !passwordOk) {
-    return {
-      ok: false,
-      reason: "invalid_credentials",
-      message: "Those administrator credentials were not accepted.",
-    };
-  }
+    stage = "detect_permissions";
+    const permissionColumns = await detectAdminPermissionColumns();
+    const columns = [
+      "user",
+      "pass",
+      "full_name",
+      "user_level",
+      "user_group",
+      "active",
+      ...permissionColumns,
+    ].join(", ");
 
-  const levelRaw = row.user_level;
-  const parsedLevel = levelRaw == null ? Number.NaN : Number.parseInt(String(levelRaw), 10);
-  const userLevel = Number.isFinite(parsedLevel) ? parsedLevel : 0;
-  const minimum = minimumAdminUserLevel();
+    stage = "load_admin_user";
+    let row: AdminUserRow | undefined;
+    try {
+      const rows = await vicidialQuery<AdminUserRow>(
+        `SELECT ${columns} FROM vicidial_users WHERE user = ? AND active = 'Y' LIMIT 1`,
+        [user],
+      );
+      row = rows[0];
+    } catch (error) {
+      if (error instanceof VicidialNotConfiguredError) {
+        return {
+          ok: false,
+          reason: "not_configured",
+          message: "Administrative access is unavailable because no dialer is connected.",
+        };
+      }
+      if (error instanceof VicidialUnavailableError) {
+        logAdminLoginFailure(stage, error);
+        return {
+          ok: false,
+          reason: "unavailable",
+          message: "The dialer is temporarily unreachable. Please try again.",
+        };
+      }
+      throw error;
+    }
 
-  const hasAdminPermission =
-    permissionColumns.length === 0 ||
-    permissionColumns.some((column) => yn(row?.[column] as unknown) === true);
+    // Unknown user, wrong password and inactive account are indistinguishable.
+    stage = "verify_password";
+    const passwordOk = row ? await verifyVicidialPassword(input.password, row.pass ?? null) : false;
+    if (row) row.pass = null;
+    if (!row || !passwordOk) {
+      return {
+        ok: false,
+        reason: "invalid_credentials",
+        message: "Those administrator credentials were not accepted.",
+      };
+    }
 
-  if (userLevel < minimum || !hasAdminPermission) {
-    return {
-      ok: false,
-      reason: "insufficient_privilege",
-      message:
-        "This account is not authorized for dialer administration. Administrative access requires an administrator-level VICIdial user.",
-    };
-  }
+    stage = "privilege_check";
+    const levelRaw = row.user_level;
+    const parsedLevel = levelRaw == null ? Number.NaN : Number.parseInt(String(levelRaw), 10);
+    const userLevel = Number.isFinite(parsedLevel) ? parsedLevel : 0;
+    const minimum = minimumAdminUserLevel();
 
-  await writeAdminSession({
-    artemisAdminSessionId: randomUUID(),
-    startedAt: new Date().toISOString(),
-    user: String(row.user),
-    fullName: row.full_name ?? null,
-    userLevel,
-    userGroupId: row.user_group ? String(row.user_group) : null,
-    dialerId: target.dialerId,
-  });
+    const hasAdminPermission =
+      permissionColumns.length === 0 ||
+      permissionColumns.some((column) => yn(row?.[column] as unknown) === true);
 
-  const entryPoint = await discoverNativeAdminEntryPoint(target.dialerId);
+    if (userLevel < minimum || !hasAdminPermission) {
+      return {
+        ok: false,
+        reason: "insufficient_privilege",
+        message:
+          "This account is not authorized for dialer administration. Administrative access requires an administrator-level VICIdial user.",
+      };
+    }
 
-  return {
-    ok: true,
-    session: {
+    stage = "write_admin_session";
+    await writeAdminSession({
+      artemisAdminSessionId: randomUUID(),
+      startedAt: new Date().toISOString(),
       user: String(row.user),
       fullName: row.full_name ?? null,
       userLevel,
+      userGroupId: row.user_group ? String(row.user_group) : null,
       dialerId: target.dialerId,
-      startedAt: new Date().toISOString(),
-    },
-    nativeAdmin: {
-      available: Boolean(entryPoint.path),
-      publicUrl: entryPoint.publicUrl,
-      needsProxyConfiguration: entryPoint.needsProxyConfiguration,
-      // Native VICIdial keeps its own PHP/HTTP authentication. Artemis authorizes
-      // the hand-off; it never fakes or injects a native session.
-      requiresNativeSignIn: true,
-      message: entryPoint.message,
-    },
-    message: entryPoint.publicUrl
-      ? "Administrator verified. Continue to the native dialer administration interface and sign in there."
-      : entryPoint.message,
-  };
+    });
+
+    stage = "discover_native_admin";
+    const entryPoint = await discoverNativeAdminEntryPoint(target.dialerId);
+
+    stage = "completed";
+    return {
+      ok: true,
+      session: {
+        user: String(row.user),
+        fullName: row.full_name ?? null,
+        userLevel,
+        dialerId: target.dialerId,
+        startedAt: new Date().toISOString(),
+      },
+      nativeAdmin: {
+        available: Boolean(entryPoint.path),
+        publicUrl: entryPoint.publicUrl,
+        needsProxyConfiguration: entryPoint.needsProxyConfiguration,
+        // Native VICIdial keeps its own PHP/HTTP authentication. Artemis authorizes
+        // the hand-off; it never fakes or injects a native session.
+        requiresNativeSignIn: true,
+        message: entryPoint.message,
+      },
+      message: entryPoint.publicUrl
+        ? "Administrator verified. Continue to the native dialer administration interface and sign in there."
+        : entryPoint.message,
+    };
+  } catch (error) {
+    logAdminLoginFailure(stage, error);
+    return {
+      ok: false,
+      reason: "unavailable",
+      message: "Administrative sign-in is temporarily unavailable. Please try again.",
+    };
+  }
 }
 
 export async function endAdminSession(): Promise<{ ok: true }> {
