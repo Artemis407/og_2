@@ -76,7 +76,7 @@ function LoginPage() {
 
           <button
             type="button"
-            onClick={() => navigate({ to: "/command-center" })}
+            onClick={() => navigate({ to: "/admin-login" })}
             className="mt-3 flex h-11 w-full items-center justify-between rounded-md border border-border bg-panel-raised px-4 text-foreground transition-colors hover:border-gold/40 hover:text-gold outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.09em]">
@@ -96,10 +96,11 @@ function LoginPage() {
 
         <p className="mt-6 text-center text-[11.5px] text-muted-foreground">
           Administrator?{" "}
-          <Link to="/command-center" className="text-gold hover:underline">
-            Open the Command Center
+          <Link to="/admin-login" className="text-gold hover:underline">
+            Open the administrative gateway
           </Link>
         </p>
+
       </div>
     </div>
   );
