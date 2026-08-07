@@ -32,6 +32,7 @@ import { isVicidialConfigured } from "./db.server";
 import {
   authenticateAgent,
   authenticatePhone,
+  findCampaignAccessDiagnostics,
   findConfiguredServer,
   findLiveAgentState,
   findUserGroup,
@@ -203,6 +204,25 @@ async function discoverCampaigns(profile: VicidialAgentUser): Promise<{
 
   const permittedCampaigns = campaigns.filter((c) => c.permitted && c.active);
 
+  // When nothing is selectable, explain WHY using real VICIdial state instead
+  // of returning a silent empty selector.
+  const diagnostics =
+    permittedCampaigns.length === 0
+      ? await findCampaignAccessDiagnostics({
+          user: profile.user,
+          ...(userGroup?.allowedCampaignIds
+            ? { allowedCampaignIds: userGroup.allowedCampaignIds }
+            : {}),
+        }).catch(() => [])
+      : [];
+
+  const message =
+    permittedCampaigns.length > 0
+      ? "Select a campaign to start your session."
+      : diagnostics.length > 0
+        ? `No selectable campaign. ${diagnostics[0]!.detail}`
+        : NO_CAMPAIGNS_MESSAGE;
+
   return {
     campaigns,
     userGroup,
@@ -210,10 +230,9 @@ async function discoverCampaigns(profile: VicidialAgentUser): Promise<{
       ok: true,
       campaigns,
       permittedCampaigns,
-      message:
-        permittedCampaigns.length === 0
-          ? NO_CAMPAIGNS_MESSAGE
-          : "Select a campaign to start your session.",
+      diagnostics,
+      fresh: true,
+      message,
     },
   };
 }
@@ -222,22 +241,46 @@ async function discoverCampaigns(profile: VicidialAgentUser): Promise<{
  * Re-queries the live backend for the authenticated agent's permitted campaigns
  * ("Refresh Campaign List"). Requires an authenticated agent session.
  */
-export async function refreshPermittedCampaigns(): Promise<VicidialCampaignDiscovery> {
+export async function refreshPermittedCampaigns(input?: {
+  user?: string;
+  password?: string;
+}): Promise<VicidialCampaignDiscovery> {
+  const empty = (message: string): VicidialCampaignDiscovery => ({
+    ok: false,
+    campaigns: [],
+    permittedCampaigns: [],
+    diagnostics: [],
+    fresh: false,
+    message,
+  });
+
   const stored = isVicidialConfigured() ? await readAgentSession() : null;
-  const profile = stored?.user ?? null;
-  if (!profile) {
-    return {
-      ok: false,
-      campaigns: [],
-      permittedCampaigns: [],
-      message: "Authenticate your agent credentials before loading campaigns.",
-    };
+  let profile = stored?.user ?? null;
+
+  // Allow refreshing before "Start Session" by validating the typed agent
+  // credentials server-side first. Credentials are never persisted.
+  if (!profile && stored?.phoneStage && input?.user && input?.password) {
+    try {
+      profile = await authenticateAgent({ user: input.user.trim(), password: input.password });
+    } catch {
+      return empty(BACKEND_UNAVAILABLE);
+    }
+    if (profile?.active) {
+      await writeAgentSession({ ...stored, user: profile });
+    } else {
+      return empty(GENERIC_FAILURE);
+    }
   }
+
+  if (!profile) {
+    return empty("Enter your agent credentials to load campaigns.");
+  }
+
   try {
     const { discovery } = await discoverCampaigns(profile);
     return discovery;
   } catch {
-    return { ok: false, campaigns: [], permittedCampaigns: [], message: BACKEND_UNAVAILABLE };
+    return empty(BACKEND_UNAVAILABLE);
   }
 }
 
@@ -267,6 +310,7 @@ function operationalFor(input: {
     dialingAvailable:
       input.authenticated && input.phoneAssociated && liveSessionActive && permitted.length > 0,
     phoneAssociated: input.phoneAssociated,
+    liveSessionActive,
     blockers,
   };
 }
@@ -400,6 +444,7 @@ export async function getCockpitBootstrap(): Promise<VicidialCockpitBootstrap> {
         campaignSelectionRequired: false,
         dialingAvailable: false,
         phoneAssociated: Boolean(stored?.phoneStage),
+        liveSessionActive: false,
         blockers: ["not_authenticated"],
       },
       reference: { campaigns: [], dispositions: [], pauseCodes: [] },
