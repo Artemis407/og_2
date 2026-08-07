@@ -51,6 +51,6 @@ describe("native admin handoff", () => {
     expect(form).toContain(
       "Your browser may ask you to enter your VICIdial administrator credentials again.",
     );
-    expect(form).not.toMatch(/Authorization|btoa\(|Basic /);
+    expect(form).not.toMatch(/headers:|btoa\(/);
   });
 });
