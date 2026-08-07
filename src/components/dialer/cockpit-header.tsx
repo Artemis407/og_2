@@ -29,6 +29,7 @@ export function CockpitHeader() {
     nextCallIn,
     hasLead,
     agent,
+    previewMode,
   } = useDialer();
 
   const nextLead = leads.length > 0 ? leads[(leadIndex + 1) % leads.length]! : null;
@@ -47,6 +48,12 @@ export function CockpitHeader() {
 
   return (
     <header className="relative flex h-14 shrink-0 items-center gap-5 border-b border-border bg-[#101317] px-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+      {previewMode && (
+        <span className="shrink-0 rounded-full border border-gold/45 bg-gold/[0.1] px-2.5 py-0.5 font-instrument text-[10px] uppercase tracking-[0.16em] text-gold">
+          Preview Mode
+        </span>
+      )}
+
       {/* Current call */}
       <div className="flex min-w-0 items-center gap-3">
         <div className="shrink-0">

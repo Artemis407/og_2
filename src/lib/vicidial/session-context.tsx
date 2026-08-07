@@ -26,6 +26,25 @@ export function VicidialSessionProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Supplies a fixed bootstrap without contacting the backend. Used only by the
+ * isolated `/cockpit-preview` visual-review route — it performs no VICIdial
+ * query, session write, or telephony call of any kind.
+ */
+export function VicidialSessionValueProvider({
+  bootstrap,
+  children,
+}: {
+  bootstrap: VicidialCockpitBootstrap;
+  children: ReactNode;
+}) {
+  return (
+    <VicidialSessionContext.Provider value={{ bootstrap, isLoading: false }}>
+      {children}
+    </VicidialSessionContext.Provider>
+  );
+}
+
 export function useVicidialSession() {
   return useContext(VicidialSessionContext);
 }

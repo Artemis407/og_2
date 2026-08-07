@@ -62,13 +62,19 @@ export type LeadState = {
 type PersistShape = Record<string, LeadState>;
 
 const STORAGE_KEY = "artemis-dialer-state-v1";
+const PREVIEW_STORAGE_KEY = "artemis-dialer-preview-state-v1";
 
 /**
- * Leads available to the cockpit. Demo leads exist ONLY in an explicitly opted-in
- * development build; the authenticated production cockpit starts with no lead
- * loaded until real VICIdial lead delivery is wired.
+ * Leads available to the cockpit.
+ *
+ * Demo/preview fixtures are available ONLY when the caller explicitly opts in:
+ * either an opted-in development build (`DEMO_DATA_ENABLED`) or the isolated
+ * `/cockpit-preview` route. The authenticated production cockpit always starts
+ * with no lead loaded until real VICIdial lead delivery is wired.
  */
-const ACTIVE_LEADS: Lead[] = DEMO_DATA_ENABLED ? LEADS : [];
+export function activeLeadsFor(demoEnabled: boolean): Lead[] {
+  return demoEnabled ? LEADS : [];
+}
 
 /** Real authenticated agent identity rendered by the cockpit chrome. */
 export type AgentIdentity = {
@@ -87,28 +93,30 @@ function uid(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-function baseLeadState(lead: Lead): LeadState {
+function baseLeadState(lead: Lead, demoEnabled: boolean): LeadState {
+  const seeded = demoEnabled && lead.id === LEADS[0]!.id;
   return {
     stage: lead.stage,
     disposition: null,
-    timeline: DEMO_DATA_ENABLED && lead.id === LEADS[0]!.id ? DEMO_TIMELINE : [],
-    notes:
-      DEMO_DATA_ENABLED && lead.id === LEADS[0]!.id
-        ? [
-            {
-              id: "n-demo",
-              body: "Homeowner confirmed tile roof and asked about neighbor savings. Wants numbers before committing to a visit.",
-              author: AGENT.name,
-              at: "Apr 12 · 5:46 PM",
-            },
-          ]
-        : [],
+    timeline: seeded ? DEMO_TIMELINE : [],
+    notes: seeded
+      ? [
+          {
+            id: "n-demo",
+            body: "Homeowner confirmed tile roof and asked about neighbor savings. Wants numbers before committing to a visit.",
+            author: AGENT.name,
+            at: "Apr 12 · 5:46 PM",
+          },
+        ]
+      : [],
     appointment: null,
   };
 }
 
-function initialLeadStates(): PersistShape {
-  return Object.fromEntries(ACTIVE_LEADS.map((l) => [l.id, baseLeadState(l)]));
+function initialLeadStates(demoEnabled: boolean): PersistShape {
+  return Object.fromEntries(
+    activeLeadsFor(demoEnabled).map((l) => [l.id, baseLeadState(l, demoEnabled)]),
+  );
 }
 
 export type ComingSoon = { title: string; body: string } | null;
@@ -119,6 +127,8 @@ type DialerContextValue = {
   hasLead: boolean;
   /** True only in an opted-in development build. Never true in production. */
   demoDataEnabled: boolean;
+  /** True only on the isolated /cockpit-preview route. */
+  previewMode: boolean;
   leads: Lead[];
   lead: Lead;
   leadIndex: number;
@@ -182,9 +192,27 @@ type DialerContextValue = {
 
 const DialerContext = createContext<DialerContextValue | null>(null);
 
-export function DialerProvider({ children }: { children: ReactNode }) {
+/**
+ * Cockpit state provider.
+ *
+ * @param preview  When true the provider runs in isolated PREVIEW MODE: demo
+ *                 fixtures are loaded and every telephony control is simulated
+ *                 locally. Preview state is persisted under its own storage key
+ *                 and can never leak into the production `/cockpit` provider.
+ */
+export function DialerProvider({
+  children,
+  preview = false,
+}: {
+  children: ReactNode;
+  preview?: boolean;
+}) {
+  const demoEnabled = DEMO_DATA_ENABLED || preview;
+  const activeLeads = useMemo(() => activeLeadsFor(demoEnabled), [demoEnabled]);
+  const storageKey = preview ? PREVIEW_STORAGE_KEY : STORAGE_KEY;
+
   const [leadIndex, setLeadIndex] = useState(0);
-  const [states, setStates] = useState<PersistShape>(initialLeadStates);
+  const [states, setStates] = useState<PersistShape>(() => initialLeadStates(demoEnabled));
   const [hydrated, setHydrated] = useState(false);
   const [properties, setProperties] = useState<Record<string, SelectedProperty>>({});
   const [geocoded, setGeocoded] = useState<Record<string, SelectedProperty>>({});
@@ -200,23 +228,22 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   const [autoScroll, setAutoScroll] = useState(true);
   const [dialingMode, setDialingMode] = useState<DialingMode>("Power Dialer");
   const [lines, setLines] = useState(3);
-  const [callsToday, setCallsToday] = useState(DEMO_DATA_ENABLED ? 37 : 0);
+  const [callsToday, setCallsToday] = useState(demoEnabled ? 37 : 0);
   const [nextCallIn, setNextCallIn] = useState(12);
   const [dispositionPromptOpen, setDispositionPromptOpen] = useState(false);
   const [comingSoon, setComingSoon] = useState<ComingSoon>(null);
 
-  const baseLead = ACTIVE_LEADS[leadIndex] ?? EMPTY_LEAD;
-  const hasLead = ACTIVE_LEADS.length > 0;
+  const baseLead = activeLeads[leadIndex] ?? EMPTY_LEAD;
+  const hasLead = activeLeads.length > 0;
   /* Precedence: the lead's own address when valid, otherwise the demo property. */
   const effectiveAddress = useMemo(() => {
     const a = (baseLead.addressQuery ?? baseLead.address ?? "").trim();
     if (a.length >= 8) return a;
-    return DEMO_DATA_ENABLED ? DEFAULT_DEMO_ADDRESS : "";
+    return demoEnabled ? DEFAULT_DEMO_ADDRESS : "";
   }, [baseLead.addressQuery, baseLead.address]);
   const selectedProperty = properties[baseLead.id] ?? geocoded[effectiveAddress] ?? null;
   const propertyIntel = useMemo(
-    () =>
-      DEMO_DATA_ENABLED ? deriveIntel(baseLead.property, selectedProperty) : UNAVAILABLE_INTEL,
+    () => (demoEnabled ? deriveIntel(baseLead.property, selectedProperty) : UNAVAILABLE_INTEL),
     [baseLead.property, selectedProperty],
   );
   const lead: Lead = useMemo(
@@ -240,13 +267,13 @@ export function DialerProvider({ children }: { children: ReactNode }) {
         : baseLead,
     [baseLead, selectedProperty, propertyIntel],
   );
-  const leadState = states[lead.id] ?? baseLeadState(lead);
+  const leadState = states[lead.id] ?? baseLeadState(lead, demoEnabled);
   const isLive = callStatus === "connected" || callStatus === "dialing";
 
   /* ---------- persistence ---------- */
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = window.localStorage.getItem(storageKey);
       if (raw) {
         const parsed = JSON.parse(raw) as PersistShape;
         setStates((prev) => ({ ...prev, ...parsed }));
@@ -255,24 +282,28 @@ export function DialerProvider({ children }: { children: ReactNode }) {
       /* ignore malformed storage */
     }
     setHydrated(true);
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
     if (!hydrated) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(states));
+      window.localStorage.setItem(storageKey, JSON.stringify(states));
     } catch {
       /* storage unavailable */
     }
-  }, [states, hydrated]);
+  }, [states, hydrated, storageKey]);
 
-  const patchLead = useCallback((id: string, patch: (s: LeadState) => LeadState) => {
-    setStates((prev) => {
-      const current =
-        prev[id] ?? baseLeadState(ACTIVE_LEADS.find((l) => l.id === id) ?? EMPTY_LEAD);
-      return { ...prev, [id]: patch(current) };
-    });
-  }, []);
+  const patchLead = useCallback(
+    (id: string, patch: (s: LeadState) => LeadState) => {
+      setStates((prev) => {
+        const current =
+          prev[id] ??
+          baseLeadState(activeLeads.find((l: Lead) => l.id === id) ?? EMPTY_LEAD, demoEnabled);
+        return { ...prev, [id]: patch(current) };
+      });
+    },
+    [activeLeads, demoEnabled],
+  );
 
   const addTimelineEvent = useCallback(
     (kind: TimelineKind, title: string, detail: string) => {
@@ -313,7 +344,7 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   const lineRef = useRef(0);
   useEffect(() => {
     // Simulated transcript exists only in an opted-in development build.
-    if (!DEMO_DATA_ENABLED) return;
+    if (!demoEnabled) return;
     if (callStatus !== "connected" || onHold) return;
     const t = window.setInterval(() => {
       const next = DEMO_TRANSCRIPT[lineRef.current];
@@ -328,7 +359,7 @@ export function DialerProvider({ children }: { children: ReactNode }) {
       ]);
     }, 2400);
     return () => window.clearInterval(t);
-  }, [callStatus, onHold]);
+  }, [callStatus, onHold, demoEnabled]);
 
   /* ---------- next call countdown ---------- */
   useEffect(() => {
@@ -340,7 +371,7 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   /* ---------- mock service layer ---------- */
   const startDialing = useCallback(() => {
     if (callStatus === "dialing" || callStatus === "connected") return;
-    if (!DEMO_DATA_ENABLED) {
+    if (!demoEnabled) {
       // Never simulate a call in the authenticated production cockpit.
       toast("Dialing unavailable", {
         description:
@@ -490,26 +521,26 @@ export function DialerProvider({ children }: { children: ReactNode }) {
         toast("End the active call before switching leads");
         return;
       }
-      if (ACTIVE_LEADS.length === 0) {
+      if (activeLeads.length === 0) {
         toast("No lead loaded — lead delivery is not connected yet");
         return;
       }
-      setLeadIndex((i) => (i + dir + ACTIVE_LEADS.length) % ACTIVE_LEADS.length);
+      setLeadIndex((i) => (i + dir + activeLeads.length) % activeLeads.length);
       setTranscript([]);
       lineRef.current = 0;
       setSeconds(0);
       setCallStatus("idle");
       setDemoMode("neutral");
     },
-    [callStatus],
+    [callStatus, activeLeads],
   );
 
   const getNextLead = useCallback(() => moveLead(1), [moveLead]);
   const getPreviousLead = useCallback(() => moveLead(-1), [moveLead]);
 
   const loadProperty = useCallback(
-    (leadId?: string) => (ACTIVE_LEADS.find((l) => l.id === leadId) ?? lead).property,
-    [lead],
+    (leadId?: string) => (activeLeads.find((l) => l.id === leadId) ?? lead).property,
+    [lead, activeLeads],
   );
   const loadTranscript = useCallback(() => transcript, [transcript]);
   const loadAISummary = useCallback(() => AI_SUMMARY, []);
@@ -604,7 +635,7 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   }, [baseLead.id]);
 
   const appointmentsToday = useMemo(
-    () => Object.values(states).filter((s) => s.appointment).length + (DEMO_DATA_ENABLED ? 2 : 0),
+    () => Object.values(states).filter((s) => s.appointment).length + (demoEnabled ? 2 : 0),
     [states],
   );
 
@@ -613,7 +644,7 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   const agent: AgentIdentity = useMemo(() => {
     const session = bootstrap.session;
     if (!session) {
-      return DEMO_DATA_ENABLED
+      return demoEnabled
         ? { ...AGENT }
         : {
             name: "Not signed in",
@@ -643,8 +674,9 @@ export function DialerProvider({ children }: { children: ReactNode }) {
   const value: DialerContextValue = {
     agent,
     hasLead,
-    demoDataEnabled: DEMO_DATA_ENABLED,
-    leads: ACTIVE_LEADS,
+    demoDataEnabled: demoEnabled,
+    previewMode: preview,
+    leads: activeLeads,
     lead,
     leadIndex,
     leadState,

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as CommandCenterRouteImport } from './routes/command-center'
+import { Route as CockpitPreviewRouteImport } from './routes/cockpit-preview'
 import { Route as CockpitRouteImport } from './routes/cockpit'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
@@ -18,6 +19,11 @@ import { Route as ApiVicidialHealthRouteImport } from './routes/api/vicidial/hea
 const CommandCenterRoute = CommandCenterRouteImport.update({
   id: '/command-center',
   path: '/command-center',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CockpitPreviewRoute = CockpitPreviewRouteImport.update({
+  id: '/cockpit-preview',
+  path: '/cockpit-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CockpitRoute = CockpitRouteImport.update({
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/cockpit': typeof CockpitRoute
+  '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
   '/api/vicidial/health': typeof ApiVicidialHealthRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/cockpit': typeof CockpitRoute
+  '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
   '/api/vicidial/health': typeof ApiVicidialHealthRoute
 }
@@ -60,6 +68,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/cockpit': typeof CockpitRoute
+  '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
   '/api/vicidial/health': typeof ApiVicidialHealthRoute
 }
@@ -69,15 +78,23 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/cockpit'
+    | '/cockpit-preview'
     | '/command-center'
     | '/api/vicidial/health'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/cockpit' | '/command-center' | '/api/vicidial/health'
+  to:
+    | '/'
+    | '/admin'
+    | '/cockpit'
+    | '/cockpit-preview'
+    | '/command-center'
+    | '/api/vicidial/health'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/cockpit'
+    | '/cockpit-preview'
     | '/command-center'
     | '/api/vicidial/health'
   fileRoutesById: FileRoutesById
@@ -86,6 +103,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   CockpitRoute: typeof CockpitRoute
+  CockpitPreviewRoute: typeof CockpitPreviewRoute
   CommandCenterRoute: typeof CommandCenterRoute
   ApiVicidialHealthRoute: typeof ApiVicidialHealthRoute
 }
@@ -97,6 +115,13 @@ declare module '@tanstack/react-router' {
       path: '/command-center'
       fullPath: '/command-center'
       preLoaderRoute: typeof CommandCenterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cockpit-preview': {
+      id: '/cockpit-preview'
+      path: '/cockpit-preview'
+      fullPath: '/cockpit-preview'
+      preLoaderRoute: typeof CockpitPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cockpit': {
@@ -134,19 +159,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   CockpitRoute: CockpitRoute,
+  CockpitPreviewRoute: CockpitPreviewRoute,
   CommandCenterRoute: CommandCenterRoute,
   ApiVicidialHealthRoute: ApiVicidialHealthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
