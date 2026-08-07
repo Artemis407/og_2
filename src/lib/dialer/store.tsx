@@ -231,8 +231,8 @@ export function DialerProvider({
   const [dispositionPromptOpen, setDispositionPromptOpen] = useState(false);
   const [comingSoon, setComingSoon] = useState<ComingSoon>(null);
 
-  const baseLead = ACTIVE_LEADS[leadIndex] ?? EMPTY_LEAD;
-  const hasLead = ACTIVE_LEADS.length > 0;
+  const baseLead = activeLeads[leadIndex] ?? EMPTY_LEAD;
+  const hasLead = activeLeads.length > 0;
   /* Precedence: the lead's own address when valid, otherwise the demo property. */
   const effectiveAddress = useMemo(() => {
     const a = (baseLead.addressQuery ?? baseLead.address ?? "").trim();
@@ -266,7 +266,7 @@ export function DialerProvider({
         : baseLead,
     [baseLead, selectedProperty, propertyIntel],
   );
-  const leadState = states[lead.id] ?? baseLeadState(lead);
+  const leadState = states[lead.id] ?? baseLeadState(lead, demoEnabled);
   const isLive = callStatus === "connected" || callStatus === "dialing";
 
   /* ---------- persistence ---------- */
@@ -295,7 +295,7 @@ export function DialerProvider({
   const patchLead = useCallback((id: string, patch: (s: LeadState) => LeadState) => {
     setStates((prev) => {
       const current =
-        prev[id] ?? baseLeadState(ACTIVE_LEADS.find((l) => l.id === id) ?? EMPTY_LEAD);
+        prev[id] ?? baseLeadState(activeLeads.find((l: Lead) => l.id === id) ?? EMPTY_LEAD, demoEnabled);
       return { ...prev, [id]: patch(current) };
     });
   }, []);
@@ -516,11 +516,11 @@ export function DialerProvider({
         toast("End the active call before switching leads");
         return;
       }
-      if (ACTIVE_LEADS.length === 0) {
+      if (activeLeads.length === 0) {
         toast("No lead loaded — lead delivery is not connected yet");
         return;
       }
-      setLeadIndex((i) => (i + dir + ACTIVE_LEADS.length) % ACTIVE_LEADS.length);
+      setLeadIndex((i) => (i + dir + activeLeads.length) % activeLeads.length);
       setTranscript([]);
       lineRef.current = 0;
       setSeconds(0);
@@ -534,7 +534,7 @@ export function DialerProvider({
   const getPreviousLead = useCallback(() => moveLead(-1), [moveLead]);
 
   const loadProperty = useCallback(
-    (leadId?: string) => (ACTIVE_LEADS.find((l) => l.id === leadId) ?? lead).property,
+    (leadId?: string) => (activeLeads.find((l) => l.id === leadId) ?? lead).property,
     [lead],
   );
   const loadTranscript = useCallback(() => transcript, [transcript]);
@@ -670,7 +670,7 @@ export function DialerProvider({
     agent,
     hasLead,
     demoDataEnabled: DEMO_DATA_ENABLED,
-    leads: ACTIVE_LEADS,
+    leads: activeLeads,
     lead,
     leadIndex,
     leadState,
