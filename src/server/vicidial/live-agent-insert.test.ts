@@ -114,3 +114,48 @@ describe("insertLiveAgent SQL", () => {
     expect(countPlaceholders(INSERT_LIVE_AGENT_MANUAL_SQL)).toBe(8);
   });
 });
+
+/** Exact enum definitions from the live vicidial_live_agents schema. */
+const ENUM_COLUMNS: Record<string, string[]> = {
+  status: ["READY", "CLOSER", "PAUSED", "INCALL", "QUEUE"],
+  external_hangup: ["0", "1"],
+  external_blended: ["0", "1"],
+  outbound_autodial: ["Y", "N"],
+  manager_ingroup_set: ["Y", "N"],
+  on_hook_agent: ["Y", "N"],
+};
+
+function pairs(sql: string): Record<string, string> {
+  const cols = parseColumns(sql);
+  const vals = parseValues(sql);
+  return Object.fromEntries(cols.map((c, i) => [c, vals[i]!]));
+}
+
+describe("vicidial_live_agents enum literals", () => {
+  for (const [name, sql] of [
+    ["autodial branch", INSERT_LIVE_AGENT_AUTODIAL_SQL],
+    ["manual branch", INSERT_LIVE_AGENT_MANUAL_SQL],
+  ] as const) {
+    it(`${name} sets external_blended to '0'`, () => {
+      expect(pairs(sql)["external_blended"]).toBe("'0'");
+    });
+
+    it(`${name} never populates an enum column with an empty string`, () => {
+      const map = pairs(sql);
+      for (const column of Object.keys(ENUM_COLUMNS)) {
+        if (!(column in map)) continue;
+        expect(map[column]).not.toBe("''");
+      }
+    });
+
+    it(`${name} uses only allowed enum values`, () => {
+      const map = pairs(sql);
+      for (const [column, allowed] of Object.entries(ENUM_COLUMNS)) {
+        const raw = map[column];
+        if (!raw) continue;
+        expect(raw.startsWith("'")).toBe(true);
+        expect(allowed).toContain(raw.replace(/^'|'$/g, ""));
+      }
+    });
+  }
+});
