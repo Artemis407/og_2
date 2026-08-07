@@ -48,9 +48,16 @@ export async function readAdminSession(): Promise<ArtemisAdminSessionData | null
     const session = await getSession<ArtemisAdminSessionData>(config());
     const data = session.data;
     if (!data?.artemisAdminSessionId || !data.user) return null;
-    return data;
-  } catch {
-    return null;
+    return {
+      artemisAdminSessionId: data.artemisAdminSessionId,
+      startedAt: data.startedAt ?? new Date().toISOString(),
+      user: data.user,
+      fullName: data.fullName ?? null,
+      userLevel: typeof data.userLevel === "number" ? data.userLevel : 0,
+      userGroupId: data.userGroupId ?? null,
+      dialerId: data.dialerId ?? "primary",
+    };
+
   }
 }
 
