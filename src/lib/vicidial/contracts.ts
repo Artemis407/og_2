@@ -14,7 +14,6 @@ import type {
   VicidialServer,
 } from "./types";
 
-
 /** Fields the login form may need to collect, resolved server-side. */
 export type VicidialLoginFieldKey =
   | "user"

@@ -50,7 +50,9 @@ function loginContext(): string {
 
 /** VICIdial-style login caller id (safe, non-secret, unique per attempt). */
 function buildLoginCallerId(sipUser: string): string {
-  const stamp = Math.floor(Date.now() / 1000).toString().slice(-8);
+  const stamp = Math.floor(Date.now() / 1000)
+    .toString()
+    .slice(-8);
   const rand = Math.floor(Math.random() * 900 + 100);
   return `L${stamp}${rand}${sipUser}`.slice(0, 20);
 }

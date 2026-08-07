@@ -271,7 +271,6 @@ function operationalFor(input: {
   };
 }
 
-
 /**
  * Real agent authentication (native stage 2). Requires a verified phone stage.
  * Read-only: nothing is written to VICIdial. All failure modes collapse to one
@@ -384,7 +383,6 @@ export async function endAgentSession(): Promise<{ ok: true }> {
   return { ok: true };
 }
 
-
 /* ------------------------------ Cockpit bootstrap -------------------------- */
 
 /** Cockpit bootstrap. Real data only — a phone-only session is NOT authenticated. */
@@ -433,7 +431,9 @@ export async function getCockpitBootstrap(): Promise<VicidialCockpitBootstrap> {
   // Real VICIdial live-agent state, read only when a stage-4 session exists.
   const liveAgent =
     stored.liveSession && server
-      ? await findLiveAgentState({ user: profile.user, serverIp: server.serverIp }).catch(() => null)
+      ? await findLiveAgentState({ user: profile.user, serverIp: server.serverIp }).catch(
+          () => null,
+        )
       : null;
 
   const operational = operationalFor({
@@ -455,7 +455,6 @@ export async function getCockpitBootstrap(): Promise<VicidialCockpitBootstrap> {
     userGroup,
     liveAgent,
   };
-
 
   return {
     mode: "vicidial",

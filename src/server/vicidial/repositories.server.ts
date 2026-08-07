@@ -663,7 +663,10 @@ export async function clearStaleAgentSession(input: {
     ? input.tx.execute.bind(input.tx)
     : (sql: string, p: readonly unknown[]) => vicidialExecute(sql, p);
 
-  const live = await exec("DELETE FROM vicidial_live_agents WHERE user = ? AND server_ip = ?", params);
+  const live = await exec(
+    "DELETE FROM vicidial_live_agents WHERE user = ? AND server_ip = ?",
+    params,
+  );
 
   let inboundRemoved = 0;
   try {
@@ -816,7 +819,6 @@ export async function touchCampaignLoginDate(input: {
     [input.campaignId],
   );
 }
-
 
 /* ----------------------------- System settings ----------------------------- */
 

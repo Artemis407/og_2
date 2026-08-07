@@ -16,7 +16,6 @@ import type {
   VicidialPhoneAuthResult,
 } from "./contracts";
 
-
 const LOGIN_FIELD_KEYS: VicidialLoginFieldKey[] = [
   "user",
   "password",
@@ -79,14 +78,12 @@ export const establishVicidialLiveSession = createServerFn({ method: "POST" })
     campaignId: String(input?.campaignId ?? "").slice(0, 100),
   }))
   .handler(async ({ data }): Promise<VicidialLiveSessionResult> => {
-    const { establishVicidialLiveAgentSession } = await import(
-      "@/server/vicidial/live-session.server"
-    );
+    const { establishVicidialLiveAgentSession } =
+      await import("@/server/vicidial/live-session.server");
     return establishVicidialLiveAgentSession(data);
   });
 
 export const getVicidialCockpitBootstrap = createServerFn({ method: "GET" }).handler(
-
   async (): Promise<VicidialCockpitBootstrap> => {
     const { getCockpitBootstrap } = await import("@/server/vicidial/agent-session.server");
     return getCockpitBootstrap();
