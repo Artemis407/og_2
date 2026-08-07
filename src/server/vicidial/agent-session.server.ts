@@ -359,8 +359,22 @@ export async function authenticateAgentSession(
     return { ok: false, reason: "invalid_credentials", message: GENERIC_FAILURE };
   }
 
+  if (!profile.active) {
+    return { ok: false, reason: "inactive_user", message: GENERIC_FAILURE };
+  }
+
   const server = await findConfiguredServer().catch(() => null);
   const { campaigns, userGroup, discovery } = await discoverCampaigns(profile);
+
+  // Persist the authenticated profile so campaign refresh and stage 4 can run.
+  await writeAgentSession({
+    artemisSessionId: stored.artemisSessionId,
+    startedAt: stored.startedAt,
+    phoneStage,
+    user: profile,
+    campaignId: null,
+    liveSession: null,
+  });
 
   // The requested campaign is honoured only if the live backend says the agent
   // is permitted on it. Never trusted from the browser.
@@ -374,16 +388,61 @@ export async function authenticateAgentSession(
     return {
       ok: false,
       reason: "no_permitted_campaign",
-      message: "That campaign is not available to your agent profile.",
+      message:
+        discovery.diagnostics.find((d) => d.campaignId === requestedCampaignId)?.detail ??
+        "That campaign is not available to your agent profile.",
       campaigns: discovery.permittedCampaigns,
+      campaignDiscovery: discovery,
+    };
+  }
+
+  // A production agent session ALWAYS requires a selected permitted campaign.
+  if (!campaign) {
+    return {
+      ok: false,
+      reason:
+        discovery.permittedCampaigns.length === 0
+          ? "no_permitted_campaign"
+          : "campaign_selection_required",
+      message:
+        discovery.permittedCampaigns.length === 0
+          ? discovery.message
+          : "Select a campaign, then start your session.",
+      campaigns: discovery.permittedCampaigns,
+      campaignDiscovery: discovery,
+    };
+  }
+
+  // Stage 4 — the real VICIdial live-agent session. Nothing about the cockpit
+  // is unlocked until this succeeds and the live-agent row is read back.
+  const { establishVicidialLiveAgentSession } = await import("./live-session.server");
+  const live = await establishVicidialLiveAgentSession({ campaignId: campaign.campaignId });
+
+  if (!live.ok || !live.liveAgent) {
+    // Keep the agent on step 2 with a safe operational error; the session cookie
+    // retains phone + agent so they can retry or pick another campaign.
+    await writeAgentSession({
+      artemisSessionId: stored.artemisSessionId,
+      startedAt: stored.startedAt,
+      phoneStage,
+      user: profile,
+      campaignId: null,
+      liveSession: null,
+    });
+    return {
+      ok: false,
+      reason: "live_session_failed",
+      message: live.ok
+        ? "The telephony server accepted the session but did not report an active agent. Please try again."
+        : live.message,
+      campaigns: discovery.permittedCampaigns,
+      campaignDiscovery: discovery,
     };
   }
 
   const session: VicidialAgentSession = {
     artemisSessionId: stored.artemisSessionId,
-    // Without a VICIdial live-agent session the agent is authenticated but not
-    // dialing-ready; the status reflects that honestly.
-    status: campaign ? "active" : "campaign_selection_required",
+    status: "active",
     startedAt: stored.startedAt,
     user: profile,
     server,
@@ -391,27 +450,10 @@ export async function authenticateAgentSession(
     campaign,
     availableCampaigns: campaigns,
     userGroup,
-    liveAgent: null,
+    liveAgent: live.liveAgent,
   };
 
-  await writeAgentSession({
-    artemisSessionId: stored.artemisSessionId,
-    startedAt: stored.startedAt,
-    phoneStage,
-    user: profile,
-    campaignId: campaign?.campaignId ?? null,
-    liveSession: null,
-  });
-
-  // Stage 4 runs ONLY with a real, permitted, active campaign. With zero
-  // campaigns this is skipped entirely and no fake campaign is invented.
-  if (campaign) {
-    const { establishVicidialLiveAgentSession } = await import("./live-session.server");
-    const live = await establishVicidialLiveAgentSession({ campaignId: campaign.campaignId });
-    if (live.ok) session.liveAgent = live.liveAgent;
-  }
-
-  return { ok: true, session, campaignDiscovery: discovery };
+  return { ok: true, session, campaignDiscovery: discovery, liveSession: live };
 }
 
 export async function endAgentSession(): Promise<{ ok: true }> {
