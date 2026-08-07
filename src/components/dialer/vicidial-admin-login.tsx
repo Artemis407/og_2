@@ -92,16 +92,27 @@ export function VicidialAdminLoginForm() {
             {granted.session.fullName ?? granted.session.user} · level {granted.session.userLevel}
           </p>
           <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
-            {granted.message}
+            Artemis has verified your administrative access. Native VICIdial administration uses its
+            own secure sign-in.
           </p>
         </div>
 
         {native?.publicUrl ? (
-          <Button asChild className="h-11 w-full">
-            <a href={native.publicUrl}>
-              Continue to dialer administration <ExternalLink className="ml-2 size-4" />
-            </a>
-          </Button>
+          <>
+            <Button asChild className="h-11 w-full">
+              <a
+                href={native.publicUrl}
+                target="_self"
+                rel="noreferrer"
+                data-testid="open-native-admin"
+              >
+                Open Native VICIdial Administration <ExternalLink className="ml-2 size-4" />
+              </a>
+            </Button>
+            <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+              Your browser may ask you to enter your VICIdial administrator credentials again.
+            </p>
+          </>
         ) : (
           <p className="text-[12px] leading-relaxed text-muted-foreground">
             The native administration interface is not published through this domain yet. An
@@ -109,6 +120,7 @@ export function VicidialAdminLoginForm() {
             here.
           </p>
         )}
+
       </div>
     );
   }
