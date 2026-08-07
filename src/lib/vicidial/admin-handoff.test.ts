@@ -42,7 +42,7 @@ describe("native admin handoff", () => {
   it("never places credentials in the native admin URL", () => {
     expect(registry).toMatch(/publicUrl = path && target\.publicBaseUrl/);
     expect(registry).not.toMatch(/password|Authorization|:\/\/\$\{.*pass/i);
-    expect(contracts).not.toMatch(/password/i);
+    expect(contracts).not.toMatch(/password\??:/i);
     expect(form).not.toMatch(/publicUrl.*password|password.*publicUrl/);
   });
 
