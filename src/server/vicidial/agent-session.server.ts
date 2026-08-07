@@ -25,7 +25,9 @@ import type {
   VicidialAgentSession,
   VicidialAgentUser,
   VicidialCampaign,
+  VicidialLiveAgentState,
 } from "@/lib/vicidial/types";
+
 import { isVicidialConfigured } from "./db.server";
 import {
   authenticateAgent,
