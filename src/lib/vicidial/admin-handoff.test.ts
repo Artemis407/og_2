@@ -49,7 +49,6 @@ describe("native admin handoff", () => {
     expect(form).not.toMatch(/publicUrl\s*\+|`\$\{native\.publicUrl\}/);
   });
 
-
   it("keeps native VICIdial authentication required", () => {
     expect(adminAuth).toContain("requiresNativeSignIn: true");
     expect(form).toContain(

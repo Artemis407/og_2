@@ -6,10 +6,7 @@ import { ExternalLink, Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  artemisAdminLogin,
-  getArtemisAdminGatewayStatus,
-} from "@/lib/vicidial/admin.functions";
+import { artemisAdminLogin, getArtemisAdminGatewayStatus } from "@/lib/vicidial/admin.functions";
 import type { AdminLoginResult, NativeAdminAccess } from "@/lib/vicidial/admin-contracts";
 
 /**
@@ -57,8 +54,7 @@ export function VicidialAdminLoginForm() {
       setError(result.message);
     },
 
-    onError: () =>
-      setError("Administrative sign-in is temporarily unavailable. Please try again."),
+    onError: () => setError("Administrative sign-in is temporarily unavailable. Please try again."),
   });
 
   if (status.isLoading) {
@@ -120,7 +116,6 @@ export function VicidialAdminLoginForm() {
             here.
           </p>
         )}
-
       </div>
     );
   }
