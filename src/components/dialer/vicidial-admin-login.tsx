@@ -47,14 +47,16 @@ export function VicidialAdminLoginForm() {
       if (result.ok) {
         setError(null);
         setGranted(result);
-        if (result.nativeAdmin.publicUrl) {
-          window.location.assign(result.nativeAdmin.publicUrl);
-        }
+        // NO automatic navigation. The handoff into native VICIdial (which
+        // answers 401 with an HTTP Basic challenge) MUST be a direct,
+        // user-initiated top-level navigation — Safari otherwise suppresses
+        // the credential prompt. See the anchor rendered below.
         return;
       }
       setGranted(null);
       setError(result.message);
     },
+
     onError: () =>
       setError("Administrative sign-in is temporarily unavailable. Please try again."),
   });
