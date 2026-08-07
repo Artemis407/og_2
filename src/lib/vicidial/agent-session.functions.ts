@@ -9,11 +9,13 @@ import { createServerFn } from "@tanstack/react-start";
 import type {
   VicidialCampaignDiscovery,
   VicidialCockpitBootstrap,
+  VicidialLiveSessionResult,
   VicidialLoginCapabilities,
   VicidialLoginFieldKey,
   VicidialLoginResult,
   VicidialPhoneAuthResult,
 } from "./contracts";
+
 
 const LOGIN_FIELD_KEYS: VicidialLoginFieldKey[] = [
   "user",
