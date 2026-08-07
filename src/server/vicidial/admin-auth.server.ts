@@ -25,7 +25,6 @@ import {
   VicidialUnavailableError,
   isVicidialConfigured,
   vicidialQuery,
-  yn,
 } from "./db.server";
 import { verifyVicidialPassword } from "./password.server";
 import { destroyAdminSession, readAdminSession, writeAdminSession } from "./admin-session.server";
