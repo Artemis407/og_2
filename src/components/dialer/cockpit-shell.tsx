@@ -10,6 +10,7 @@ import { TimelinePanel } from "@/components/dialer/timeline-panel";
 import { StatusBar } from "@/components/dialer/status-bar";
 import { ComingSoonDialog } from "@/components/dialer/primitives";
 import { VicidialSessionStrip } from "@/components/dialer/vicidial-session-strip";
+import { VicidialWebphone } from "@/components/dialer/vicidial-webphone";
 import { useDialer } from "@/lib/dialer/store";
 
 /**
@@ -35,6 +36,8 @@ export function CockpitShell() {
           <div className="shrink-0 rounded-xl border border-border bg-panel/70 px-4 py-2.5">
             <VicidialSessionStrip />
           </div>
+
+          <VicidialWebphone />
 
           <div className="relative flex min-h-0 flex-[1.75] gap-3.5">
             <ContactPanel />

@@ -99,3 +99,12 @@ export const vicidialAgentLogout = createServerFn({ method: "POST" }).handler(
     return endAgentSession();
   },
 );
+
+/** Build a VICIphone launch URL for the currently authenticated live agent session. */
+export const getVicidialWebphoneLaunch = createServerFn({ method: "GET" }).handler(
+  async () => {
+    const { getVicidialWebphoneLaunch } =
+      await import("@/server/vicidial/webphone.server");
+    return getVicidialWebphoneLaunch();
+  },
+);
