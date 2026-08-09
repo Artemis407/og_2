@@ -124,7 +124,7 @@ function AgentDetail({
             </SheetHeader>
 
             <div className="space-y-5 px-4 pb-8">
-              <div className="cc-panel-2 rounded-[12px] p-3">
+              <div className="cc-inset p-3">
                 <Waveform values={agent.waveform_activity} color={meta.color} active />
                 <p className="mt-2 font-mono text-[18px] text-cc-text">{formatDuration(seconds)}</p>
                 <p className="text-[11.5px] text-cc-muted">Current call duration</p>
