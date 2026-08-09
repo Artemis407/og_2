@@ -44,8 +44,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
+      <ArtemisAuthBackground />
+      <div className="relative max-w-md text-center">
         <div className="font-instrument text-[10px] uppercase tracking-[0.25em] text-destructive">
           System Interrupt
         </div>
