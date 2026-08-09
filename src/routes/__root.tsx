@@ -10,12 +10,14 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
+import { ArtemisAuthBackground } from "@/components/artemis/branded-shell";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
+      <ArtemisAuthBackground />
+      <div className="relative max-w-md text-center">
         <div className="font-instrument text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
           Artemis · Signal Lost
         </div>
@@ -42,8 +44,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
+      <ArtemisAuthBackground />
+      <div className="relative max-w-md text-center">
         <div className="font-instrument text-[10px] uppercase tracking-[0.25em] text-destructive">
           System Interrupt
         </div>

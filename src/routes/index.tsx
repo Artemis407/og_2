@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Headphones, ShieldCheck } from "lucide-react";
 
-import loginBg from "@/assets/login-bg.jpg.asset.json";
+import { ArtemisBrandedShell } from "@/components/artemis/branded-shell";
 import { ArtemisMark } from "@/components/dialer/side-nav";
 import { Button } from "@/components/ui/button";
 import { VicidialLoginStatus } from "@/components/dialer/vicidial-login-status";
@@ -32,29 +32,9 @@ function LoginPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="relative flex min-h-screen items-start justify-end overflow-hidden bg-background px-6 py-10 md:px-12 md:py-14">
-      {/* Full-bleed, undimmed background image */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: `url(${loginBg.url})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          filter: "brightness(1.14) saturate(1.08) contrast(1.03)",
-        }}
-      />
+    <ArtemisBrandedShell>
+      <>
 
-      {/* Soft readability halo behind the login panel only — image stays bright */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-full max-w-xl"
-        style={{
-          background: "linear-gradient(to left, hsl(220 30% 4% / 0.42), hsl(220 30% 4% / 0))",
-        }}
-      />
-
-      <div className="relative w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center">
           <ArtemisMark className="size-11" />
           <h1 className="mt-4 font-display text-3xl font-semibold tracking-[0.28em] text-gold">
@@ -101,7 +81,7 @@ function LoginPage() {
           </Link>
         </p>
 
-      </div>
-    </div>
+      </>
+    </ArtemisBrandedShell>
   );
 }

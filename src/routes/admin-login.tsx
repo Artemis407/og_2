@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
+import { ArtemisBrandedShell } from "@/components/artemis/branded-shell";
 import { ArtemisMark } from "@/components/dialer/side-nav";
 import { VicidialAdminLoginForm } from "@/components/dialer/vicidial-admin-login";
 
@@ -28,8 +29,8 @@ export const Route = createFileRoute("/admin-login")({
 
 function AdminLoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-6 py-12">
-      <div className="w-full max-w-sm">
+    <ArtemisBrandedShell>
+      <>
         <div className="mb-6 flex flex-col items-center text-center">
           <ArtemisMark className="size-10" />
           <h1 className="mt-4 font-display text-2xl font-semibold tracking-[0.22em] text-gold">
@@ -62,7 +63,7 @@ function AdminLoginPage() {
             </Link>
           </div>
         </div>
-      </div>
-    </div>
+      </>
+    </ArtemisBrandedShell>
   );
 }
