@@ -15,6 +15,7 @@ export function PropertyMap({
   label,
   onZoomChange,
   onReady,
+  onError,
 }: {
   lat: number;
   lng: number;
@@ -23,6 +24,7 @@ export function PropertyMap({
   label: string;
   onZoomChange?: (z: number) => void;
   onReady?: (handle: MapHandle) => void;
+  onError?: () => void;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<google.maps.Map | null>(null);
@@ -65,6 +67,7 @@ export function PropertyMap({
         if (!cancelled) {
           setFailed(true);
           setLoading(false);
+          onError?.();
         }
       }
     })();

@@ -9,34 +9,33 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as CommandCenterRouteImport } from './routes/command-center'
-import { Route as CockpitPreviewRouteImport } from './routes/cockpit-preview'
-import { Route as CockpitRouteImport } from './routes/cockpit'
-import { Route as AdminLoginRouteImport } from './routes/admin-login'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdminLoginRouteImport } from './routes/admin-login'
+import { Route as CockpitRouteImport } from './routes/cockpit'
+import { Route as CockpitPreviewRouteImport } from './routes/cockpit-preview'
+import { Route as CommandCenterRouteImport } from './routes/command-center'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminSplatRouteImport } from './routes/admin.$'
+import { Route as ApiAiContextRouteImport } from './routes/api/ai/context'
+import { Route as ApiAiEventsRouteImport } from './routes/api/ai/events'
+import { Route as ApiAiHealthRouteImport } from './routes/api/ai/health'
+import { Route as ApiAiSessionRouteImport } from './routes/api/ai/session'
+import { Route as ApiAiSummaryRouteImport } from './routes/api/ai/summary'
+import { Route as ApiAiTranscriptRouteImport } from './routes/api/ai/transcript'
 import { Route as ApiVicidialHealthRouteImport } from './routes/api/vicidial/health'
+import { Route as ApiVicidialWebphoneRouteImport } from './routes/api/vicidial/webphone'
+import { Route as ApiAiAdminUsageRouteImport } from './routes/api/ai/admin/usage'
+import { Route as ApiAiInternalContextRouteImport } from './routes/api/ai/internal/context'
+import { Route as ApiAiInternalFinalizeRouteImport } from './routes/api/ai/internal/finalize'
+import { Route as ApiAiInternalTranscriptRouteImport } from './routes/api/ai/internal/transcript'
+import { Route as ApiAiInternalUsageRouteImport } from './routes/api/ai/internal/usage'
+import { Route as ApiAiVoiceSessionRouteImport } from './routes/api/ai/voice/session'
+import { Route as ApiAiVoiceUsageRouteImport } from './routes/api/ai/voice/usage'
 
-const CommandCenterRoute = CommandCenterRouteImport.update({
-  id: '/command-center',
-  path: '/command-center',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CockpitPreviewRoute = CockpitPreviewRouteImport.update({
-  id: '/cockpit-preview',
-  path: '/cockpit-preview',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CockpitRoute = CockpitRouteImport.update({
-  id: '/cockpit',
-  path: '/cockpit',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminLoginRoute = AdminLoginRouteImport.update({
-  id: '/admin-login',
-  path: '/admin-login',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -44,9 +43,24 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin-login',
+  path: '/admin-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CockpitRoute = CockpitRouteImport.update({
+  id: '/cockpit',
+  path: '/cockpit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CockpitPreviewRoute = CockpitPreviewRouteImport.update({
+  id: '/cockpit-preview',
+  path: '/cockpit-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommandCenterRoute = CommandCenterRouteImport.update({
+  id: '/command-center',
+  path: '/command-center',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -59,9 +73,79 @@ const AdminSplatRoute = AdminSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiAiContextRoute = ApiAiContextRouteImport.update({
+  id: '/api/ai/context',
+  path: '/api/ai/context',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiEventsRoute = ApiAiEventsRouteImport.update({
+  id: '/api/ai/events',
+  path: '/api/ai/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiHealthRoute = ApiAiHealthRouteImport.update({
+  id: '/api/ai/health',
+  path: '/api/ai/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiSessionRoute = ApiAiSessionRouteImport.update({
+  id: '/api/ai/session',
+  path: '/api/ai/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiSummaryRoute = ApiAiSummaryRouteImport.update({
+  id: '/api/ai/summary',
+  path: '/api/ai/summary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiTranscriptRoute = ApiAiTranscriptRouteImport.update({
+  id: '/api/ai/transcript',
+  path: '/api/ai/transcript',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiVicidialHealthRoute = ApiVicidialHealthRouteImport.update({
   id: '/api/vicidial/health',
   path: '/api/vicidial/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVicidialWebphoneRoute = ApiVicidialWebphoneRouteImport.update({
+  id: '/api/vicidial/webphone',
+  path: '/api/vicidial/webphone',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiAdminUsageRoute = ApiAiAdminUsageRouteImport.update({
+  id: '/api/ai/admin/usage',
+  path: '/api/ai/admin/usage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiInternalContextRoute = ApiAiInternalContextRouteImport.update({
+  id: '/api/ai/internal/context',
+  path: '/api/ai/internal/context',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiInternalFinalizeRoute = ApiAiInternalFinalizeRouteImport.update({
+  id: '/api/ai/internal/finalize',
+  path: '/api/ai/internal/finalize',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiInternalTranscriptRoute = ApiAiInternalTranscriptRouteImport.update({
+  id: '/api/ai/internal/transcript',
+  path: '/api/ai/internal/transcript',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiInternalUsageRoute = ApiAiInternalUsageRouteImport.update({
+  id: '/api/ai/internal/usage',
+  path: '/api/ai/internal/usage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiVoiceSessionRoute = ApiAiVoiceSessionRouteImport.update({
+  id: '/api/ai/voice/session',
+  path: '/api/ai/voice/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiVoiceUsageRoute = ApiAiVoiceUsageRouteImport.update({
+  id: '/api/ai/voice/usage',
+  path: '/api/ai/voice/usage',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -74,7 +158,21 @@ export interface FileRoutesByFullPath {
   '/command-center': typeof CommandCenterRoute
   '/admin/$': typeof AdminSplatRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/ai/context': typeof ApiAiContextRoute
+  '/api/ai/events': typeof ApiAiEventsRoute
+  '/api/ai/health': typeof ApiAiHealthRoute
+  '/api/ai/session': typeof ApiAiSessionRoute
+  '/api/ai/summary': typeof ApiAiSummaryRoute
+  '/api/ai/transcript': typeof ApiAiTranscriptRoute
   '/api/vicidial/health': typeof ApiVicidialHealthRoute
+  '/api/vicidial/webphone': typeof ApiVicidialWebphoneRoute
+  '/api/ai/admin/usage': typeof ApiAiAdminUsageRoute
+  '/api/ai/internal/context': typeof ApiAiInternalContextRoute
+  '/api/ai/internal/finalize': typeof ApiAiInternalFinalizeRoute
+  '/api/ai/internal/transcript': typeof ApiAiInternalTranscriptRoute
+  '/api/ai/internal/usage': typeof ApiAiInternalUsageRoute
+  '/api/ai/voice/session': typeof ApiAiVoiceSessionRoute
+  '/api/ai/voice/usage': typeof ApiAiVoiceUsageRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -84,7 +182,21 @@ export interface FileRoutesByTo {
   '/command-center': typeof CommandCenterRoute
   '/admin/$': typeof AdminSplatRoute
   '/admin': typeof AdminIndexRoute
+  '/api/ai/context': typeof ApiAiContextRoute
+  '/api/ai/events': typeof ApiAiEventsRoute
+  '/api/ai/health': typeof ApiAiHealthRoute
+  '/api/ai/session': typeof ApiAiSessionRoute
+  '/api/ai/summary': typeof ApiAiSummaryRoute
+  '/api/ai/transcript': typeof ApiAiTranscriptRoute
   '/api/vicidial/health': typeof ApiVicidialHealthRoute
+  '/api/vicidial/webphone': typeof ApiVicidialWebphoneRoute
+  '/api/ai/admin/usage': typeof ApiAiAdminUsageRoute
+  '/api/ai/internal/context': typeof ApiAiInternalContextRoute
+  '/api/ai/internal/finalize': typeof ApiAiInternalFinalizeRoute
+  '/api/ai/internal/transcript': typeof ApiAiInternalTranscriptRoute
+  '/api/ai/internal/usage': typeof ApiAiInternalUsageRoute
+  '/api/ai/voice/session': typeof ApiAiVoiceSessionRoute
+  '/api/ai/voice/usage': typeof ApiAiVoiceUsageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -96,7 +208,21 @@ export interface FileRoutesById {
   '/command-center': typeof CommandCenterRoute
   '/admin/$': typeof AdminSplatRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/ai/context': typeof ApiAiContextRoute
+  '/api/ai/events': typeof ApiAiEventsRoute
+  '/api/ai/health': typeof ApiAiHealthRoute
+  '/api/ai/session': typeof ApiAiSessionRoute
+  '/api/ai/summary': typeof ApiAiSummaryRoute
+  '/api/ai/transcript': typeof ApiAiTranscriptRoute
   '/api/vicidial/health': typeof ApiVicidialHealthRoute
+  '/api/vicidial/webphone': typeof ApiVicidialWebphoneRoute
+  '/api/ai/admin/usage': typeof ApiAiAdminUsageRoute
+  '/api/ai/internal/context': typeof ApiAiInternalContextRoute
+  '/api/ai/internal/finalize': typeof ApiAiInternalFinalizeRoute
+  '/api/ai/internal/transcript': typeof ApiAiInternalTranscriptRoute
+  '/api/ai/internal/usage': typeof ApiAiInternalUsageRoute
+  '/api/ai/voice/session': typeof ApiAiVoiceSessionRoute
+  '/api/ai/voice/usage': typeof ApiAiVoiceUsageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -109,7 +235,21 @@ export interface FileRouteTypes {
     | '/command-center'
     | '/admin/$'
     | '/admin/'
+    | '/api/ai/context'
+    | '/api/ai/events'
+    | '/api/ai/health'
+    | '/api/ai/session'
+    | '/api/ai/summary'
+    | '/api/ai/transcript'
     | '/api/vicidial/health'
+    | '/api/vicidial/webphone'
+    | '/api/ai/admin/usage'
+    | '/api/ai/internal/context'
+    | '/api/ai/internal/finalize'
+    | '/api/ai/internal/transcript'
+    | '/api/ai/internal/usage'
+    | '/api/ai/voice/session'
+    | '/api/ai/voice/usage'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -119,7 +259,21 @@ export interface FileRouteTypes {
     | '/command-center'
     | '/admin/$'
     | '/admin'
+    | '/api/ai/context'
+    | '/api/ai/events'
+    | '/api/ai/health'
+    | '/api/ai/session'
+    | '/api/ai/summary'
+    | '/api/ai/transcript'
     | '/api/vicidial/health'
+    | '/api/vicidial/webphone'
+    | '/api/ai/admin/usage'
+    | '/api/ai/internal/context'
+    | '/api/ai/internal/finalize'
+    | '/api/ai/internal/transcript'
+    | '/api/ai/internal/usage'
+    | '/api/ai/voice/session'
+    | '/api/ai/voice/usage'
   id:
     | '__root__'
     | '/'
@@ -130,7 +284,21 @@ export interface FileRouteTypes {
     | '/command-center'
     | '/admin/$'
     | '/admin/'
+    | '/api/ai/context'
+    | '/api/ai/events'
+    | '/api/ai/health'
+    | '/api/ai/session'
+    | '/api/ai/summary'
+    | '/api/ai/transcript'
     | '/api/vicidial/health'
+    | '/api/vicidial/webphone'
+    | '/api/ai/admin/usage'
+    | '/api/ai/internal/context'
+    | '/api/ai/internal/finalize'
+    | '/api/ai/internal/transcript'
+    | '/api/ai/internal/usage'
+    | '/api/ai/voice/session'
+    | '/api/ai/voice/usage'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -140,37 +308,30 @@ export interface RootRouteChildren {
   CockpitRoute: typeof CockpitRoute
   CockpitPreviewRoute: typeof CockpitPreviewRoute
   CommandCenterRoute: typeof CommandCenterRoute
+  ApiAiContextRoute: typeof ApiAiContextRoute
+  ApiAiEventsRoute: typeof ApiAiEventsRoute
+  ApiAiHealthRoute: typeof ApiAiHealthRoute
+  ApiAiSessionRoute: typeof ApiAiSessionRoute
+  ApiAiSummaryRoute: typeof ApiAiSummaryRoute
+  ApiAiTranscriptRoute: typeof ApiAiTranscriptRoute
   ApiVicidialHealthRoute: typeof ApiVicidialHealthRoute
+  ApiVicidialWebphoneRoute: typeof ApiVicidialWebphoneRoute
+  ApiAiAdminUsageRoute: typeof ApiAiAdminUsageRoute
+  ApiAiInternalContextRoute: typeof ApiAiInternalContextRoute
+  ApiAiInternalFinalizeRoute: typeof ApiAiInternalFinalizeRoute
+  ApiAiInternalTranscriptRoute: typeof ApiAiInternalTranscriptRoute
+  ApiAiInternalUsageRoute: typeof ApiAiInternalUsageRoute
+  ApiAiVoiceSessionRoute: typeof ApiAiVoiceSessionRoute
+  ApiAiVoiceUsageRoute: typeof ApiAiVoiceUsageRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/command-center': {
-      id: '/command-center'
-      path: '/command-center'
-      fullPath: '/command-center'
-      preLoaderRoute: typeof CommandCenterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cockpit-preview': {
-      id: '/cockpit-preview'
-      path: '/cockpit-preview'
-      fullPath: '/cockpit-preview'
-      preLoaderRoute: typeof CockpitPreviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cockpit': {
-      id: '/cockpit'
-      path: '/cockpit'
-      fullPath: '/cockpit'
-      preLoaderRoute: typeof CockpitRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin-login': {
-      id: '/admin-login'
-      path: '/admin-login'
-      fullPath: '/admin-login'
-      preLoaderRoute: typeof AdminLoginRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -180,11 +341,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/admin-login': {
+      id: '/admin-login'
+      path: '/admin-login'
+      fullPath: '/admin-login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cockpit': {
+      id: '/cockpit'
+      path: '/cockpit'
+      fullPath: '/cockpit'
+      preLoaderRoute: typeof CockpitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cockpit-preview': {
+      id: '/cockpit-preview'
+      path: '/cockpit-preview'
+      fullPath: '/cockpit-preview'
+      preLoaderRoute: typeof CockpitPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/command-center': {
+      id: '/command-center'
+      path: '/command-center'
+      fullPath: '/command-center'
+      preLoaderRoute: typeof CommandCenterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -201,11 +383,109 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSplatRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/ai/context': {
+      id: '/api/ai/context'
+      path: '/api/ai/context'
+      fullPath: '/api/ai/context'
+      preLoaderRoute: typeof ApiAiContextRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/events': {
+      id: '/api/ai/events'
+      path: '/api/ai/events'
+      fullPath: '/api/ai/events'
+      preLoaderRoute: typeof ApiAiEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/health': {
+      id: '/api/ai/health'
+      path: '/api/ai/health'
+      fullPath: '/api/ai/health'
+      preLoaderRoute: typeof ApiAiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/session': {
+      id: '/api/ai/session'
+      path: '/api/ai/session'
+      fullPath: '/api/ai/session'
+      preLoaderRoute: typeof ApiAiSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/summary': {
+      id: '/api/ai/summary'
+      path: '/api/ai/summary'
+      fullPath: '/api/ai/summary'
+      preLoaderRoute: typeof ApiAiSummaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/transcript': {
+      id: '/api/ai/transcript'
+      path: '/api/ai/transcript'
+      fullPath: '/api/ai/transcript'
+      preLoaderRoute: typeof ApiAiTranscriptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/vicidial/health': {
       id: '/api/vicidial/health'
       path: '/api/vicidial/health'
       fullPath: '/api/vicidial/health'
       preLoaderRoute: typeof ApiVicidialHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/vicidial/webphone': {
+      id: '/api/vicidial/webphone'
+      path: '/api/vicidial/webphone'
+      fullPath: '/api/vicidial/webphone'
+      preLoaderRoute: typeof ApiVicidialWebphoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/admin/usage': {
+      id: '/api/ai/admin/usage'
+      path: '/api/ai/admin/usage'
+      fullPath: '/api/ai/admin/usage'
+      preLoaderRoute: typeof ApiAiAdminUsageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/internal/context': {
+      id: '/api/ai/internal/context'
+      path: '/api/ai/internal/context'
+      fullPath: '/api/ai/internal/context'
+      preLoaderRoute: typeof ApiAiInternalContextRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/internal/finalize': {
+      id: '/api/ai/internal/finalize'
+      path: '/api/ai/internal/finalize'
+      fullPath: '/api/ai/internal/finalize'
+      preLoaderRoute: typeof ApiAiInternalFinalizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/internal/transcript': {
+      id: '/api/ai/internal/transcript'
+      path: '/api/ai/internal/transcript'
+      fullPath: '/api/ai/internal/transcript'
+      preLoaderRoute: typeof ApiAiInternalTranscriptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/internal/usage': {
+      id: '/api/ai/internal/usage'
+      path: '/api/ai/internal/usage'
+      fullPath: '/api/ai/internal/usage'
+      preLoaderRoute: typeof ApiAiInternalUsageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/voice/session': {
+      id: '/api/ai/voice/session'
+      path: '/api/ai/voice/session'
+      fullPath: '/api/ai/voice/session'
+      preLoaderRoute: typeof ApiAiVoiceSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/voice/usage': {
+      id: '/api/ai/voice/usage'
+      path: '/api/ai/voice/usage'
+      fullPath: '/api/ai/voice/usage'
+      preLoaderRoute: typeof ApiAiVoiceUsageRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -230,8 +510,32 @@ const rootRouteChildren: RootRouteChildren = {
   CockpitRoute: CockpitRoute,
   CockpitPreviewRoute: CockpitPreviewRoute,
   CommandCenterRoute: CommandCenterRoute,
+  ApiAiContextRoute: ApiAiContextRoute,
+  ApiAiEventsRoute: ApiAiEventsRoute,
+  ApiAiHealthRoute: ApiAiHealthRoute,
+  ApiAiSessionRoute: ApiAiSessionRoute,
+  ApiAiSummaryRoute: ApiAiSummaryRoute,
+  ApiAiTranscriptRoute: ApiAiTranscriptRoute,
   ApiVicidialHealthRoute: ApiVicidialHealthRoute,
+  ApiVicidialWebphoneRoute: ApiVicidialWebphoneRoute,
+  ApiAiAdminUsageRoute: ApiAiAdminUsageRoute,
+  ApiAiInternalContextRoute: ApiAiInternalContextRoute,
+  ApiAiInternalFinalizeRoute: ApiAiInternalFinalizeRoute,
+  ApiAiInternalTranscriptRoute: ApiAiInternalTranscriptRoute,
+  ApiAiInternalUsageRoute: ApiAiInternalUsageRoute,
+  ApiAiVoiceSessionRoute: ApiAiVoiceSessionRoute,
+  ApiAiVoiceUsageRoute: ApiAiVoiceUsageRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

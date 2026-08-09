@@ -1,189 +1,237 @@
-import { useState } from "react";
-import { Sparkles, Volume2, VolumeX } from "lucide-react";
-
-import { AI_SUGGESTION } from "@/lib/dialer/data";
+import {
+  Brain,
+  MessageSquareText,
+  Settings2,
+  ShieldCheck,
+  Sparkles,
+  Target,
+} from "lucide-react";
+import { toast } from "sonner";
+import { useArtemisAi } from "@/lib/artemis-ai/context";
 import { useDialer } from "@/lib/dialer/store";
-import { CollapsiblePanel, ToolButton } from "./primitives";
-import { LiveBadge } from "./timeline-panel";
+import { useVicidialSession } from "@/lib/vicidial/session-context";
+import { CollapsiblePanel } from "./primitives";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 
 export function AiCopilotPanel() {
-  const { demoMode, setDemoMode, isLive, insertResponse, openComingSoon, demoDataEnabled } =
-    useDialer();
-  const [audio, setAudio] = useState(true);
-  const [expanded, setExpanded] = useState(false);
-  /* Example suggestions exist only in an opted-in development build. */
-  const live = demoDataEnabled && demoMode === "live";
-
+  const ai = useArtemisAi();
+  const { bootstrap } = useVicidialSession();
+  const { lead, hasLead, isLive } = useDialer();
+  const policy = ai.session?.policy;
+  const latest = ai.coaching.at(-1);
+  const guidance = latest?.guidance;
+  const waiting = bootstrap.runtime.callState === "ready";
   return (
     <CollapsiblePanel
       storageKey="copilot"
-      className="w-[318px] shrink-0"
-      title="AI Copilot"
+      className="min-w-0 flex-1"
+      title="Artemis Copilot · Live Script"
       icon={<Sparkles className="size-3.5" />}
       right={
-        <span className="flex items-center gap-1.5">
-          <LiveBadge active={isLive} />
-          {demoDataEnabled ? (
-            <button
-              type="button"
-              onClick={() => setDemoMode(live ? "neutral" : "live")}
-              className="text-[10.5px] font-medium text-gold/90 hover:text-gold"
-            >
-              {live ? "Neutral" : "Live Example"}
-            </button>
-          ) : null}
+        <span
+          className={cn(
+            "label-caps",
+            ai.health?.mode === "ready" ? "text-live" : "text-muted-foreground",
+          )}
+        >
+          {ai.orbState === "LISTENING"
+            ? "listening"
+            : ai.orbState === "THINKING"
+              ? "thinking"
+              : ai.health?.mode ?? "checking"}
         </span>
       }
     >
-      <AiCapabilityStrip live={live} />
-
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        {!live ? (
-          <div className="flex flex-col items-start gap-3">
-            <span className="relative grid size-9 place-items-center rounded-full border border-cc-violet/30 bg-cc-violet/[0.1] text-cc-violet">
-              <span className="absolute inset-0 animate-halo rounded-full bg-cc-violet/25" />
-              <Sparkles className="relative size-4" />
-            </span>
-            <p className="text-[13px] leading-[1.65] text-muted-foreground">
-              {isLive
-                ? "Waiting for the first customer question or objection…"
-                : "No active call. AI Copilot suggestions require a live VICIdial call — real-time conversation intelligence is not connected yet."}
+      <details className="group border-b border-border">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-2 text-[10.5px] text-muted-foreground">
+          Intelligence settings <Settings2 className="size-3.5" />
+        </summary>
+        <div className="grid grid-cols-2 gap-px bg-border">
+          <Feature
+            label="Whisper coach"
+            checked={policy?.whisperCoaching ?? false}
+            onChange={(v) => ai.toggleFeature("whisperCoaching", v)}
+          />
+          <Feature
+            label="Objection DNA"
+            checked={policy?.objectionDna ?? false}
+            onChange={(v) => ai.toggleFeature("objectionDna", v)}
+          />
+          <Feature
+            label="Momentum"
+            checked={policy?.momentumMeter ?? false}
+            onChange={(v) => ai.toggleFeature("momentumMeter", v)}
+          />
+          <Feature
+            label="Recording"
+            checked={policy?.recording ?? false}
+            onChange={(v) => ai.toggleFeature("recording", v)}
+          />
+        </div>
+      </details>
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+        {!ai.health?.openaiConfigured ? (
+          <Notice icon={<ShieldCheck className="size-4" />} title="Safe degraded mode">
+            OpenAI is not configured for this service. Calling and lead workflow remain unaffected.
+          </Notice>
+        ) : null}
+        {!isLive && ai.summary ? (
+          <section className="cc-ai-surface p-3.5">
+            <div className="label-caps text-cc-violet">Post-call summary</div>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-foreground">
+              {ai.summary.reasonForCall || ai.summary.nextStep || "Call analysis is complete."}
             </p>
-          </div>
+            <div className="mt-3 flex gap-2 text-[10px] font-medium uppercase tracking-wider text-gold">
+              <button type="button">View summary</button>
+              <span className="text-border">·</span>
+              <button type="button" disabled={!ai.session?.recordingId}>
+                {ai.session?.recordingId ? "Replay Coach" : "Replay unavailable"}
+              </button>
+            </div>
+          </section>
+        ) : hasLead ? (
+          <section className="rounded-xl border border-border bg-panel-raised p-3">
+            <div className="label-caps text-cc-violet">Current context</div>
+            <p className="mt-1 text-[12.5px] text-foreground">{lead.name}</p>
+            <p className="text-[11px] text-muted-foreground">
+              {lead.address || "No property address"} · Lead {lead.id}
+            </p>
+          </section>
         ) : (
-          <div className="space-y-4">
-            <div className="cc-ai-surface p-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="label-caps text-cc-violet">{AI_SUGGESTION.label}</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-cc-violet/35 bg-cc-violet/12 px-2 py-0.5">
-                  <span className="size-1 rounded-full bg-cc-violet cc-animate-dot text-cc-violet" />
-                  <span className="font-numeric text-[10px] text-cc-violet">
-                    {AI_SUGGESTION.confidence}%
-                  </span>
-                </span>
-              </div>
-              <p className="mt-2 border-l-2 border-cc-violet/45 pl-2.5 text-[13px] leading-relaxed italic text-foreground">
-                {AI_SUGGESTION.trigger}
-              </p>
-            </div>
-
-            <div>
-              <div className="label-caps mb-2">Suggested response</div>
-              <p className="rounded-xl border border-border panel-raised-surface p-3.5 text-[13px] leading-[1.7] text-foreground shadow-raised">
-                {AI_SUGGESTION.response}
-              </p>
-              <ToolButton
-                tone="gold"
-                className="mt-2.5 w-full"
-                onClick={() => insertResponse(AI_SUGGESTION.response)}
-              >
-                Use This Response
-              </ToolButton>
-            </div>
-
-            <div>
-              <div className="label-caps mb-2">Alternative angles</div>
-              <ul className="space-y-2">
-                {AI_SUGGESTION.alternatives.slice(0, expanded ? undefined : 2).map((a) => (
-                  <li
-                    key={a.id}
-                    className="hover-lift rounded-xl border border-border panel-raised-surface p-3.5 hover:border-gold/25"
-                  >
-                    <div className="label-caps text-gold">{a.angle}</div>
-                    <p className="mt-1.5 text-[12.5px] leading-[1.65] text-muted-foreground">
-                      {a.text}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => insertResponse(a.text)}
-                      className="mt-2 text-[11px] font-medium text-gold hover:underline"
-                    >
-                      Use this response
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <Notice icon={<Brain className="size-4" />} title="Context ready">
+            Artemis will inherit the next lead selected by VICIdial automatically.
+          </Notice>
         )}
+        {isLive && guidance ? (
+          <div className="grid gap-3 lg:grid-cols-2">
+            <GuidanceCard label="Current script step" value={guidance.currentScriptStep || guidance.currentStage.replaceAll("_", " ")} accent prominent className="lg:col-span-2" />
+            <GuidanceCard label="Current stage" value={guidance.currentStage.replaceAll("_", " ")} />
+            <GuidanceCard label="Current objective" value={guidance.currentObjective} />
+            <GuidanceCard label="Next question" value={guidance.nextQuestion ?? "Listen for the next useful opening."} prominent />
+            <GuidanceCard
+              label={ai.objection ? `Rebuttal · ${String(ai.objection.category ?? "Objection").replaceAll("_", " ")}` : "Suggested response"}
+              value={guidance.suggestedResponse ?? (ai.objection ? "No approved rebuttal was retrieved. Do not improvise policy or product claims." : "No active rebuttal. Keep listening.")}
+              prominent={Boolean(ai.objection)}
+            />
+            <GuidanceCard
+              label="Appointment prompt"
+              value={guidance.appointmentPrompt ?? (guidance.appointmentReady ? "Approved appointment wording is not available. Do not invent commitments." : "Continue discovery before advancing.")}
+              prominent={guidance.appointmentReady}
+              accent={guidance.appointmentReady}
+            />
+            <ListCard label="Important context" values={guidance.importantContext ?? []} />
+            <ListCard label="Buying signals" values={guidance.buyingSignals} footer={`${guidance.buyingSignalScore}/100 · ${guidance.buyingSignalTrend}`} />
+            <ListCard label="Missing discovery" values={guidance.missingDiscovery} />
+            <GuidanceCard label="Next best action" value={guidance.nextBestAction} accent={guidance.appointmentReady} />
+            <GuidanceCard
+              label="Appointment opportunity"
+              value={guidance.appointmentReady ? "READY TO SET APPOINTMENT" : "Continue discovery before advancing."}
+              accent={guidance.appointmentReady}
+            />
+          </div>
+        ) : latest ? (
+          <section className="cc-ai-surface p-3.5">
+            <div className="flex items-center gap-2"><MessageSquareText className="size-3.5 text-cc-violet" /><span className="label-caps text-cc-violet">Private coaching</span></div>
+            <p className="mt-2 text-[13px] leading-relaxed text-foreground">{latest.text}</p>
+          </section>
+        ) : waiting ? (
+          <Notice icon={<Target className="size-4" />} title="Pre-call coach">
+            Stay dialed in. Smile and dial.
+          </Notice>
+        ) : (
+          <Notice
+            icon={<Target className="size-4" />}
+            title={isLive ? "Listening for a useful moment" : "Pre-call intelligence"}
+          >
+            {isLive
+              ? "Guidance appears only when grounded in conversation evidence."
+              : "Lead, property, campaign and prior Artemis timeline context are assembled automatically."}
+          </Notice>
+        )}
+        {ai.objection ? (
+          <section className="rounded-xl border border-border bg-panel-raised p-3">
+            <div className="label-caps text-cc-violet">Objection DNA</div>
+            <p className="mt-1 text-[12px] text-foreground">
+              {String(ai.objection.category ?? "Other").replaceAll("_", " ")} ·{" "}
+              {String(ai.objection.lifecycle ?? "Detected").toLowerCase()}
+            </p>
+          </section>
+        ) : null}
+        {ai.momentum ? (
+          <section className="rounded-xl border border-border bg-panel-raised p-3">
+            <div className="flex items-center justify-between">
+              <span className="label-caps">Momentum</span>
+              <span className="font-numeric text-lg text-cc-violet">
+                {ai.momentum.score}{" "}
+                {ai.momentum.trend === "UP" ? "↑" : ai.momentum.trend === "DOWN" ? "↓" : "→"}
+              </span>
+            </div>
+            <p className="mt-1 text-[11.5px] text-muted-foreground">{ai.momentum.evidence}</p>
+          </section>
+        ) : null}
+        {latest?.latency ? (
+          <div className="font-numeric text-[9px] text-muted-foreground">
+            Transcript {latest.latency.transcriptLatencyMs ?? "—"}ms · Detect {latest.latency.objectionDetectionMs}ms · Retrieve {latest.latency.knowledgeRetrievalMs ?? "—"}ms · Total {latest.latency.totalCoachingLatencyMs}ms
+          </div>
+        ) : null}
       </div>
-
-      <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-4 py-2.5">
-        <button
-          type="button"
-          onClick={() =>
-            live
-              ? setExpanded((v) => !v)
-              : openComingSoon(
-                  "AI Suggestion Library",
-                  "The full objection library opens once a live call is in progress. Start dialing to see suggestions.",
-                )
-          }
-          className="text-[11px] font-medium text-gold hover:underline"
-        >
-          {expanded ? "Show fewer suggestions" : "View more suggestions"}
-        </button>
-        <button
-          type="button"
-          aria-pressed={audio}
-          aria-label="Toggle copilot audio cues"
-          onClick={() => setAudio((a) => !a)}
-          className={cn(
-            "press grid size-8 place-items-center rounded-lg border active:scale-95",
-            audio
-              ? "border-gold/45 bg-gold/10 text-gold"
-              : "border-border bg-panel-raised text-muted-foreground",
-          )}
-        >
-          {audio ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
-        </button>
-      </footer>
     </CollapsiblePanel>
   );
 }
 
-/**
- * Visual-only strip that surfaces the AI capabilities already wired into the
- * cockpit (knowledge base, next best action, objection handling, follow-ups,
- * conversation intelligence) so the AI layer reads as first-class.
- */
-const AI_CAPABILITIES = [
-  { label: "Assist", title: "AI Assist", tone: "violet" as const },
-  { label: "Knowledge", title: "Knowledge Base", tone: "cyan" as const },
-  { label: "Next Best", title: "Next Best Action", tone: "green" as const },
-  { label: "Objections", title: "Objection Handling", tone: "amber" as const },
-  { label: "Responses", title: "Suggested Responses", tone: "violet" as const },
-  { label: "Follow-ups", title: "Follow-up Suggestions", tone: "cyan" as const },
-  { label: "Intel", title: "Conversation Intelligence", tone: "violet" as const },
-];
-
-const CAP_TONE = {
-  violet: "border-cc-violet/30 bg-cc-violet/10 text-cc-violet",
-  cyan: "border-cc-cyan/30 bg-cc-cyan/10 text-cc-cyan",
-  green: "border-cc-green/30 bg-cc-green/10 text-cc-green",
-  amber: "border-cc-amber/30 bg-cc-amber/10 text-cc-amber",
-} as const;
-
-function AiCapabilityStrip({ live }: { live: boolean }) {
+function GuidanceCard({ label, value, accent = false, prominent = false, className }: { label: string; value: string; accent?: boolean; prominent?: boolean; className?: string }) {
   return (
-    <div className="shrink-0 border-b border-border px-3 py-1.5">
-      <div className="flex flex-wrap gap-1">
-        {AI_CAPABILITIES.map((c) => (
-          <span
-            key={c.label}
-            title={c.title}
-            className={cn(
-              "inline-flex items-center gap-1 rounded-full border px-1.5 py-[1px] text-[9px] font-semibold uppercase tracking-[0.05em] transition-opacity",
-              CAP_TONE[c.tone],
-              !live && "opacity-55",
-            )}
-          >
-            <span className={cn("size-[3px] rounded-full bg-current", live && "cc-animate-dot")} />
-            {c.label}
-          </span>
-        ))}
+    <section className={cn("rounded-xl border p-3.5", prominent ? "border-gold/45 bg-gold/[0.08]" : "border-border bg-panel-raised", className)}>
+      <div className={cn("label-caps", accent ? "text-live" : "text-cc-violet")}>{label}</div>
+      <p className={cn("mt-2 leading-relaxed text-foreground", prominent ? "text-[15px] font-medium" : "text-[13px]")}>{value}</p>
+    </section>
+  );
+}
+
+function ListCard({ label, values, footer }: { label: string; values: string[]; footer?: string }) {
+  return (
+    <section className="rounded-xl border border-border bg-panel-raised p-3.5">
+      <div className="flex items-center justify-between"><span className="label-caps text-cc-violet">{label}</span>{footer ? <span className="font-numeric text-[11px] text-gold">{footer}</span> : null}</div>
+      {values.length ? <ul className="mt-2 space-y-1 text-[12.5px] text-foreground">{values.map((value) => <li key={value}>• {value}</li>)}</ul> : <p className="mt-2 text-[12px] text-muted-foreground">None established yet.</p>}
+    </section>
+  );
+}
+function Feature({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (value: boolean) => Promise<void>;
+}) {
+  return (
+    <label className="flex items-center justify-between gap-2 bg-panel px-2.5 py-2 text-[10.5px] text-muted-foreground">
+      {label}
+      <Switch
+        checked={checked}
+        onCheckedChange={(v) => void onChange(v).catch((e) => toast.error(e.message))}
+      />
+    </label>
+  );
+}
+function Notice({
+  icon,
+  title,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-xl border border-border bg-panel-raised p-3">
+      <div className="flex items-center gap-2 text-cc-violet">
+        {icon}
+        <span className="label-caps text-cc-violet">{title}</span>
       </div>
-    </div>
+      <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">{children}</p>
+    </section>
   );
 }

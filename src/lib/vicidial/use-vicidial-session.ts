@@ -28,6 +28,8 @@ export function useVicidialCockpitBootstrap() {
     staleTime: 0,
     gcTime: 0,
     refetchOnMount: "always",
+    refetchInterval: 1_500,
+    refetchIntervalInBackground: true,
     retry: false,
   });
 

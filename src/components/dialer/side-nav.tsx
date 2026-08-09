@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import {
   BarChart3,
   ChevronUp,
@@ -20,6 +21,8 @@ import { cn } from "@/lib/utils";
 import { useDialer } from "@/lib/dialer/store";
 import { StatusDot, usePanelCollapse } from "./primitives";
 import { SidebarCallControls } from "./live-call-panel";
+import { vicidialAgentLogout } from "@/lib/vicidial/agent-session.functions";
+import { ArtemisOrb } from "./artemis-orb";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   DropdownMenu,
@@ -53,8 +56,9 @@ const ITEMS: { id: string; label: string; icon: keyof typeof ICONS }[] = [
 ];
 
 export function SideNav() {
-  const { agent, openComingSoon } = useDialer();
+  const { agent, openComingSoon, previewMode } = useDialer();
   const navigate = useNavigate();
+  const logout = useServerFn(vicidialAgentLogout);
   const [menuOpen, setMenuOpen] = useState(false);
   const [collapsed, toggleCollapsed] = usePanelCollapse("sidenav");
 
@@ -178,7 +182,9 @@ export function SideNav() {
         </ul>
 
         {/* Live call drawer — directly below the navigation items */}
-        <SidebarCallControls railCollapsed={collapsed} />
+        {previewMode ? <SidebarCallControls railCollapsed={collapsed} /> : null}
+
+        {!previewMode ? <ArtemisOrb collapsed={collapsed} /> : null}
 
         <div className="border-t border-border p-2">
           <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
@@ -227,7 +233,7 @@ export function SideNav() {
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="text-destructive focus:text-destructive"
-                onSelect={() => navigate({ to: "/" })}
+                onSelect={() => void logout().finally(() => navigate({ to: "/" }))}
               >
                 <LogOut className="size-4" /> Log Out
               </DropdownMenuItem>

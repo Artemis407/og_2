@@ -5,13 +5,13 @@ import { CenterWorkspace } from "@/components/dialer/center-tabs";
 import { RightRail } from "@/components/dialer/right-rail";
 import { AiCopilotPanel } from "@/components/dialer/ai-copilot";
 import { TranscriptPanel } from "@/components/dialer/transcript-panel";
-import { AiSummaryPanel } from "@/components/dialer/ai-summary-panel";
 import { TimelinePanel } from "@/components/dialer/timeline-panel";
 import { StatusBar } from "@/components/dialer/status-bar";
 import { ComingSoonDialog } from "@/components/dialer/primitives";
 import { VicidialSessionStrip } from "@/components/dialer/vicidial-session-strip";
 import { VicidialWebphone } from "@/components/dialer/vicidial-webphone";
 import { useDialer } from "@/lib/dialer/store";
+import { AgentOperationBar } from "@/components/dialer/agent-operation-bar";
 
 /**
  * The single Agent Cockpit UI implementation.
@@ -39,6 +39,8 @@ export function CockpitShell() {
 
           <VicidialWebphone />
 
+          <AgentOperationBar />
+
           <div className="relative flex min-h-0 flex-[1.75] gap-3.5">
             <ContactPanel />
             <CenterWorkspace />
@@ -46,9 +48,8 @@ export function CockpitShell() {
           </div>
 
           <div className="relative flex min-h-[228px] flex-1 gap-3.5">
-            <AiCopilotPanel />
             <TranscriptPanel />
-            <AiSummaryPanel />
+            <AiCopilotPanel />
             <TimelinePanel />
           </div>
         </main>

@@ -1,25 +1,31 @@
 import { useState } from "react";
-import { BrainCircuit } from "lucide-react";
-
+import { BrainCircuit, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import type { ArtemisAiSummary } from "@/lib/artemis-ai/types";
+import { useArtemisAi } from "@/lib/artemis-ai/context";
 import { useDialer } from "@/lib/dialer/store";
-import { CollapsiblePanel, MetaRow } from "./primitives";
-import { LiveBadge } from "./timeline-panel";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { CollapsiblePanel, MetaRow, ToolButton } from "./primitives";
+import { Switch } from "@/components/ui/switch";
 
 export function AiSummaryPanel() {
-  const { aiSummary, demoMode, setDemoMode, isLive, leadState, demoDataEnabled } = useDialer();
-  const [open, setOpen] = useState(false);
-  const live = demoDataEnabled && demoMode === "live";
-
+  const ai = useArtemisAi();
+  const { callStatus, hasLead } = useDialer();
+  const [summary, setSummary] = useState<ArtemisAiSummary | null>(null);
+  const [loading, setLoading] = useState(false);
+  const enabled = ai.session?.policy.aiSummary ?? false;
+  const generate = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch("/api/ai/summary", { method: "POST" });
+      const body = (await response.json()) as { summary?: ArtemisAiSummary; error?: string };
+      if (!response.ok || !body.summary) throw new Error(body.error || "Summary unavailable");
+      setSummary(body.summary);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Summary unavailable");
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <CollapsiblePanel
       storageKey="summary"
@@ -27,126 +33,88 @@ export function AiSummaryPanel() {
       title="AI Summary"
       icon={<BrainCircuit className="size-3.5" />}
       right={
-        <span className="flex items-center gap-1.5">
-          <LiveBadge active={isLive} />
-          {demoDataEnabled ? (
-            <button
-              type="button"
-              onClick={() => setDemoMode(live ? "neutral" : "live")}
-              className="text-[10.5px] font-medium text-gold/90 hover:text-gold"
-            >
-              {live ? "Neutral" : "Live Example"}
-            </button>
-          ) : null}
-        </span>
+        <label className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+          Enabled{" "}
+          <Switch
+            checked={enabled}
+            onCheckedChange={(v) =>
+              void ai.toggleFeature("aiSummary", v).catch((e) => toast.error(e.message))
+            }
+          />
+        </label>
       }
     >
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        {!live ? (
-          <p className="text-[12px] leading-relaxed text-muted-foreground">
-            No call summary available yet. Sentiment, interests, objections, and next-step
-            generation require a live VICIdial call; AI summarisation is not connected yet.
-          </p>
-        ) : (
+        {summary ? (
           <dl className="space-y-1">
-            <MetaRow label="Sentiment" value={aiSummary.sentiment} />
-            <div className="py-1">
-              <span className="label-caps">Interests</span>
-              <ul className="mt-1 space-y-0.5">
-                {aiSummary.interests.map((i) => (
-                  <li key={i} className="text-[12px] text-foreground">
-                    · {i}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="py-1">
-              <span className="label-caps">Objections</span>
-              <ul className="mt-1 space-y-0.5">
-                {aiSummary.objections.map((o) => (
-                  <li key={o} className="text-[12px] text-foreground">
-                    · {o}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <MetaRow label="Next Step" value={aiSummary.nextStep} />
-            <MetaRow label="Best Time" value={aiSummary.bestTime} />
+            <MetaRow label="Reason" value={summary.reasonForCall ?? "Not stated"} />
+            <MetaRow label="Budget" value={summary.budget ?? "Not stated"} />
+            <MetaRow label="Timeline" value={summary.timeline ?? "Not stated"} />
+            <MetaRow label="Next step" value={summary.nextStep ?? "Not stated"} />
+            <List title="Needs" values={summary.needs} />
+            <List title="Objections" values={summary.objections} />
+            <List title="Unresolved" values={summary.unresolvedQuestions} />
           </dl>
+        ) : (
+          <p className="text-[12px] leading-relaxed text-muted-foreground">
+            Structured summaries are grounded only in finalized transcript and active lead context.
+            Missing facts remain empty.
+          </p>
         )}
       </div>
-
-      <footer className="shrink-0 border-t border-border px-3 py-2">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="text-[11px] font-medium text-gold/90 hover:text-gold"
+      <footer className="space-y-2 border-t border-border p-3">
+        <div className="grid grid-cols-2 gap-2">
+          <Policy label="Recording" feature="recording" />
+          <Policy label="Replay Coach" feature="replayCoach" />
+        </div>
+        <ToolButton
+          tone="gold"
+          className="w-full"
+          disabled={
+            !enabled ||
+            !hasLead ||
+            callStatus === "connected" ||
+            loading ||
+            !ai.health?.openaiConfigured
+          }
+          onClick={() => void generate()}
         >
-          View full summary
-        </button>
+          {loading ? <Loader2 className="size-3.5 animate-spin" /> : null} Generate grounded summary
+        </ToolButton>
       </footer>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[86vh] border-border bg-panel sm:max-w-2xl">
-          <DialogHeader>
-            <div className="label-caps text-gold">AI call summary</div>
-            <DialogTitle className="font-display text-xl">Conversation intelligence</DialogTitle>
-            <DialogDescription>
-              Generated from the simulated transcript for this prototype.
-            </DialogDescription>
-          </DialogHeader>
-          <ScrollArea className="max-h-[58vh] pr-3">
-            <div className="space-y-3">
-              <Block title="Overview">{aiSummary.overview}</Block>
-              <Block title="Customer needs">
-                <ul className="space-y-1">
-                  {aiSummary.needs.map((n) => (
-                    <li key={n}>· {n}</li>
-                  ))}
-                </ul>
-              </Block>
-              <Block title="Objections raised">
-                <ul className="space-y-1">
-                  {aiSummary.objections.map((n) => (
-                    <li key={n}>· {n}</li>
-                  ))}
-                </ul>
-              </Block>
-              <Block title="Recommended action">{aiSummary.recommendedAction}</Block>
-              <Block title="Follow-up plan">
-                <ul className="space-y-1">
-                  {aiSummary.followUpPlan.map((n) => (
-                    <li key={n}>· {n}</li>
-                  ))}
-                </ul>
-              </Block>
-              <Block title="Appointment outcome">
-                {leadState.appointment
-                  ? `Booked ${leadState.appointment.dateLabel} at ${leadState.appointment.time} with ${leadState.appointment.rep}. ${aiSummary.appointmentOutcome}`
-                  : aiSummary.appointmentOutcome}
-              </Block>
-              <Block title="Suggested message">{aiSummary.suggestedMessage}</Block>
-            </div>
-          </ScrollArea>
-          <DialogFooter>
-            <Button
-              onClick={() => setOpen(false)}
-              className="bg-gold text-primary-foreground hover:bg-gold-soft"
-            >
-              Close summary
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </CollapsiblePanel>
   );
 }
-
-function Block({ title, children }: { title: string; children: React.ReactNode }) {
+function Policy({ label, feature }: { label: string; feature: "recording" | "replayCoach" }) {
+  const ai = useArtemisAi();
+  const checked = ai.session?.policy[feature] ?? false;
   return (
-    <section className="rounded-lg border border-border bg-panel-raised p-3">
-      <h3 className="label-caps mb-1.5 text-gold">{title}</h3>
-      <div className="text-[12.5px] leading-relaxed text-foreground">{children}</div>
-    </section>
+    <label className="flex items-center justify-between rounded-lg border border-border px-2 py-1.5 text-[10px] text-muted-foreground">
+      {label}
+      <Switch
+        checked={checked}
+        onCheckedChange={(v) =>
+          void ai.toggleFeature(feature, v).catch((e) => toast.error(e.message))
+        }
+      />
+    </label>
+  );
+}
+function List({ title, values }: { title: string; values: string[] }) {
+  return (
+    <div className="py-1">
+      <span className="label-caps">{title}</span>
+      {values.length ? (
+        <ul className="mt-1 space-y-0.5">
+          {values.map((value) => (
+            <li key={value} className="text-[12px] text-foreground">
+              · {value}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-[11px] text-muted-foreground">None observed</p>
+      )}
+    </div>
   );
 }

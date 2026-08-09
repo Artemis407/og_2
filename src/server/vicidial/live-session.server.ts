@@ -28,6 +28,7 @@ import {
   clearStaleAgentSession,
   closeAgentLoginLog,
   findAssignedConference,
+  findRecentAgentConference,
   findCampaignSessionDetail,
   findConfiguredServer,
   findLiveAgentState,
@@ -120,6 +121,7 @@ export async function establishVicidialLiveAgentSession(input: {
 
   const sipUser = phoneStage.phone.phoneLogin;
   const extension = phoneStage.phone.extension;
+  const preferredAgentConference = await findRecentAgentConference(profile.user).catch(() => null);
 
   try {
     const outcome = await withVicidialTransaction(async (tx) => {
@@ -131,6 +133,7 @@ export async function establishVicidialLiveAgentSession(input: {
       const conference = await resolveOrReserveConference({
         sipUser,
         serverIp: server.serverIp,
+        preferredAgentConference,
         tx,
       });
       if (!conference) {
@@ -141,8 +144,9 @@ export async function establishVicidialLiveAgentSession(input: {
       const callerId = buildLoginCallerId(sipUser);
 
       // Native writes the user dial log before queuing the originate.
+      const configuredProtocol = (phoneStage.phone.protocol ?? "SIP").toUpperCase();
       const dialProtocol =
-        (phoneStage.phone.protocol ?? "SIP").toUpperCase() === "IAX2" ? "IAX2" : "SIP";
+        configuredProtocol === "IAX2" ? "IAX2" : configuredProtocol === "PJSIP" ? "PJSIP" : "SIP";
       await insertUserDialLog({
         user: profile.user,
         callerCode: callerId,

@@ -5,6 +5,8 @@ import { Loader2 } from "lucide-react";
 import { DialerProvider } from "@/lib/dialer/store";
 import { CockpitShell } from "@/components/dialer/cockpit-shell";
 import { VicidialSessionProvider, useVicidialSession } from "@/lib/vicidial/session-context";
+import { ArtemisAiProvider } from "@/lib/artemis-ai/context";
+import { ArtemisAudioDeviceProvider } from "@/lib/media/audio-device-manager";
 
 export const Route = createFileRoute("/cockpit")({
   head: () => ({
@@ -29,9 +31,9 @@ export const Route = createFileRoute("/cockpit")({
   component: () => (
     <VicidialSessionProvider>
       <AuthenticatedCockpitGate>
-        <DialerProvider>
-          <Cockpit />
-        </DialerProvider>
+        <ArtemisAudioDeviceProvider>
+          <ArtemisAiProvider><DialerProvider><Cockpit /></DialerProvider></ArtemisAiProvider>
+        </ArtemisAudioDeviceProvider>
       </AuthenticatedCockpitGate>
     </VicidialSessionProvider>
   ),

@@ -2,6 +2,11 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { getArtemisAiHealth } from "./server/artemis-ai/config.server";
+
+const artemisAiHealth = getArtemisAiHealth();
+console.info(`OPENAI_CONFIGURED=${artemisAiHealth.openaiConfigured}`);
+console.info(`ARTEMIS_AI_MODE=${artemisAiHealth.mode}`);
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;

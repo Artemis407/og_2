@@ -9,6 +9,7 @@ import { CockpitShell } from "@/components/dialer/cockpit-shell";
 import { VicidialSessionValueProvider } from "@/lib/vicidial/session-context";
 import { PREVIEW_COCKPIT_BOOTSTRAP } from "@/lib/vicidial/preview-fixtures";
 import { getCockpitPreviewEnabled } from "@/lib/dialer/preview-flag.functions";
+import { ArtemisAudioDeviceProvider } from "@/lib/media/audio-device-manager";
 
 /**
  * ISOLATED VISUAL-REVIEW ROUTE.
@@ -71,9 +72,7 @@ function CockpitPreviewRoute() {
 
   return (
     <VicidialSessionValueProvider bootstrap={PREVIEW_COCKPIT_BOOTSTRAP}>
-      <DialerProvider preview>
-        <CockpitShell />
-      </DialerProvider>
+      <ArtemisAudioDeviceProvider><DialerProvider preview><CockpitShell /></DialerProvider></ArtemisAudioDeviceProvider>
     </VicidialSessionValueProvider>
   );
 }

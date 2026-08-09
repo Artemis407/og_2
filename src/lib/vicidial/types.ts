@@ -171,6 +171,9 @@ export type VicidialLiveAgentState = {
   lastUpdateAt: string | null;
   callsToday: number | null;
   pauseCode: string | null;
+  confExten: string | null;
+  leadId: string | null;
+  callerId: string | null;
 };
 
 export type VicidialCallState =
@@ -197,6 +200,9 @@ export type VicidialLead = {
   postalCode: string | null;
   status: string | null;
   comments: string | null;
+  email: string | null;
+  sourceId: string | null;
+  vendorLeadCode: string | null;
 };
 
 export type VicidialList = {

@@ -33,6 +33,7 @@ import { deriveIntel, UNAVAILABLE_INTEL, type PropertyIntelExtended } from "./pr
 import { DEMO_DATA_ENABLED } from "./demo-mode";
 import { useVicidialSession } from "@/lib/vicidial/session-context";
 import { geocodeAddress, type SelectedProperty } from "./google-maps";
+import { vicidialLeadToCockpitLead } from "@/lib/vicidial/runtime";
 
 export type CallStatus = "idle" | "dialing" | "connected" | "ended";
 
@@ -187,6 +188,8 @@ type DialerContextValue = {
   clearSelectedProperty: () => void;
   /** active-call lead address > selected lead address > default demo address */
   effectiveAddress: string;
+  propertyLocationState:
+    "no_lead" | "lead_loaded" | "no_address" | "geocoding" | "resolved" | "geocode_failed";
   resolveEffectiveAddress: () => void;
 };
 
@@ -208,7 +211,11 @@ export function DialerProvider({
   preview?: boolean;
 }) {
   const demoEnabled = DEMO_DATA_ENABLED || preview;
-  const activeLeads = useMemo(() => activeLeadsFor(demoEnabled), [demoEnabled]);
+  const { bootstrap } = useVicidialSession();
+  const activeLeads = useMemo(() => {
+    if (demoEnabled) return activeLeadsFor(true);
+    return bootstrap.runtime.lead ? [vicidialLeadToCockpitLead(bootstrap.runtime.lead)] : [];
+  }, [demoEnabled, bootstrap.runtime.lead]);
   const storageKey = preview ? PREVIEW_STORAGE_KEY : STORAGE_KEY;
 
   const [leadIndex, setLeadIndex] = useState(0);
@@ -216,6 +223,8 @@ export function DialerProvider({
   const [hydrated, setHydrated] = useState(false);
   const [properties, setProperties] = useState<Record<string, SelectedProperty>>({});
   const [geocoded, setGeocoded] = useState<Record<string, SelectedProperty>>({});
+  const [geocodeFailures, setGeocodeFailures] = useState<Record<string, true>>({});
+  const [geocodingAddress, setGeocodingAddress] = useState<string | null>(null);
   const resolvingRef = useRef<Set<string>>(new Set());
 
   const [callStatus, setCallStatus] = useState<CallStatus>("idle");
@@ -232,6 +241,7 @@ export function DialerProvider({
   const [nextCallIn, setNextCallIn] = useState(12);
   const [dispositionPromptOpen, setDispositionPromptOpen] = useState(false);
   const [comingSoon, setComingSoon] = useState<ComingSoon>(null);
+  const previousRuntimeState = useRef(bootstrap.runtime.callState);
 
   const baseLead = activeLeads[leadIndex] ?? EMPTY_LEAD;
   const hasLead = activeLeads.length > 0;
@@ -242,6 +252,17 @@ export function DialerProvider({
     return demoEnabled ? DEFAULT_DEMO_ADDRESS : "";
   }, [baseLead.addressQuery, baseLead.address]);
   const selectedProperty = properties[baseLead.id] ?? geocoded[effectiveAddress] ?? null;
+  const propertyLocationState: DialerContextValue["propertyLocationState"] = !hasLead
+    ? "no_lead"
+    : !effectiveAddress
+      ? "no_address"
+      : selectedProperty
+        ? "resolved"
+        : geocodingAddress === effectiveAddress
+          ? "geocoding"
+          : geocodeFailures[effectiveAddress]
+            ? "geocode_failed"
+            : "lead_loaded";
   const propertyIntel = useMemo(
     () => (demoEnabled ? deriveIntel(baseLead.property, selectedProperty) : UNAVAILABLE_INTEL),
     [baseLead.property, selectedProperty],
@@ -269,6 +290,24 @@ export function DialerProvider({
   );
   const leadState = states[lead.id] ?? baseLeadState(lead, demoEnabled);
   const isLive = callStatus === "connected" || callStatus === "dialing";
+
+  /* Production call lifecycle is driven only by VICIdial, never timers/mocks. */
+  useEffect(() => {
+    if (demoEnabled) return;
+    const current = bootstrap.runtime.callState;
+    const previous = previousRuntimeState.current;
+    previousRuntimeState.current = current;
+    if (current === "incall") {
+      if (previous !== "incall") setSeconds(0);
+      setCallStatus("connected");
+    } else if (current === "ringing") {
+      setCallStatus("dialing");
+    } else if (previous === "incall") {
+      setCallStatus("ended");
+    } else {
+      setCallStatus("idle");
+    }
+  }, [bootstrap.runtime.callState, demoEnabled]);
 
   /* ---------- persistence ---------- */
   useEffect(() => {
@@ -328,6 +367,7 @@ export function DialerProvider({
 
   /* ---------- dialing → connected ---------- */
   useEffect(() => {
+    if (!demoEnabled) return;
     if (callStatus !== "dialing") return;
     const t = window.setTimeout(() => {
       setCallStatus("connected");
@@ -338,7 +378,7 @@ export function DialerProvider({
     }, 1800);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [callStatus]);
+  }, [callStatus, demoEnabled]);
 
   /* ---------- transcript simulation ---------- */
   const lineRef = useRef(0);
@@ -610,19 +650,28 @@ export function DialerProvider({
 
   /** Geocode the effective address once and cache it by address string. */
   const resolveEffectiveAddress = useCallback(() => {
+    if (!effectiveAddress || effectiveAddress.length < 8) return;
     if (properties[baseLead.id] || geocoded[effectiveAddress]) return;
     if (resolvingRef.current.has(effectiveAddress)) return;
     resolvingRef.current.add(effectiveAddress);
     const target = effectiveAddress;
+    setGeocodingAddress(target);
+    setGeocodeFailures((prev) => {
+      const next = { ...prev };
+      delete next[target];
+      return next;
+    });
     void geocodeAddress(target)
       .then((geo) => {
         if (geo) setGeocoded((prev) => (prev[target] ? prev : { ...prev, [target]: geo }));
+        else setGeocodeFailures((prev) => ({ ...prev, [target]: true }));
       })
       .catch(() => {
-        /* keep the static fallback visible */
+        setGeocodeFailures((prev) => ({ ...prev, [target]: true }));
       })
       .finally(() => {
         resolvingRef.current.delete(target);
+        setGeocodingAddress((current) => (current === target ? null : current));
       });
   }, [baseLead.id, effectiveAddress, geocoded, properties]);
 
@@ -640,7 +689,6 @@ export function DialerProvider({
   );
 
   /* ---------- real authenticated agent identity (VICIdial session) ---------- */
-  const { bootstrap } = useVicidialSession();
   const agent: AgentIdentity = useMemo(() => {
     const session = bootstrap.session;
     if (!session) {
@@ -731,6 +779,7 @@ export function DialerProvider({
     selectProperty,
     clearSelectedProperty,
     effectiveAddress,
+    propertyLocationState,
     resolveEffectiveAddress,
   };
 

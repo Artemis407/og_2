@@ -66,6 +66,9 @@ export const PREVIEW_COCKPIT_BOOTSTRAP: VicidialCockpitBootstrap = {
       lastUpdateAt: new Date().toISOString(),
       callsToday: 37,
       pauseCode: null,
+      confExten: "9600000",
+      leadId: "preview-lead",
+      callerId: "PREVIEW",
     },
   },
   operational: {
@@ -77,5 +80,14 @@ export const PREVIEW_COCKPIT_BOOTSTRAP: VicidialCockpitBootstrap = {
     blockers: [],
   },
   reference: { campaigns: [], dispositions: [], pauseCodes: [] },
+  runtime: {
+    lead: null,
+    callState: "ready",
+    callerCode: null,
+    conferenceId: "9600000",
+    hopperReady: 1,
+    powerDialEnabled: true,
+    lastChangedAt: new Date().toISOString(),
+  },
   message: "PREVIEW MODE — simulated cockpit data. No VICIdial connection is used.",
 };

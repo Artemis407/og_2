@@ -125,6 +125,14 @@ export function VicidialAgentLoginForm() {
   const canSubmitAgent =
     probeResolved && user.trim().length > 0 && password.length > 0 && !agentStage.isPending;
 
+  const progress = phoneStage.isPending
+    ? "Connecting phone"
+    : agentStage.isPending
+      ? "Joining agent session"
+      : stage === 2
+        ? "Phone registered"
+        : "Authenticating";
+
   return (
     <div className="mt-5 space-y-3">
       <div className="flex items-center justify-between">
@@ -135,6 +143,12 @@ export function VicidialAgentLoginForm() {
           <span className="h-1 w-6 rounded-full bg-gold" />
           <span className={`h-1 w-6 rounded-full ${stage === 2 ? "bg-gold" : "bg-border"}`} />
         </div>
+      </div>
+
+      <div className="flex items-center gap-2 rounded-lg border border-border/70 bg-panel-raised/55 px-3 py-2" aria-live="polite">
+        <span className={`size-2 rounded-full ${phoneStage.isPending || agentStage.isPending ? "animate-pulse bg-gold" : stage === 2 ? "bg-live" : "bg-muted-foreground"}`} />
+        <span className="text-[11.5px] text-foreground">{progress}</span>
+        <span className="ml-auto font-instrument text-[9px] uppercase tracking-[0.12em] text-muted-foreground">Secure connection</span>
       </div>
 
       {stage === 1 ? (

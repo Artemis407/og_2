@@ -27,6 +27,7 @@ import type {
   VicidialPhone,
   VicidialUserGroup,
   VicidialLiveAgentState,
+  VicidialLead,
 } from "@/lib/vicidial/types";
 import type { VicidialTx } from "./db.server";
 import { vicidialExecute, vicidialQuery, vicidialServerIp, yn } from "./db.server";
@@ -204,6 +205,16 @@ export async function authenticateAgent(input: {
   // Defensive: never let the credential escape this scope.
   row.pass = null;
   return profile;
+}
+
+/** Safe identity-only lookup for server observers; never reads a credential column. */
+export async function findAgentIdentity(user: string): Promise<{ user: string; fullName: string | null } | null> {
+  const rows = await vicidialQuery<UserRow>(
+    "SELECT user, full_name FROM vicidial_users WHERE user = ? AND active = 'Y' LIMIT 1",
+    [user],
+  );
+  const row = rows[0];
+  return row ? { user: String(row.user), fullName: row.full_name ?? null } : null;
 }
 
 type UserGroupRow = RowDataPacket & {
@@ -590,8 +601,24 @@ export async function findAssignedConference(input: {
 export async function resolveOrReserveConference(input: {
   sipUser: string;
   serverIp: string;
+  preferredAgentConference?: string | null;
   tx: VicidialTx;
 }): Promise<VicidialConference | null> {
+  if (input.preferredAgentConference && /^960\d{4}$/.test(input.preferredAgentConference)) {
+    const collisions = await input.tx.query<RowDataPacket & { total: number | string }>(
+      "SELECT COUNT(*) total FROM vicidial_live_agents WHERE conf_exten = ? AND server_ip = ?",
+      [input.preferredAgentConference, input.serverIp],
+    );
+    if (Number(collisions[0]?.total ?? 0) === 0) {
+      return {
+        conferenceId: input.preferredAgentConference,
+        serverIp: input.serverIp,
+        extension: input.sipUser,
+        inUse: true,
+      };
+    }
+  }
+
   const existing = await findAssignedConference(input);
   if (existing) return existing;
 
@@ -602,6 +629,20 @@ export async function resolveOrReserveConference(input: {
   if (reserved.affectedRows !== 1) return null;
 
   return findAssignedConference(input);
+}
+
+/**
+ * Native VICIdial stores the browser agent conference in session data. This
+ * installation routes those 960xxxx rooms through 2${confExten}@default into
+ * ConfBridge; they are distinct from the 860xxxx customer allocation table.
+ */
+export async function findRecentAgentConference(user: string): Promise<string | null> {
+  const rows = await vicidialQuery<RowDataPacket & { conf_exten: string | number | null }>(
+    "SELECT conf_exten FROM vicidial_session_data WHERE user = ? AND conf_exten REGEXP '^960[0-9]{4}$' ORDER BY login_time DESC LIMIT 1",
+    [user],
+  );
+  const value = rows[0]?.conf_exten == null ? "" : String(rows[0].conf_exten);
+  return /^960\d{4}$/.test(value) ? value : null;
 }
 
 /** Releases the conference room bound to a SIP user (logout / rollback). */
@@ -637,8 +678,13 @@ export async function queueAgentLoginOriginate(input: {
   loginContext: string;
   tx: VicidialTx;
 }): Promise<{ manId: number; uniqueId: string }> {
-  const protocol = (input.protocol ?? "SIP").toUpperCase() === "IAX2" ? "IAX2" : "SIP";
+  const configuredProtocol = (input.protocol ?? "SIP").toUpperCase();
+  const protocol =
+    configuredProtocol === "IAX2" ? "IAX2" : configuredProtocol === "PJSIP" ? "PJSIP" : "SIP";
   const channel = `TEMP${protocol}/${input.sipUser}-DiaL`;
+  const agentDialExten = /^960\d{4}$/.test(input.confExten)
+    ? `2${input.confExten}`
+    : input.confExten;
   const uniqueId = `${Math.floor(Date.now() / 1000)}.${Math.floor(Math.random() * 1_000_000)}`;
 
   const result = await input.tx.execute(
@@ -653,9 +699,7 @@ export async function queueAgentLoginOriginate(input: {
       input.callerId,
       `Channel: ${protocol}/${input.sipUser}`,
       `Context: ${input.loginContext}`,
-      // MEETME: the conference extension is used verbatim. CONFBRIDGE would
-      // prepend "2" here — this server is MEETME, so it must not.
-      `Exten: ${input.confExten}`,
+      `Exten: ${agentDialExten}`,
       "Priority: 1",
       `Callerid: "${input.callerId}" <${input.confExten}>`,
       "Timeout: 60000",
@@ -706,6 +750,8 @@ type LiveAgentRow = RowDataPacket & {
   last_update_time: string | Date | null;
   calls_today: number | string | null;
   pause_code: string | null;
+  lead_id: number | string | null;
+  callerid: string | null;
 };
 
 function toLiveAgentState(row: LiveAgentRow): VicidialLiveAgentState {
@@ -720,11 +766,96 @@ function toLiveAgentState(row: LiveAgentRow): VicidialLiveAgentState {
     lastUpdateAt: row.last_update_time ? new Date(row.last_update_time).toISOString() : null,
     callsToday: Number.isFinite(calls) ? calls : null,
     pauseCode: row.pause_code ?? null,
+    confExten: row.conf_exten == null ? null : String(row.conf_exten),
+    leadId: row.lead_id == null || String(row.lead_id) === "0" ? null : String(row.lead_id),
+    callerId: row.callerid || null,
   };
 }
 
 const LIVE_AGENT_COLUMNS =
-  "live_agent_id, user, server_ip, campaign_id, extension, conf_exten, status, last_update_time, calls_today, pause_code";
+  "live_agent_id, user, server_ip, campaign_id, extension, conf_exten, status, last_update_time, calls_today, pause_code, lead_id, callerid";
+
+type LeadRow = RowDataPacket & {
+  lead_id: number | string;
+  list_id: number | string | null;
+  first_name: string | null;
+  last_name: string | null;
+  phone_number: string | null;
+  address1: string | null;
+  city: string | null;
+  state: string | null;
+  postal_code: string | null;
+  status: string | null;
+  comments: string | null;
+  email: string | null;
+  source_id: string | null;
+  vendor_lead_code: string | null;
+};
+
+export async function findLeadById(leadId: string): Promise<VicidialLead | null> {
+  const rows = await vicidialQuery<LeadRow>(
+    `SELECT lead_id,list_id,first_name,last_name,phone_number,address1,city,state,postal_code,status,comments,email,source_id,vendor_lead_code
+       FROM vicidial_list WHERE lead_id = ? LIMIT 1`,
+    [leadId],
+  );
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    leadId: String(row.lead_id),
+    listId: row.list_id == null ? null : String(row.list_id),
+    firstName: row.first_name,
+    lastName: row.last_name,
+    phoneNumber: row.phone_number,
+    address1: row.address1,
+    city: row.city,
+    state: row.state,
+    postalCode: row.postal_code,
+    status: row.status,
+    comments: row.comments,
+    email: row.email,
+    sourceId: row.source_id,
+    vendorLeadCode: row.vendor_lead_code,
+  };
+}
+
+export async function countReadyHopper(campaignId: string): Promise<number> {
+  const rows = await vicidialQuery<RowDataPacket & { total: number | string }>(
+    "SELECT COUNT(*) total FROM vicidial_hopper WHERE campaign_id = ? AND status = 'READY'",
+    [campaignId],
+  );
+  return Number(rows[0]?.total ?? 0);
+}
+
+export async function listCampaignDispositions(
+  campaignId: string,
+): Promise<{ status: string; label: string }[]> {
+  const rows = await vicidialQuery<RowDataPacket & { status: string; status_name: string | null }>(
+    `SELECT status,status_name FROM vicidial_campaign_statuses
+       WHERE campaign_id = ? AND selectable = 'Y'
+     UNION SELECT status,status_name FROM vicidial_statuses WHERE selectable = 'Y'
+     ORDER BY status`,
+    [campaignId],
+  );
+  return rows.map((row) => ({
+    status: String(row.status),
+    label: row.status_name || String(row.status),
+  }));
+}
+
+export async function listCampaignPauseCodes(
+  campaignId: string,
+): Promise<{ pauseCode: string; label: string }[]> {
+  const rows = await vicidialQuery<
+    RowDataPacket & { pause_code: string; pause_code_name: string | null }
+  >(
+    "SELECT pause_code,pause_code_name FROM vicidial_pause_codes WHERE campaign_id = ? ORDER BY pause_code",
+    [campaignId],
+  ).catch(() => []);
+  return rows.map((row) => ({
+    pauseCode: String(row.pause_code),
+    label: row.pause_code_name || String(row.pause_code),
+  }));
+}
 
 export async function findLiveAgentState(input: {
   user: string;
@@ -738,6 +869,23 @@ export async function findLiveAgentState(input: {
     : await vicidialQuery<LiveAgentRow>(sql, params);
   const row = rows[0];
   return row ? toLiveAgentState(row) : null;
+}
+
+/**
+ * VICIdial's dialer and VDAD delivery scripts only consider agents whose
+ * last_update_time is current. Native vicidial.php refreshes this continuously;
+ * Artemis does the same while an authenticated cockpit session is polling.
+ */
+export async function touchLiveAgentHeartbeat(input: {
+  liveAgentId: string;
+  user: string;
+  serverIp: string;
+}): Promise<boolean> {
+  const result = await vicidialExecute(
+    "UPDATE vicidial_live_agents SET last_update_time=NOW() WHERE live_agent_id=? AND user=? AND server_ip=? LIMIT 1",
+    [input.liveAgentId, input.user, input.serverIp],
+  );
+  return result.affectedRows === 1;
 }
 
 /**

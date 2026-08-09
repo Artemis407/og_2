@@ -11,6 +11,7 @@ import type {
   VicidialCampaign,
   VicidialLiveAgentState,
   VicidialPhone,
+  VicidialLead,
   VicidialServer,
 } from "./types";
 
@@ -207,6 +208,15 @@ export type VicidialCockpitBootstrap = {
     dispositions: { status: string; label: string }[];
     pauseCodes: { pauseCode: string; label: string }[];
   };
+  runtime: {
+    lead: VicidialLead | null;
+    callState: "offline" | "connecting" | "ready" | "paused" | "ringing" | "incall" | "wrapup";
+    callerCode: string | null;
+    conferenceId: string | null;
+    hopperReady: number;
+    powerDialEnabled: boolean;
+    lastChangedAt: string | null;
+  };
   message: string;
 };
 
@@ -222,5 +232,14 @@ export const EMPTY_COCKPIT_BOOTSTRAP: VicidialCockpitBootstrap = {
     blockers: ["not_authenticated"],
   },
   reference: { campaigns: [], dispositions: [], pauseCodes: [] },
+  runtime: {
+    lead: null,
+    callState: "offline",
+    callerCode: null,
+    conferenceId: null,
+    hopperReady: 0,
+    powerDialEnabled: false,
+    lastChangedAt: null,
+  },
   message: "Running in Artemis prototype mode. VICIdial agent session bootstrap is not active yet.",
 };

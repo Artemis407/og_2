@@ -2,6 +2,7 @@ import { useState } from "react";
 import { CalendarCheck, Mail, MessageSquare, Phone, Tag } from "lucide-react";
 
 import { useDialer } from "@/lib/dialer/store";
+import { useArtemisAi } from "@/lib/artemis-ai/context";
 import { CollapsiblePanel, StatusDot } from "./primitives";
 import { cn } from "@/lib/utils";
 import {
@@ -74,8 +75,26 @@ export function TimelinePanel() {
 
 export function TimelineList({ expanded = false }: { expanded?: boolean }) {
   const { leadState, callStatus } = useDialer();
+  const ai = useArtemisAi();
   const [detail, setDetail] = useState<TimelineEvent | null>(null);
-  const events = leadState.timeline;
+  const summaryEvent = [...ai.events].reverse().find((event) => event.eventType === "summary");
+  const summary = ai.summary;
+  const events: TimelineEvent[] = summaryEvent && summary
+    ? [
+        {
+          id: `ai-summary-${summaryEvent.callSessionId}`,
+          kind: "note",
+          title: "Artemis call summary",
+          detail:
+            summary.reasonForCall || summary.nextStep || "Post-call intelligence is available.",
+          at: new Date(summaryEvent.timestamp).toLocaleString([], {
+            hour: "numeric",
+            minute: "2-digit",
+          }),
+        },
+        ...leadState.timeline.filter((event) => event.id !== `ai-summary-${summaryEvent.callSessionId}`),
+      ]
+    : leadState.timeline;
 
   if (events.length === 0) {
     return (

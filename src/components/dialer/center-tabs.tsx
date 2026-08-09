@@ -7,6 +7,8 @@ import { DemoTag, MetaRow, Panel, PanelHeader, StatusDot, ToolButton } from "./p
 import { AppointmentDrawer } from "./appointment-drawer";
 import { TimelineList } from "./timeline-panel";
 import { cn } from "@/lib/utils";
+import { PresentationWorkspace } from "./presentation-workspace";
+import { CalendarWorkspace } from "./calendar-workspace";
 
 const TABS = [
   "Property",
@@ -17,6 +19,8 @@ const TABS = [
   "Proposal",
   "Documents",
   "Timeline",
+  "Presentation",
+  "Calendar",
 ] as const;
 
 export function CenterWorkspace() {
@@ -225,6 +229,14 @@ export function CenterWorkspace() {
 
         <TabsContent value="Timeline" className="m-0 min-h-0 flex-1 overflow-y-auto p-4">
           <TimelineList expanded />
+        </TabsContent>
+
+        <TabsContent value="Presentation" className="m-0 flex min-h-0 flex-1 flex-col">
+          <PresentationWorkspace />
+        </TabsContent>
+
+        <TabsContent value="Calendar" className="m-0 flex min-h-0 flex-1 flex-col">
+          <CalendarWorkspace />
         </TabsContent>
       </Tabs>
 

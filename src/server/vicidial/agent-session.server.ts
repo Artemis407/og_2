@@ -35,10 +35,17 @@ import {
   findCampaignAccessDiagnostics,
   findConfiguredServer,
   findLiveAgentState,
+  findLeadById,
+  countReadyHopper,
+  listCampaignDispositions,
+  listCampaignPauseCodes,
   findUserGroup,
   listPermittedCampaigns,
   listPhonesForUser,
+  touchLiveAgentHeartbeat,
 } from "./repositories.server";
+import { readAgentChannelState } from "./asterisk-readiness.server";
+import { vicidialExecute } from "./db.server";
 
 import { destroyAgentSession, readAgentSession, writeAgentSession } from "./session.server";
 
@@ -490,6 +497,15 @@ export async function getCockpitBootstrap(): Promise<VicidialCockpitBootstrap> {
         blockers: ["not_authenticated"],
       },
       reference: { campaigns: [], dispositions: [], pauseCodes: [] },
+      runtime: {
+        lead: null,
+        callState: "offline",
+        callerCode: null,
+        conferenceId: null,
+        hopperReady: 0,
+        powerDialEnabled: false,
+        lastChangedAt: null,
+      },
       message: configured
         ? "VICIdial backend reachable. Complete phone and agent authentication to load live session data."
         : "Running in Artemis prototype mode.",
@@ -515,13 +531,47 @@ export async function getCockpitBootstrap(): Promise<VicidialCockpitBootstrap> {
     ? (discovery.permittedCampaigns.find((c) => c.campaignId === stored.campaignId) ?? null)
     : null;
 
+  // Native vicidial.php continuously refreshes this timestamp. Without the
+  // equivalent heartbeat VDAD treats an otherwise connected Artemis agent as
+  // unavailable and sends answered customers to the drop route.
+  if (stored.liveSession && server) {
+    await touchLiveAgentHeartbeat({
+      liveAgentId: stored.liveSession.liveAgentId,
+      user: profile.user,
+      serverIp: server.serverIp,
+    }).catch(() => false);
+  }
+
   // Real VICIdial live-agent state, read only when a stage-4 session exists.
-  const liveAgent =
+  let liveAgent =
     stored.liveSession && server
       ? await findLiveAgentState({ user: profile.user, serverIp: server.serverIp }).catch(
           () => null,
         )
       : null;
+
+  // READY is an eligibility signal consumed by both manual and power dialing.
+  // Reconcile it against Asterisk on every cockpit heartbeat so a browser
+  // refresh, WebRTC loss, or agent-channel hangup cannot leave a phantom-ready
+  // agent available to any campaign mode.
+  if (
+    liveAgent?.status?.toUpperCase() === "READY" &&
+    stored.liveSession?.sipUser &&
+    liveAgent.confExten &&
+    server
+  ) {
+    const asteriskState = await readAgentChannelState(
+      stored.liveSession.sipUser,
+      liveAgent.confExten,
+    ).catch(() => null);
+    if (asteriskState && asteriskState !== "CONNECTED") {
+      await vicidialExecute(
+        "UPDATE vicidial_live_agents SET status='PAUSED',pause_code='PHONE',last_state_change=NOW(),last_update_time=NOW() WHERE user=? AND server_ip=? AND status='READY' LIMIT 1",
+        [profile.user, server.serverIp],
+      );
+      liveAgent = { ...liveAgent, status: "PAUSED", pauseCode: "PHONE" };
+    }
+  }
 
   const operational = operationalFor({
     authenticated: true,
@@ -529,6 +579,29 @@ export async function getCockpitBootstrap(): Promise<VicidialCockpitBootstrap> {
     phoneAssociated: Boolean(phone),
     liveAgent,
   });
+
+  const lead = liveAgent?.leadId ? await findLeadById(liveAgent.leadId).catch(() => null) : null;
+  const hopperReady = campaign ? await countReadyHopper(campaign.campaignId).catch(() => 0) : 0;
+  const rawStatus = (liveAgent?.status ?? "").toUpperCase();
+  const callState = !liveAgent
+    ? "connecting"
+    : rawStatus === "INCALL"
+      ? "incall"
+      : rawStatus === "READY"
+        ? "ready"
+        : rawStatus === "PAUSED"
+          ? "paused"
+          : rawStatus === "QUEUE"
+            ? "ringing"
+            : rawStatus === "DISPO"
+              ? "wrapup"
+              : "connecting";
+  const dispositions = campaign
+    ? await listCampaignDispositions(campaign.campaignId).catch(() => [])
+    : [];
+  const pauseCodes = campaign
+    ? await listCampaignPauseCodes(campaign.campaignId).catch(() => [])
+    : [];
 
   const session: VicidialAgentSession = {
     artemisSessionId: stored.artemisSessionId,
@@ -547,7 +620,17 @@ export async function getCockpitBootstrap(): Promise<VicidialCockpitBootstrap> {
     mode: "vicidial",
     session,
     operational,
-    reference: { campaigns, dispositions: [], pauseCodes: [] },
+    reference: { campaigns, dispositions, pauseCodes },
+    runtime: {
+      lead,
+      callState,
+      callerCode: liveAgent?.callerId ?? null,
+      conferenceId: liveAgent?.confExten ?? null,
+      hopperReady,
+      powerDialEnabled:
+        campaign?.dialMethod !== "MANUAL" && Number(campaign?.autoDialLevel ?? 0) > 0,
+      lastChangedAt: liveAgent?.lastUpdateAt ?? null,
+    },
     message:
       discovery.permittedCampaigns.length === 0
         ? NO_CAMPAIGNS_MESSAGE

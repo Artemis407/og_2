@@ -6,6 +6,8 @@ import {
   Layers,
   Maximize2,
   MapPinned,
+  Loader2,
+  AlertTriangle,
   Minus,
   Plus,
   ImagePlus,
@@ -40,8 +42,6 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-const FALLBACK_CENTER = { lat: 28.479, lng: -81.61 }; /* Windermere, FL demo property */
-
 export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "street" }) {
   const {
     lead,
@@ -50,7 +50,12 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
     selectProperty,
     effectiveAddress,
     resolveEffectiveAddress,
+    propertyLocationState,
+    hasLead,
+    demoDataEnabled,
+    previewMode,
   } = useDialer();
+  const demoEnabled = demoDataEnabled || previewMode;
   const [zoom, setZoom] = useState(19);
   const [satellite, setSatellite] = useState(true);
   const [labels, setLabels] = useState(true);
@@ -58,6 +63,8 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
   const [street, setStreet] = useState(mode === "street");
   const [reportOpen, setReportOpen] = useState(false);
   const [addViewOpen, setAddViewOpen] = useState(false);
+  const [mapProviderError, setMapProviderError] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const mapHandle = useRef<MapHandle | null>(null);
   const mapsReady = useGoogleMapsReady();
@@ -72,14 +79,17 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
     resolveEffectiveAddress();
   }, [mapsReady, effectiveAddress, resolveEffectiveAddress]);
 
-  const center = selectedProperty
-    ? { lat: selectedProperty.lat, lng: selectedProperty.lng }
-    : FALLBACK_CENTER;
+  const center = selectedProperty ? { lat: selectedProperty.lat, lng: selectedProperty.lng } : null;
 
   const recenter = useCallback(() => {
     setZoom(19);
-    mapHandle.current?.panTo(center.lat, center.lng, 19);
-  }, [center.lat, center.lng]);
+    if (center) mapHandle.current?.panTo(center.lat, center.lng, 19);
+  }, [center]);
+
+  useEffect(() => {
+    setMapReady(false);
+    setMapProviderError(false);
+  }, [lead.id, effectiveAddress]);
 
   const view = useMemo(
     () => lead.views.find((v) => v.id === "satellite") ?? lead.views[0]!,
@@ -174,7 +184,28 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
         ref={frameRef}
         className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-black shadow-float ring-1 ring-inset ring-white/[0.04]"
       >
-        {mapsReady ? (
+        {!hasLead ? (
+          <LocationState
+            title="No active lead"
+            detail="The property workspace will clear and follow the next customer selected by VICIdial."
+          />
+        ) : propertyLocationState === "no_address" ? (
+          <LocationState
+            title="No property address"
+            detail="This lead does not contain enough address information to locate a property."
+            warning
+          />
+        ) : propertyLocationState === "lead_loaded" || propertyLocationState === "geocoding" ? (
+          <LocationState title="Locating property" detail={effectiveAddress} loading />
+        ) : propertyLocationState === "geocode_failed" ? (
+          <LocationState title="Address could not be resolved" detail={effectiveAddress} warning />
+        ) : mapProviderError ? (
+          <LocationState
+            title="Map provider error"
+            detail="Google Maps could not render this resolved property."
+            warning
+          />
+        ) : mapsReady && center ? (
           street ? (
             <StreetViewPanel
               lat={center.lat}
@@ -195,10 +226,12 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
               onZoomChange={setZoom}
               onReady={(h) => {
                 mapHandle.current = h;
+                setMapReady(true);
               }}
+              onError={() => setMapProviderError(true)}
             />
           )
-        ) : (
+        ) : propertyLocationState === "resolved" && demoEnabled ? (
           <>
             <img
               src={view.src}
@@ -221,6 +254,14 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
               </p>
             </div>
           </>
+        ) : propertyLocationState === "resolved" ? (
+          <LocationState
+            title="Map provider unavailable"
+            detail="The address was resolved, but live imagery is not available. No previous customer's map is being shown."
+            warning
+          />
+        ) : (
+          <LocationState title="Preparing property map" detail={effectiveAddress} loading />
         )}
 
         {parcelLayer && !street ? (
@@ -232,7 +273,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
 
         {labels ? (
           <div className="pointer-events-none absolute left-3 top-3 max-w-[60%] truncate rounded-lg border border-border bg-background/80 px-2 py-1 text-[11px] font-medium text-foreground backdrop-blur">
-            {street ? "Street View" : satellite ? "Satellite" : "Map"} ·{" "}
+            {mapReady ? (street ? "Street View" : satellite ? "Satellite" : "Map") : "Property"} ·{" "}
             {selectedProperty?.formattedAddress ?? effectiveAddress}
           </div>
         ) : null}
@@ -285,6 +326,36 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+function LocationState({
+  title,
+  detail,
+  loading,
+  warning,
+}: {
+  title: string;
+  detail: string;
+  loading?: boolean;
+  warning?: boolean;
+}) {
+  return (
+    <div className="absolute inset-0 grid place-items-center bg-background p-6 text-center">
+      <div className="max-w-md">
+        <span
+          className={`mx-auto grid size-11 place-items-center rounded-xl border ${warning ? "border-destructive/40 text-destructive" : "border-gold/30 text-gold"}`}
+        >
+          {loading ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <AlertTriangle className="size-4" />
+          )}
+        </span>
+        <h3 className="mt-3 font-display text-lg text-foreground">{title}</h3>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{detail}</p>
+      </div>
     </div>
   );
 }

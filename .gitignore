@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-media
 .output
 .vinxi
 .tanstack/**
@@ -43,3 +44,7 @@ dist-ssr
 secrets/
 credentials.json
 service-account*.json
+.artemis-backups/
+
+# Runtime AI transcripts/events are server-side operational data, never source.
+.artemis-ai-data/
