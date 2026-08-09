@@ -31,6 +31,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ADMIN_NAV, NATIVE_VICIDIAL_ADMIN_URL, type NavItem } from "@/lib/admin/nav";
 import { CommandLogo } from "@/components/command/command-shell";
+import { AdminLink } from "@/components/admin/admin-link";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -77,7 +78,7 @@ function NavRow({ item, pathname }: { item: NavItem; pathname: string }) {
   return (
     <div>
       <div className="flex items-center">
-        <Link
+        <AdminLink
           to={item.to}
           className={cn(
             "flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-[13px] transition-colors",
@@ -93,7 +94,7 @@ function NavRow({ item, pathname }: { item: NavItem; pathname: string }) {
               {item.badge}
             </span>
           ) : null}
-        </Link>
+        </AdminLink>
         {item.children ? (
           <button
             type="button"
@@ -110,7 +111,7 @@ function NavRow({ item, pathname }: { item: NavItem; pathname: string }) {
       {item.children && open ? (
         <div className="mt-0.5 mb-1 ml-[26px] space-y-0.5 border-l border-cc-border-soft pl-2.5">
           {item.children.map((child) => (
-            <Link
+            <AdminLink
               key={child.to + child.label}
               to={child.to}
               className={cn(
@@ -132,7 +133,7 @@ function NavRow({ item, pathname }: { item: NavItem; pathname: string }) {
                   soon
                 </span>
               ) : null}
-            </Link>
+            </AdminLink>
           ))}
         </div>
       ) : null}
@@ -249,14 +250,14 @@ function AdminHeader({ title, subtitle }: { title: string; subtitle: string }) {
             <DropdownMenuLabel>Administrator</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <Link to="/admin/settings/security">
+              <AdminLink to="/admin/settings/security">
                 <UserRound className="mr-2 size-4" /> Profile & security
-              </Link>
+              </AdminLink>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link to="/admin/settings/audit-logs">
+              <AdminLink to="/admin/settings/audit-logs">
                 <Settings className="mr-2 size-4" /> Audit logs
-              </Link>
+              </AdminLink>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
