@@ -20,8 +20,8 @@ const LIVE: AgentStatusKey[] = ["talking", "listening", "wrapup", "connecting"];
 
 function Waveform({ values, color, active }: { values: number[]; color: string; active: boolean }) {
   return (
-    <div className="flex h-4 items-end gap-[2px]" aria-hidden="true">
-      {values.map((v, i) => (
+    <div className="flex h-4 min-w-0 flex-1 items-end gap-[2px] overflow-hidden" aria-hidden="true">
+      {values.slice(0, 9).map((v, i) => (
         <span
           key={i}
           className={cn("w-[2px] rounded-full", active && "cc-wave-bar")}
@@ -65,12 +65,11 @@ function AgentTile({
           className={cn("size-1.5 shrink-0 rounded-full", live && "animate-pulse")}
           style={{ background: meta.color }}
         />
-        <span className="truncate text-[11.5px] font-semibold text-cc-text">
-          {agent.number} · {agent.name}
-        </span>
+        <span className="shrink-0 font-mono text-[10px] text-cc-muted">{agent.number}</span>
+        <span className="truncate text-[11.5px] font-semibold text-cc-text">{agent.name}</span>
       </div>
 
-      <span className="truncate text-[10px] uppercase tracking-[0.1em]" style={{ color: meta.color }}>
+      <span className="truncate text-[9.5px] uppercase tracking-[0.08em]" style={{ color: meta.color }}>
         {meta.label}
       </span>
 
@@ -78,9 +77,9 @@ function AgentTile({
         {agent.current_contact_name ?? "Awaiting next contact"}
       </span>
 
-      <div className="mt-auto flex items-center justify-between gap-2">
+      <div className="mt-auto flex items-center gap-1.5">
         <Waveform values={agent.waveform_activity} color={meta.color} active={live} />
-        <span className="shrink-0 font-mono text-[10.5px] text-cc-muted">
+        <span className="shrink-0 font-mono text-[10px] tabular-nums text-cc-muted">
           {formatDuration(seconds)}
         </span>
       </div>
