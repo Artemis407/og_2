@@ -12,13 +12,21 @@ const form = readFileSync("src/components/dialer/vicidial-admin-login.tsx", "utf
 const contracts = readFileSync("src/lib/vicidial/admin-contracts.ts", "utf8");
 const adminAuth = readFileSync("src/server/vicidial/admin-auth.server.ts", "utf8");
 const registry = readFileSync("src/server/vicidial/dialer-registry.server.ts", "utf8");
+const adminRoute = readFileSync("src/routes/admin.tsx", "utf8");
 
 describe("native admin handoff", () => {
-  it("never navigates automatically after successful authentication", () => {
+  it("navigates a verified Artemis administrator only to the protected Command Center", () => {
     expect(form).not.toContain("window.location.assign");
     expect(form).not.toContain("window.location.href");
     expect(form).not.toContain("window.open");
-    expect(form).not.toMatch(/useNavigate|router\.navigate|<Navigate/);
+    expect(form).toContain("if (result.ok) {");
+    expect(form).toContain('navigate({ to: "/admin", replace: true })');
+    expect(form.indexOf('navigate({ to: "/admin", replace: true })')).toBeGreaterThan(
+      form.indexOf("if (result.ok) {"),
+    );
+    expect(form).not.toMatch(/navigate\(\{\s*to:\s*native|navigate\(native|window\.open/);
+    expect(adminRoute).toContain("getCurrentArtemisAdmin");
+    expect(adminRoute).toContain('redirect({ to: "/admin-login" })');
   });
 
   it("renders the native admin URL as an explicit user-clicked anchor", () => {

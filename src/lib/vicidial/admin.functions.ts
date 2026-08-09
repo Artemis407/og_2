@@ -32,3 +32,16 @@ export const artemisAdminLogout = createServerFn({ method: "POST" }).handler(
     return endAdminSession();
   },
 );
+
+export const getCurrentArtemisAdmin = createServerFn({ method: "GET" }).handler(async () => {
+  const { readAdminSession } = await import("@/server/vicidial/admin-session.server");
+  const session = await readAdminSession();
+  return session
+    ? {
+        authenticated: true as const,
+        user: session.user,
+        fullName: session.fullName,
+        userLevel: session.userLevel,
+      }
+    : { authenticated: false as const, user: null, fullName: null, userLevel: null };
+});

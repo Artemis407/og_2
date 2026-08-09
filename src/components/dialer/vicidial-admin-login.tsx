@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useNavigate } from "@tanstack/react-router";
 import { ExternalLink, Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ import type { AdminLoginResult, NativeAdminAccess } from "@/lib/vicidial/admin-c
  * authentication. No credential is ever placed in a URL or stored client-side.
  */
 export function VicidialAdminLoginForm() {
+  const navigate = useNavigate();
   const statusFn = useServerFn(getArtemisAdminGatewayStatus);
   const loginFn = useServerFn(artemisAdminLogin);
 
@@ -44,10 +46,7 @@ export function VicidialAdminLoginForm() {
       if (result.ok) {
         setError(null);
         setGranted(result);
-        // NO automatic navigation. The handoff into native VICIdial (which
-        // answers 401 with an HTTP Basic challenge) MUST be a direct,
-        // user-initiated top-level navigation — Safari otherwise suppresses
-        // the credential prompt. See the anchor rendered below.
+        void navigate({ to: "/admin", replace: true });
         return;
       }
       setGranted(null);
