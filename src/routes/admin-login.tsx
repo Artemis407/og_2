@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
+import { ArtemisBrandedShell } from "@/components/artemis/branded-shell";
 import { ArtemisMark } from "@/components/dialer/side-nav";
 import { VicidialAdminLoginForm } from "@/components/dialer/vicidial-admin-login";
 
