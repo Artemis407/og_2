@@ -407,6 +407,18 @@
   box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.35), 0 0 28px rgba(139, 92, 246, 0.28);
 }
 
+@keyframes cc-wave {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+
+/* Live speech activity bars on the AI agent status grid. */
+@utility cc-wave-bar {
+  transform-origin: bottom;
+  animation: cc-wave 900ms ease-in-out infinite;
+}
+
+
 @keyframes cc-spin-slow {
   to {
     transform: rotate(360deg);
