@@ -15,6 +15,8 @@ import { Route as CockpitRouteImport } from './routes/cockpit'
 import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminSplatRouteImport } from './routes/admin.$'
 import { Route as ApiVicidialHealthRouteImport } from './routes/api/vicidial/health'
 
 const CommandCenterRoute = CommandCenterRouteImport.update({
@@ -47,6 +49,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSplatRoute = AdminSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ApiVicidialHealthRoute = ApiVicidialHealthRouteImport.update({
   id: '/api/vicidial/health',
   path: '/api/vicidial/health',
@@ -55,30 +67,35 @@ const ApiVicidialHealthRoute = ApiVicidialHealthRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/admin-login': typeof AdminLoginRoute
   '/cockpit': typeof CockpitRoute
   '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
+  '/admin/$': typeof AdminSplatRoute
+  '/admin/': typeof AdminIndexRoute
   '/api/vicidial/health': typeof ApiVicidialHealthRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
   '/admin-login': typeof AdminLoginRoute
   '/cockpit': typeof CockpitRoute
   '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
+  '/admin/$': typeof AdminSplatRoute
+  '/admin': typeof AdminIndexRoute
   '/api/vicidial/health': typeof ApiVicidialHealthRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/admin-login': typeof AdminLoginRoute
   '/cockpit': typeof CockpitRoute
   '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
+  '/admin/$': typeof AdminSplatRoute
+  '/admin/': typeof AdminIndexRoute
   '/api/vicidial/health': typeof ApiVicidialHealthRoute
 }
 export interface FileRouteTypes {
@@ -90,15 +107,18 @@ export interface FileRouteTypes {
     | '/cockpit'
     | '/cockpit-preview'
     | '/command-center'
+    | '/admin/$'
+    | '/admin/'
     | '/api/vicidial/health'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin'
     | '/admin-login'
     | '/cockpit'
     | '/cockpit-preview'
     | '/command-center'
+    | '/admin/$'
+    | '/admin'
     | '/api/vicidial/health'
   id:
     | '__root__'
@@ -108,12 +128,14 @@ export interface FileRouteTypes {
     | '/cockpit'
     | '/cockpit-preview'
     | '/command-center'
+    | '/admin/$'
+    | '/admin/'
     | '/api/vicidial/health'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AdminLoginRoute: typeof AdminLoginRoute
   CockpitRoute: typeof CockpitRoute
   CockpitPreviewRoute: typeof CockpitPreviewRoute
@@ -165,6 +187,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/$': {
+      id: '/admin/$'
+      path: '/$'
+      fullPath: '/admin/$'
+      preLoaderRoute: typeof AdminSplatRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/api/vicidial/health': {
       id: '/api/vicidial/health'
       path: '/api/vicidial/health'
@@ -175,9 +211,21 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminSplatRoute: typeof AdminSplatRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminSplatRoute: AdminSplatRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   AdminLoginRoute: AdminLoginRoute,
   CockpitRoute: CockpitRoute,
   CockpitPreviewRoute: CockpitPreviewRoute,
