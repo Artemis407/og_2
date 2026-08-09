@@ -62,7 +62,7 @@ function AdminLoginPage() {
             </Link>
           </div>
         </div>
-      </div>
-    </div>
+      </>
+    </ArtemisBrandedShell>
   );
 }
