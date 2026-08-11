@@ -20,12 +20,12 @@ import { AgentOperationBar } from "@/components/dialer/agent-operation-bar";
  * route render this shell — only the surrounding state providers differ, so any
  * layout change appears in both automatically.
  */
-export function CockpitShell() {
+export function CockpitShell({ commandCenterAccess = false }: { commandCenterAccess?: boolean }) {
   const { comingSoon, closeComingSoon } = useDialer();
 
   return (
     <div className="cc-root cc-theme flex h-screen w-full overflow-hidden bg-background">
-      <SideNav />
+      <SideNav commandCenterAccess={commandCenterAccess} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <CockpitHeader />

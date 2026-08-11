@@ -207,6 +207,15 @@ export async function authenticateAgent(input: {
   return profile;
 }
 
+export async function findActiveAgentProfile(user: string): Promise<VicidialAgentUser | null> {
+  const columns = ["user_id", "user", "full_name", "user_level", "user_group", "phone_login", "active", ...PERMISSION_COLUMNS].join(", ");
+  const rows = await vicidialQuery<UserRow>(
+    `SELECT ${columns} FROM vicidial_users WHERE user = ? AND active = 'Y' LIMIT 1`,
+    [user],
+  );
+  return rows[0] ? toAgentUser(rows[0]) : null;
+}
+
 /** Safe identity-only lookup for server observers; never reads a credential column. */
 export async function findAgentIdentity(user: string): Promise<{ user: string; fullName: string | null } | null> {
   const rows = await vicidialQuery<UserRow>(
@@ -281,6 +290,15 @@ export async function listPhonesForUser(input: {
     protocol: row.protocol ?? null,
     autoAssigned: true,
   }));
+}
+
+export async function findAssignedPhone(input: { phoneLogin: string; extension: string; serverIp: string }): Promise<VicidialPhone | null> {
+  const rows = await vicidialQuery<PhoneRow>(
+    "SELECT extension, login, dialplan_number, voicemail_id, server_ip, active, protocol FROM phones WHERE login = ? AND extension = ? AND server_ip = ? AND active = 'Y' LIMIT 1",
+    [input.phoneLogin, input.extension, input.serverIp],
+  );
+  const row = rows[0];
+  return row ? { extension: String(row.extension), phoneLogin: String(row.login), dialplanNumber: row.dialplan_number ?? null, voicemailId: row.voicemail_id ?? null, serverIp: String(row.server_ip), active: true, protocol: row.protocol ?? null, autoAssigned: true } : null;
 }
 
 /* --------------------- Phone authentication (native stage 1) --------------- */

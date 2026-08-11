@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
   BarChart3,
@@ -13,12 +13,14 @@ import {
   PhoneCall,
   Settings,
   SlidersHorizontal,
+  ShieldCheck,
   UserRound,
   Users,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useDialer } from "@/lib/dialer/store";
+import { useVicidialSession } from "@/lib/vicidial/session-context";
 import { StatusDot, usePanelCollapse } from "./primitives";
 import { SidebarCallControls } from "./live-call-panel";
 import { vicidialAgentLogout } from "@/lib/vicidial/agent-session.functions";
@@ -42,11 +44,15 @@ const ICONS = {
   Mail,
   BarChart3,
   Settings,
+  ShieldCheck,
 } as const;
 
-const ITEMS: { id: string; label: string; icon: keyof typeof ICONS }[] = [
+export type CockpitNavigationItem = { id: string; label: string; icon: keyof typeof ICONS; to?: string; commandCenterOnly?: boolean };
+
+const ITEMS: CockpitNavigationItem[] = [
   { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard" },
   { id: "power-dialer", label: "Power Dialer", icon: "PhoneCall" },
+  { id: "command-center", label: "Command Center", icon: "ShieldCheck", to: "/command-center", commandCenterOnly: true },
   { id: "call-history", label: "Call History", icon: "History" },
   { id: "sms", label: "SMS", icon: "MessageSquare" },
   { id: "leads", label: "Leads", icon: "Users" },
@@ -55,9 +61,19 @@ const ITEMS: { id: string; label: string; icon: keyof typeof ICONS }[] = [
   { id: "settings", label: "Settings", icon: "Settings" },
 ];
 
-export function SideNav() {
+export function cockpitNavigationItems(commandCenterAccess: boolean) {
+  return ITEMS.filter((item) => !item.commandCenterOnly || commandCenterAccess);
+}
+
+export function preserveCockpitRuntimeOnCommandCenterNavigation(liveSessionActive: boolean) {
+  return liveSessionActive;
+}
+
+export function SideNav({ commandCenterAccess = false }: { commandCenterAccess?: boolean }) {
   const { agent, openComingSoon, previewMode } = useDialer();
+  const { bootstrap } = useVicidialSession();
   const navigate = useNavigate();
+  const location = useLocation();
   const logout = useServerFn(vicidialAgentLogout);
   const [menuOpen, setMenuOpen] = useState(false);
   const [collapsed, toggleCollapsed] = usePanelCollapse("sidenav");
@@ -106,17 +122,26 @@ export function SideNav() {
         </div>
 
         <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
-          {ITEMS.map((item) => {
+          {cockpitNavigationItems(commandCenterAccess).map((item) => {
             const Icon = ICONS[item.icon];
-            const active = item.id === "power-dialer";
+            const active = item.id === "power-dialer"
+              ? location.pathname === "/cockpit"
+              : item.to
+                ? location.pathname === item.to
+                : false;
             const button = (
               <button
                 type="button"
                 aria-current={active ? "page" : undefined}
+                title={item.id === "command-center" && bootstrap.operational.liveSessionActive ? "Open Command Center in a new tab to preserve the active Cockpit session" : undefined}
                 onClick={() =>
-                  active
-                    ? undefined
-                    : openComingSoon(
+                  item.id === "power-dialer"
+                    ? void navigate({ to: "/cockpit" })
+                    : item.id === "command-center" && preserveCockpitRuntimeOnCommandCenterNavigation(bootstrap.operational.liveSessionActive)
+                      ? window.open("/command-center", "_blank", "noopener,noreferrer")
+                      : item.to
+                        ? void navigate({ to: item.to })
+                        : openComingSoon(
                         item.label,
                         `The ${item.label} workspace is scheduled after the dialer cockpit ships. Live call handling, dispositions, and appointment booking are available today in Power Dialer.`,
                       )

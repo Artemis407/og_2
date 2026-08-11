@@ -1,9 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, Construction } from "lucide-react";
 
 import { CommandProvider } from "@/lib/command/store";
 import { CommandSidebar, CommandTopBar } from "@/components/command/command-shell";
+import { CommandCenterAssistant } from "@/components/admin/command-center-assistant";
 import {
   ActivityPanel,
   AgentsPanel,
@@ -19,8 +20,15 @@ import {
   SchedulePanel,
 } from "@/components/command/widgets";
 import { NAV_SECTIONS, SECONDARY_NAV } from "@/lib/command/data";
+import { getCommandCenterAccess } from "@/lib/auth/auth.functions";
+import { getCurrentArtemisAdmin } from "@/lib/vicidial/admin.functions";
 
 export const Route = createFileRoute("/command-center")({
+  beforeLoad: async () => {
+    const [access, admin] = await Promise.all([getCommandCenterAccess(), getCurrentArtemisAdmin()]);
+    if (!access.authorized && !admin.authenticated) throw redirect({ to: "/admin-login" });
+    return { access };
+  },
   head: () => ({
     meta: [
       { title: "Command Center · Artemis Admin" },
@@ -91,6 +99,10 @@ function CommandCenterPage() {
               </div>
 
               <div className="mt-4">
+                <CommandCenterAssistant />
+              </div>
+
+              <div className="mt-4">
                 <MetricStrip />
               </div>
 
@@ -117,7 +129,7 @@ function CommandCenterPage() {
                   to="/cockpit"
                   className="text-[12px] text-cc-muted transition-colors hover:text-cc-text"
                 >
-                  Open Agent Cockpit
+                  Back to Cockpit
                 </Link>
               </div>
             </main>

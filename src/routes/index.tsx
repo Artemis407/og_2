@@ -5,7 +5,7 @@ import { ArtemisBrandedShell } from "@/components/artemis/branded-shell";
 import { ArtemisMark } from "@/components/dialer/side-nav";
 import { Button } from "@/components/ui/button";
 import { VicidialLoginStatus } from "@/components/dialer/vicidial-login-status";
-import { VicidialAgentLoginForm } from "@/components/dialer/vicidial-agent-login";
+import { ArtemisPersonLogin } from "@/components/dialer/artemis-person-login";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -48,11 +48,11 @@ function LoginPage() {
         <div className="rounded-xl border border-border bg-panel/75 p-6 shadow-panel backdrop-blur-md">
           <div className="label-caps">Select access</div>
           <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-            Sign in with your VICIdial agent credentials. Administrator access opens the Artemis
-            Command Center.
+            Sign in with your Artemis account. Your dialer identity and currently assigned phone
+            are connected automatically.
           </p>
 
-          <VicidialAgentLoginForm />
+          <ArtemisPersonLogin />
 
           <button
             type="button"
@@ -69,7 +69,7 @@ function LoginPage() {
 
           <div className="mt-5 border-t border-border pt-4">
             <p className="font-instrument text-[9px] uppercase tracking-[0.09em] text-muted-foreground">
-              Secure VICIdial session · Credentials are never stored in the browser
+              Secure Artemis session · Dialer and phone assignments are resolved server-side
             </p>
           </div>
         </div>

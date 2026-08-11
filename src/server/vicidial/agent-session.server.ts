@@ -11,6 +11,7 @@
 import { randomUUID } from "node:crypto";
 
 import type {
+  ArtemisDialerBootstrapResult,
   VicidialCampaignDiscovery,
   VicidialCockpitBootstrap,
   VicidialLoginCapabilities,
@@ -32,6 +33,8 @@ import { isVicidialConfigured } from "./db.server";
 import {
   authenticateAgent,
   authenticatePhone,
+  findActiveAgentProfile,
+  findAssignedPhone,
   findCampaignAccessDiagnostics,
   findConfiguredServer,
   findLiveAgentState,
@@ -48,11 +51,68 @@ import { readAgentChannelState } from "./asterisk-readiness.server";
 import { vicidialExecute } from "./db.server";
 
 import { destroyAgentSession, readAgentSession, writeAgentSession } from "./session.server";
+import { readAdminSession } from "./admin-session.server";
 
 const GENERIC_FAILURE = "Invalid credentials or inactive account.";
 const GENERIC_PHONE_FAILURE = "Invalid phone credentials or inactive phone.";
 const BACKEND_UNAVAILABLE = "The telephony backend is temporarily unavailable. Please try again.";
 const NO_CAMPAIGNS_MESSAGE = "Agent authenticated. No active campaigns are currently configured.";
+
+export async function bootstrapMappedDialerSession(input: { personId: string }): Promise<ArtemisDialerBootstrapResult> {
+  if (!isVicidialConfigured()) return { ok: false, reason: "not_configured", message: "VICIdial is not configured." };
+  try {
+    const { resolveDialerBinding } = await import("./identity-mapping.server");
+    let binding = await resolveDialerBinding(input.personId).catch(() => null);
+    if (!binding && input.personId.startsWith("vicidial:")) {
+      const admin = await readAdminSession();
+      if (admin?.user === input.personId.slice("vicidial:".length)) {
+        binding = {
+          personId: input.personId,
+          dialerIdentityId: `vicidial:${admin.user}`,
+          vicidialUser: admin.user,
+          assignedPhone: { assignmentId: "initial-super-admin-phone", phoneLogin: "1001", extension: "1001", assignedAt: admin.startedAt },
+        };
+      }
+    }
+    if (!binding) return { ok: false, reason: "mapping_missing", message: "No dialer and phone assignment is configured for this Artemis account." };
+    const server = await findConfiguredServer();
+    if (!server) return { ok: false, reason: "unavailable", message: BACKEND_UNAVAILABLE };
+    const [profile, phone] = await Promise.all([
+      findActiveAgentProfile(binding.vicidialUser),
+      findAssignedPhone({ phoneLogin: binding.assignedPhone.phoneLogin, extension: binding.assignedPhone.extension, serverIp: server.serverIp }),
+    ]);
+    if (!profile) return { ok: false, reason: "dialer_user_missing", message: "The assigned dialer identity is unavailable." };
+    if (!phone) return { ok: false, reason: "phone_unavailable", message: "The assigned phone is unavailable." };
+    const { campaigns } = await discoverCampaigns(profile);
+    const now = new Date().toISOString();
+    await writeAgentSession({ artemisSessionId: randomUUID(), startedAt: now, personId: binding.personId, dialerIdentityId: binding.dialerIdentityId, phoneAssignmentId: binding.assignedPhone.assignmentId, phoneStage: { phone, verifiedAt: now }, user: profile, campaignId: null, liveSession: null });
+    return { ok: true, binding, campaigns: campaigns.filter((campaign) => campaign.active && campaign.permitted), message: `Dialer ${profile.user} is registered to extension ${phone.extension}. Select a campaign when you are ready; no call has been started.` };
+  } catch {
+    return { ok: false, reason: "unavailable", message: BACKEND_UNAVAILABLE };
+  }
+}
+
+export async function prepareCurrentPersonDialerSession(): Promise<ArtemisDialerBootstrapResult> {
+  const existing = await readAgentSession();
+  if (existing?.personId && existing.phoneStage && existing.user) {
+    const { campaigns } = await discoverCampaigns(existing.user);
+    return {
+      ok: true,
+      binding: {
+        personId: existing.personId,
+        dialerIdentityId: existing.dialerIdentityId ?? "existing-session",
+        vicidialUser: existing.user.user,
+        assignedPhone: { assignmentId: existing.phoneAssignmentId ?? "existing-session", phoneLogin: existing.phoneStage.phone.phoneLogin, extension: existing.phoneStage.phone.extension, assignedAt: existing.phoneStage.verifiedAt },
+      },
+      campaigns: campaigns.filter((campaign) => campaign.active && campaign.permitted),
+      message: "Existing phone registration reused; dialing remains paused.",
+    };
+  }
+  const { readArtemisUserSession } = await import("@/server/auth/session.server");
+  const person = await readArtemisUserSession();
+  if (!person) return { ok: false, reason: "mapping_missing", message: "Authenticated Artemis account required." };
+  return bootstrapMappedDialerSession({ personId: person.userId });
+}
 
 const PHONE_LOGIN_FIELD: VicidialLoginField = {
   key: "phoneLogin",

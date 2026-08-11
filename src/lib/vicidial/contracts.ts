@@ -7,6 +7,7 @@
  * the browser, and no field is invented client-side.
  */
 import type {
+  ArtemisDialerBinding,
   VicidialAgentSession,
   VicidialCampaign,
   VicidialLiveAgentState,
@@ -14,6 +15,10 @@ import type {
   VicidialLead,
   VicidialServer,
 } from "./types";
+
+export type ArtemisDialerBootstrapResult =
+  | { ok: true; binding: ArtemisDialerBinding; campaigns: VicidialCampaign[]; message: string }
+  | { ok: false; reason: "mapping_missing" | "dialer_user_missing" | "phone_unavailable" | "not_configured" | "unavailable"; message: string };
 
 /** Fields the login form may need to collect, resolved server-side. */
 export type VicidialLoginFieldKey =

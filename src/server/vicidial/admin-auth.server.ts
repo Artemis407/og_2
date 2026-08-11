@@ -336,6 +336,21 @@ export async function authenticateAdministrator(input: {
       userGroupId: row.user_group ? String(row.user_group) : null,
       dialerId: target.dialerId,
     });
+    try {
+      const { writeArtemisUserSession } = await import("@/server/auth/session.server");
+      await writeArtemisUserSession({
+        sessionId: randomUUID(),
+        userId: `vicidial:${String(row.user)}`,
+        email: `${String(row.user)}@vicidial.artemis.local`,
+        displayName: row.full_name ?? String(row.user),
+        role: "super_admin",
+        permissions: ["cockpit.access", "command_center.access"],
+        emailVerified: true,
+        startedAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      console.warn("[artemis-auth] person-session bridge unavailable", { name: error instanceof Error ? error.name : typeof error });
+    }
 
     stage = "discover_native_admin";
     const entryPoint = await discoverNativeAdminEntryPoint(target.dialerId);

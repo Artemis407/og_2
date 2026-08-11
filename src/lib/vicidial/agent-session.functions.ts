@@ -7,6 +7,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import type {
+  ArtemisDialerBootstrapResult,
   VicidialCampaignDiscovery,
   VicidialCockpitBootstrap,
   VicidialLiveSessionResult,
@@ -25,6 +26,12 @@ const LOGIN_FIELD_KEYS: VicidialLoginFieldKey[] = [
   "campaignId",
   "serverId",
 ];
+
+export const bootstrapArtemisDialer = createServerFn({ method: "POST" })
+  .handler(async (): Promise<ArtemisDialerBootstrapResult> => {
+    const { prepareCurrentPersonDialerSession } = await import("@/server/vicidial/agent-session.server");
+    return prepareCurrentPersonDialerSession();
+  });
 
 export const getVicidialLoginCapabilities = createServerFn({ method: "GET" }).handler(
   async (): Promise<VicidialLoginCapabilities> => {

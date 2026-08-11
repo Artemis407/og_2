@@ -24,6 +24,18 @@ export type VicidialEntityRef<TId extends string | number = string> = {
   label: string;
 };
 
+export type ArtemisDialerBinding = {
+  personId: string;
+  dialerIdentityId: string;
+  vicidialUser: string;
+  assignedPhone: {
+    assignmentId: string;
+    phoneLogin: string;
+    extension: string;
+    assignedAt: string;
+  };
+};
+
 /* ---------------------------------- Server --------------------------------- */
 
 export type VicidialServer = {

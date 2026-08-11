@@ -34,6 +34,9 @@ export type ArtemisLiveSessionData = {
 export type ArtemisAgentSessionData = {
   artemisSessionId: string;
   startedAt: string;
+  personId?: string | null;
+  dialerIdentityId?: string | null;
+  phoneAssignmentId?: string | null;
   /** Present once stage 1 (phone authentication) succeeded. */
   phoneStage: ArtemisPhoneStageData | null;
   /** Present once stage 2 (agent authentication) succeeded. */
@@ -77,6 +80,9 @@ export async function readAgentSession(): Promise<ArtemisAgentSessionData | null
     return {
       artemisSessionId: data.artemisSessionId,
       startedAt: data.startedAt,
+      personId: data.personId ?? null,
+      dialerIdentityId: data.dialerIdentityId ?? null,
+      phoneAssignmentId: data.phoneAssignmentId ?? null,
       phoneStage: data.phoneStage ?? null,
       user: data.user?.user ? data.user : null,
       campaignId: data.campaignId ?? null,

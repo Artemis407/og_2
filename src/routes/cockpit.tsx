@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
 
@@ -7,8 +7,16 @@ import { CockpitShell } from "@/components/dialer/cockpit-shell";
 import { VicidialSessionProvider, useVicidialSession } from "@/lib/vicidial/session-context";
 import { ArtemisAiProvider } from "@/lib/artemis-ai/context";
 import { ArtemisAudioDeviceProvider } from "@/lib/media/audio-device-manager";
+import { getCurrentArtemisUser, prepareArtemisCockpit } from "@/lib/auth/auth.functions";
 
 export const Route = createFileRoute("/cockpit")({
+  beforeLoad: async () => {
+    const identity = await getCurrentArtemisUser();
+    if (!identity.authenticated || !identity.user?.permissions.includes("cockpit.access"))
+      throw redirect({ to: "/" });
+    await prepareArtemisCockpit();
+    return { identity };
+  },
   head: () => ({
     meta: [
       { title: "Power Dialer Cockpit · Artemis" },
@@ -28,22 +36,27 @@ export const Route = createFileRoute("/cockpit")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: () => (
+  component: CockpitRoute,
+});
+
+function CockpitRoute() {
+  const { identity } = Route.useRouteContext();
+  return (
     <VicidialSessionProvider>
-      <AuthenticatedCockpitGate>
+      <AuthenticatedCockpitGate personAuthenticated={identity.authenticated}>
         <ArtemisAudioDeviceProvider>
-          <ArtemisAiProvider><DialerProvider><Cockpit /></DialerProvider></ArtemisAiProvider>
+          <ArtemisAiProvider><DialerProvider><Cockpit commandCenterAccess={Boolean(identity.user?.permissions.includes("command_center.access"))} /></DialerProvider></ArtemisAiProvider>
         </ArtemisAudioDeviceProvider>
       </AuthenticatedCockpitGate>
     </VicidialSessionProvider>
-  ),
-});
+  );
+}
 
 /**
  * Only a real, authenticated VICIdial/Artemis session may render the cockpit.
  * Anyone else is returned to the login screen — no prototype fallback.
  */
-function AuthenticatedCockpitGate({ children }: { children: React.ReactNode }) {
+function AuthenticatedCockpitGate({ children, personAuthenticated }: { children: React.ReactNode; personAuthenticated: boolean }) {
   const { bootstrap, isLoading } = useVicidialSession();
   const navigate = useNavigate();
   // Production gate: phone stage + authenticated agent + selected permitted
@@ -54,14 +67,15 @@ function AuthenticatedCockpitGate({ children }: { children: React.ReactNode }) {
     bootstrap.operational.liveSessionActive &&
     !!bootstrap.session?.campaign &&
     !!bootstrap.session?.liveAgent;
+  const accessReady = personAuthenticated || sessionReady;
 
   useEffect(() => {
-    if (!isLoading && !sessionReady) {
+    if (!isLoading && !accessReady) {
       navigate({ to: "/", replace: true });
     }
-  }, [sessionReady, isLoading, navigate]);
+  }, [accessReady, isLoading, navigate]);
 
-  if (isLoading || !sessionReady) {
+  if (isLoading || !accessReady) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
@@ -75,6 +89,6 @@ function AuthenticatedCockpitGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function Cockpit() {
-  return <CockpitShell />;
+function Cockpit({ commandCenterAccess }: { commandCenterAccess: boolean }) {
+  return <CockpitShell commandCenterAccess={commandCenterAccess} />;
 }

@@ -233,6 +233,7 @@ export function CommandTopBar({ onSelect }: { onSelect: (id: string) => void }) 
       </form>
 
       <div className="flex items-center gap-3">
+        <Link to="/cockpit" className="rounded-[10px] border border-cc-violet/40 bg-cc-violet/10 px-3 py-2 text-[12.5px] text-cc-text hover:bg-cc-violet/20">Cockpit</Link>
         <button
           type="button"
           onClick={() => runAction("AI system status", "All systems operational · 0 incidents")}

@@ -25,6 +25,7 @@ import { Route as ApiAiSummaryRouteImport } from './routes/api/ai/summary'
 import { Route as ApiAiTranscriptRouteImport } from './routes/api/ai/transcript'
 import { Route as ApiVicidialHealthRouteImport } from './routes/api/vicidial/health'
 import { Route as ApiVicidialWebphoneRouteImport } from './routes/api/vicidial/webphone'
+import { Route as ApiAiAdminVoiceSessionRouteImport } from './routes/api/ai/admin-voice/session'
 import { Route as ApiAiAdminUsageRouteImport } from './routes/api/ai/admin/usage'
 import { Route as ApiAiInternalContextRouteImport } from './routes/api/ai/internal/context'
 import { Route as ApiAiInternalFinalizeRouteImport } from './routes/api/ai/internal/finalize'
@@ -113,6 +114,11 @@ const ApiVicidialWebphoneRoute = ApiVicidialWebphoneRouteImport.update({
   path: '/api/vicidial/webphone',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAiAdminVoiceSessionRoute = ApiAiAdminVoiceSessionRouteImport.update({
+  id: '/api/ai/admin-voice/session',
+  path: '/api/ai/admin-voice/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAiAdminUsageRoute = ApiAiAdminUsageRouteImport.update({
   id: '/api/ai/admin/usage',
   path: '/api/ai/admin/usage',
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/api/ai/transcript': typeof ApiAiTranscriptRoute
   '/api/vicidial/health': typeof ApiVicidialHealthRoute
   '/api/vicidial/webphone': typeof ApiVicidialWebphoneRoute
+  '/api/ai/admin-voice/session': typeof ApiAiAdminVoiceSessionRoute
   '/api/ai/admin/usage': typeof ApiAiAdminUsageRoute
   '/api/ai/internal/context': typeof ApiAiInternalContextRoute
   '/api/ai/internal/finalize': typeof ApiAiInternalFinalizeRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/api/ai/transcript': typeof ApiAiTranscriptRoute
   '/api/vicidial/health': typeof ApiVicidialHealthRoute
   '/api/vicidial/webphone': typeof ApiVicidialWebphoneRoute
+  '/api/ai/admin-voice/session': typeof ApiAiAdminVoiceSessionRoute
   '/api/ai/admin/usage': typeof ApiAiAdminUsageRoute
   '/api/ai/internal/context': typeof ApiAiInternalContextRoute
   '/api/ai/internal/finalize': typeof ApiAiInternalFinalizeRoute
@@ -216,6 +224,7 @@ export interface FileRoutesById {
   '/api/ai/transcript': typeof ApiAiTranscriptRoute
   '/api/vicidial/health': typeof ApiVicidialHealthRoute
   '/api/vicidial/webphone': typeof ApiVicidialWebphoneRoute
+  '/api/ai/admin-voice/session': typeof ApiAiAdminVoiceSessionRoute
   '/api/ai/admin/usage': typeof ApiAiAdminUsageRoute
   '/api/ai/internal/context': typeof ApiAiInternalContextRoute
   '/api/ai/internal/finalize': typeof ApiAiInternalFinalizeRoute
@@ -243,6 +252,7 @@ export interface FileRouteTypes {
     | '/api/ai/transcript'
     | '/api/vicidial/health'
     | '/api/vicidial/webphone'
+    | '/api/ai/admin-voice/session'
     | '/api/ai/admin/usage'
     | '/api/ai/internal/context'
     | '/api/ai/internal/finalize'
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/api/ai/transcript'
     | '/api/vicidial/health'
     | '/api/vicidial/webphone'
+    | '/api/ai/admin-voice/session'
     | '/api/ai/admin/usage'
     | '/api/ai/internal/context'
     | '/api/ai/internal/finalize'
@@ -292,6 +303,7 @@ export interface FileRouteTypes {
     | '/api/ai/transcript'
     | '/api/vicidial/health'
     | '/api/vicidial/webphone'
+    | '/api/ai/admin-voice/session'
     | '/api/ai/admin/usage'
     | '/api/ai/internal/context'
     | '/api/ai/internal/finalize'
@@ -316,6 +328,7 @@ export interface RootRouteChildren {
   ApiAiTranscriptRoute: typeof ApiAiTranscriptRoute
   ApiVicidialHealthRoute: typeof ApiVicidialHealthRoute
   ApiVicidialWebphoneRoute: typeof ApiVicidialWebphoneRoute
+  ApiAiAdminVoiceSessionRoute: typeof ApiAiAdminVoiceSessionRoute
   ApiAiAdminUsageRoute: typeof ApiAiAdminUsageRoute
   ApiAiInternalContextRoute: typeof ApiAiInternalContextRoute
   ApiAiInternalFinalizeRoute: typeof ApiAiInternalFinalizeRoute
@@ -439,6 +452,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiVicidialWebphoneRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ai/admin-voice/session': {
+      id: '/api/ai/admin-voice/session'
+      path: '/api/ai/admin-voice/session'
+      fullPath: '/api/ai/admin-voice/session'
+      preLoaderRoute: typeof ApiAiAdminVoiceSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/ai/admin/usage': {
       id: '/api/ai/admin/usage'
       path: '/api/ai/admin/usage'
@@ -518,6 +538,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAiTranscriptRoute: ApiAiTranscriptRoute,
   ApiVicidialHealthRoute: ApiVicidialHealthRoute,
   ApiVicidialWebphoneRoute: ApiVicidialWebphoneRoute,
+  ApiAiAdminVoiceSessionRoute: ApiAiAdminVoiceSessionRoute,
   ApiAiAdminUsageRoute: ApiAiAdminUsageRoute,
   ApiAiInternalContextRoute: ApiAiInternalContextRoute,
   ApiAiInternalFinalizeRoute: ApiAiInternalFinalizeRoute,
