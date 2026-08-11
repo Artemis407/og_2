@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   AudioLines,
   Mic,
@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { useArtemisAudioDevices } from "@/lib/media/audio-device-manager";
 import { useVicidialSession } from "@/lib/vicidial/session-context";
 import { ARTEMIS_REALTIME_VOICES, type ArtemisRealtimeVoice } from "@/lib/artemis-ai/voice-config";
+import artemisOrbPoster from "@/assets/artemis-orb.png";
 
 type VoiceLine = { id: string; role: "USER" | "ARTEMIS"; text: string; final: boolean };
 type VoiceMetrics = {
@@ -470,20 +471,49 @@ function OrbVisual({ state, energy, size, expanded = false }: { state: ArtemisOr
   const scale = 1 + Math.min(0.16, energy * 0.22);
   return (
     <span
-      data-state={state}
+      data-state={cockpitOrbPresentationState(state)}
       className={cn("artemis-voice-orb relative grid shrink-0 place-items-center rounded-full", expanded && "artemis-voice-orb-expanded")}
       style={{ width: size, height: size, transform: `scale(${scale})`, "--voice-energy": String(energy) } as React.CSSProperties}
       aria-hidden="true"
     >
-      <span className="artemis-orb-halo absolute -inset-[10%] rounded-full" />
-      <span className="artemis-orb-plasma absolute inset-[7%] rounded-[44%_56%_51%_49%/52%_42%_58%_48%]" />
-      <span className="artemis-orb-core absolute inset-[22%] rounded-full" />
-      <span className="artemis-orb-particle absolute left-[31%] top-[25%] size-[3%] rounded-full" />
-      <span className="artemis-orb-particle absolute bottom-[30%] right-[26%] size-[2%] rounded-full [animation-delay:-1.7s]" />
-      <AudioLines className="relative size-[20%] text-violet-100/80" strokeWidth={1.4} />
+      <ArtemisOrbVideo />
     </span>
   );
 }
+
+type CockpitOrbPresentationState = "idle" | "listening" | "thinking" | "speaking" | "connected" | "coaching" | "muted" | "degraded";
+
+function cockpitOrbPresentationState(state: ArtemisOrbState): CockpitOrbPresentationState {
+  if (state === "LISTENING") return "listening";
+  if (state === "THINKING") return "thinking";
+  if (state === "SPEAKING" || state === "INTERRUPTED") return "speaking";
+  if (state === "HEARING_CALL" || state === "OBSERVING" || state === "PRIVATE_CONVERSATION") return "connected";
+  if (state === "COACHING") return "coaching";
+  if (state === "MUTED" || state === "PRIVACY_OFF") return "muted";
+  if (state === "DEGRADED" || state === "ERROR") return "degraded";
+  return "idle";
+}
+
+const ArtemisOrbVideo = memo(function ArtemisOrbVideo() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const applyMotionPreference = () => {
+      if (reducedMotion.matches) video.pause();
+      else void video.play().catch(() => undefined);
+    };
+    applyMotionPreference();
+    reducedMotion.addEventListener("change", applyMotionPreference);
+    return () => reducedMotion.removeEventListener("change", applyMotionPreference);
+  }, []);
+  return (
+    <span className="artemis-orb-video-shell absolute inset-0" aria-hidden="true">
+      <video ref={videoRef} className="artemis-orb-video" src="/artemis-orb.mp4" poster={artemisOrbPoster} autoPlay muted loop playsInline preload="metadata" disablePictureInPicture tabIndex={-1} />
+    </span>
+  );
+});
 
 function VoiceSettings({ ai, metrics, outputMuted, setOutputMuted, volume, setVolume, selectedVoice, setSelectedVoice, testOutput }: { ai: ReturnType<typeof useArtemisAi>; metrics: VoiceMetrics; outputMuted: boolean; setOutputMuted: (value: boolean) => void; volume: number; setVolume: (value: number) => void; selectedVoice: ArtemisRealtimeVoice; setSelectedVoice: (value: ArtemisRealtimeVoice) => void; testOutput: () => void }) {
   return (

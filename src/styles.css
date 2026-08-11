@@ -638,3 +638,167 @@
 @media (prefers-reduced-motion: reduce) {
   .artemis-orb-plasma, .artemis-orb-particle { animation: none !important; }
 }
+/* Artemis Voice: approved video core with state and WebAudio-reactive framing. */
+.artemis-voice-orb {
+  --voice-energy: 0;
+  isolation: isolate;
+  background: transparent;
+  transition: transform 90ms linear, filter 240ms ease, opacity 240ms ease;
+}
+.artemis-orb-video-shell {
+  z-index: 1;
+  overflow: hidden;
+  background: transparent;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 0 70%, rgb(0 0 0 / 0.94) 80%, rgb(0 0 0 / 0.48) 91%, transparent 100%);
+  mask-image: radial-gradient(ellipse at center, #000 0 70%, rgb(0 0 0 / 0.94) 80%, rgb(0 0 0 / 0.48) 91%, transparent 100%);
+}
+.artemis-voice-orb-expanded .artemis-orb-video-shell {
+  inset: -8% -36%;
+}
+.artemis-orb-video {
+  pointer-events: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border: 0;
+  object-fit: contain;
+  object-position: 50% 50%;
+  opacity: 1;
+  visibility: visible;
+  filter: saturate(1.05) contrast(1.04);
+}
+.artemis-voice-orb:not(.artemis-voice-orb-expanded) .artemis-orb-video {
+  object-fit: cover;
+}
+.artemis-voice-orb::before {
+  position: absolute;
+  z-index: 0;
+  inset: -12%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(75 82 255 / calc(0.15 + var(--voice-energy) * 0.1)), rgb(163 51 255 / 0.08) 48%, transparent 72%);
+  filter: blur(8px);
+  content: "";
+}
+.artemis-voice-orb[data-state="listening"]::before {
+  background: radial-gradient(circle, rgb(45 112 255 / 0.26), rgb(91 74 255 / 0.1) 50%, transparent 74%);
+}
+.artemis-voice-orb-expanded[data-state="listening"]::before {
+  animation: artemis-orb-halo-breathe 3.8s ease-in-out infinite;
+}
+.artemis-voice-orb[data-state="thinking"]::before {
+  background: radial-gradient(circle, rgb(128 65 255 / 0.24), rgb(174 47 255 / 0.1) 50%, transparent 74%);
+}
+.artemis-voice-orb-expanded[data-state="thinking"]::before {
+  animation: artemis-orb-halo-deep-breathe 5.8s ease-in-out infinite;
+}
+.artemis-voice-orb[data-state="speaking"]::before,
+.artemis-voice-orb[data-state="coaching"]::before {
+  background: radial-gradient(circle, rgb(235 49 196 / 0.24), rgb(126 58 255 / 0.1) 50%, transparent 74%);
+}
+.artemis-voice-orb-expanded[data-state="speaking"]::before {
+  animation: artemis-orb-halo-breathe 2.8s ease-in-out infinite;
+}
+.artemis-voice-orb[data-state="connected"]::before {
+  background: radial-gradient(circle, rgb(59 130 246 / 0.2), rgb(139 92 246 / 0.08) 52%, transparent 74%);
+}
+.artemis-voice-orb-expanded[data-state="connected"]::before {
+  animation: artemis-orb-halo-deep-breathe 6.2s ease-in-out infinite;
+}
+.artemis-voice-orb-expanded[data-state="coaching"]::before {
+  animation: artemis-orb-halo-deep-breathe 4.6s ease-in-out infinite;
+}
+.artemis-command-orb {
+  isolation: isolate;
+}
+.artemis-command-orb-video-shell {
+  z-index: 1;
+  inset: -8% -36%;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 0 70%, rgb(0 0 0 / 0.94) 80%, rgb(0 0 0 / 0.48) 91%, transparent 100%);
+  mask-image: radial-gradient(ellipse at center, #000 0 70%, rgb(0 0 0 / 0.94) 80%, rgb(0 0 0 / 0.48) 91%, transparent 100%);
+}
+.artemis-command-orb-video {
+  pointer-events: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border: 0;
+  object-fit: contain;
+  object-position: 50% 50%;
+  opacity: 1;
+  visibility: visible;
+  filter: saturate(1.05) contrast(1.04);
+}
+.artemis-command-orb-halo {
+  z-index: 0;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(75 82 255 / 0.16), rgb(163 51 255 / 0.08) 48%, transparent 72%);
+  filter: blur(22px);
+}
+.artemis-command-orb[data-state="listening"] .artemis-command-orb-halo {
+  background: radial-gradient(circle, rgb(35 150 255 / 0.29), rgb(75 82 255 / 0.12) 50%, transparent 74%);
+  animation: artemis-orb-halo-breathe 3.8s ease-in-out infinite;
+}
+.artemis-command-orb[data-state="thinking"] .artemis-command-orb-halo {
+  background: radial-gradient(circle, rgb(126 68 255 / 0.3), rgb(179 48 255 / 0.13) 52%, transparent 76%);
+  animation: artemis-orb-halo-deep-breathe 5.8s ease-in-out infinite;
+}
+.artemis-command-orb[data-state="speaking"] .artemis-command-orb-halo {
+  background: radial-gradient(circle, rgb(242 48 198 / 0.3), rgb(135 58 255 / 0.14) 52%, transparent 76%);
+  animation: artemis-orb-halo-breathe 2.8s ease-in-out infinite;
+}
+.artemis-command-orb[data-state="connecting"] .artemis-command-orb-halo,
+.artemis-command-orb[data-state="connected"] .artemis-command-orb-halo,
+.artemis-command-orb[data-state="disconnecting"] .artemis-command-orb-halo {
+  background: radial-gradient(circle, rgb(59 130 246 / 0.22), rgb(139 92 246 / 0.09) 52%, transparent 74%);
+  animation: artemis-orb-halo-deep-breathe 6.2s ease-in-out infinite;
+}
+.artemis-command-orb[data-state="coaching"] .artemis-command-orb-halo {
+  background: radial-gradient(circle, rgb(224 72 196 / 0.24), rgb(115 78 255 / 0.12) 52%, transparent 75%);
+  animation: artemis-orb-halo-deep-breathe 4.6s ease-in-out infinite;
+}
+.artemis-command-orb[data-state="muted"] {
+  filter: grayscale(0.45) saturate(0.7);
+  opacity: 0.88;
+}
+.artemis-command-orb[data-state="muted"] .artemis-command-orb-halo {
+  opacity: 0.42;
+}
+.artemis-command-orb[data-state="degraded"],
+.artemis-command-orb[data-state="error"] {
+  filter: saturate(0.52) contrast(0.94);
+  opacity: 0.92;
+}
+.artemis-command-orb[data-state="degraded"] .artemis-command-orb-halo,
+.artemis-command-orb[data-state="error"] .artemis-command-orb-halo {
+  background: radial-gradient(circle, rgb(176 68 116 / 0.18), rgb(93 64 180 / 0.08) 52%, transparent 74%);
+}
+.artemis-orb-halo {
+  background: radial-gradient(circle, rgb(139 92 246 / calc(0.12 + var(--voice-energy) * 0.2)), transparent 68%);
+  filter: blur(10px);
+}
+.artemis-orb-plasma {
+  background:
+    radial-gradient(circle at 32% 28%, rgb(221 214 254 / 0.68), transparent 18%),
+    radial-gradient(circle at 70% 68%, rgb(196 154 66 / 0.36), transparent 22%),
+    conic-gradient(from 210deg, rgb(76 29 149 / 0.52), rgb(139 92 246 / 0.78), rgb(40 24 65 / 0.46), rgb(196 154 66 / 0.3), rgb(76 29 149 / 0.52));
+  filter: blur(0.5px) saturate(1.1);
+  animation: artemis-breathe 5.4s ease-in-out infinite;
+}
+@keyframes artemis-think { to { transform: rotate(360deg) scale(0.96); } }
+@keyframes artemis-particle { 0%, 100% { opacity: 0.25; transform: translate3d(-3px, 3px, 0); } 50% { opacity: 1; transform: translate3d(4px, -5px, 0); } }
+@keyframes artemis-orb-halo-breathe {
+  0%, 100% { opacity: 0.72; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1.045); }
+}
+@keyframes artemis-orb-halo-deep-breathe {
+  0%, 100% { opacity: 0.68; transform: scale(0.97); }
+  50% { opacity: 0.96; transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .artemis-orb-plasma, .artemis-orb-particle { animation: none !important; }
+  .artemis-voice-orb::before,
+  .artemis-command-orb-halo { animation: none !important; transform: none !important; }
+}
