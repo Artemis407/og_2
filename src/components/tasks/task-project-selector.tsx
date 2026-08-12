@@ -1,0 +1,8 @@
+import { Briefcase, Check, Plus } from "lucide-react";
+import { Popover,PopoverContent,PopoverTrigger } from "@/components/ui/popover";
+import { useTasks } from "@/lib/tasks/store";
+
+export function TaskProjectSelector({value,label,onChange}:{value:string|null;label:string|null;onChange:(projectId:string|null)=>void}){
+  const {projects}=useTasks();
+  return <Popover><PopoverTrigger asChild><button type="button" aria-label={value?`Change project: ${label??value}`:"Associate project"} className="inline-flex min-h-7 max-w-[150px] items-center gap-1.5 rounded-md px-1.5 py-1 text-[11.5px] text-cc-muted hover:bg-white/[0.05] hover:text-cc-text">{value?<><Briefcase className="size-3.5"/><span className="truncate">{label??value}</span></>:<Plus className="size-3.5"/>}</button></PopoverTrigger><PopoverContent align="start" className="w-[250px] border-cc-border-soft bg-cc-panel p-1.5">{projects.map((project)=><button key={project.id} type="button" onClick={()=>onChange(project.id)} className="flex w-full items-center gap-2 rounded-[8px] px-2 py-1.5 text-left text-[12px] text-cc-text hover:bg-white/[0.04]"><Briefcase className="size-3.5 text-cc-muted"/><span className="min-w-0 flex-1 truncate">{project.label}</span>{project.id===value?<Check className="size-3.5 text-cc-violet"/>:null}</button>)}{value?<button type="button" onClick={()=>onChange(null)} className="w-full rounded-[8px] px-2 py-1.5 text-left text-[12px] text-cc-muted hover:bg-white/[0.04]">Remove project</button>:null}{projects.length===0?<p className="px-2 py-3 text-[11.5px] leading-relaxed text-cc-muted">Project linking is not available until Artemis has an authoritative project directory.</p>:null}</PopoverContent></Popover>
+}
