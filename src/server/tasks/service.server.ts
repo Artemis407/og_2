@@ -242,7 +242,7 @@ export async function currentTaskIdentity() {
 }
 async function scopedUsers(id: Identity): Promise<UserIdentity[]> {
   if (id.role === "user") {
-    const canonical = await listAssignableArtemisUsers(id.id);
+    const canonical = await listAssignableArtemisUsers();
     return canonical.length
       ? canonical.map((user) => ({ user: user.userId, fullName: user.displayName, userLevel: 1, userGroupId: null, email: user.email, aliasIds: user.vicidialUser ? [user.vicidialUser] : [] }))
       : [{ user: id.id, fullName: id.name, userLevel: 1, userGroupId: id.groupId }];
@@ -299,8 +299,6 @@ async function target(identity: Identity, userId: string | null) {
   const users = await scopedUsers(identity);
   const found = users.find((user) => user.user === userId);
   if (!found) throw new Error("Assignee is outside authorized scope");
-  if (identity.role === "user" && userId !== identity.id)
-    throw new Error("Users may only assign work to themselves");
   return found;
 }
 const validStatus = (value: string) =>

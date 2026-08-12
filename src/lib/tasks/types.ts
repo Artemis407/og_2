@@ -196,6 +196,8 @@ export function can(role: TaskRole, ability: TaskAbility): boolean {
   if (role === "manager") {
     return ability !== "task.assign.any" && ability !== "task.view.company";
   }
-  // user / agent
-  return ability === "task.create" || ability === "task.edit";
+  // Canonical Artemis users reach this surface only with tasks.manage. That
+  // entitlement permits routing work to eligible directory users, while the
+  // server still limits record visibility to work they created or received.
+  return ability === "task.create" || ability === "task.edit" || ability === "task.assign.team";
 }

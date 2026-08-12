@@ -30,7 +30,7 @@ export async function requireEmailOwner(surface: EmailSurface): Promise<EmailOwn
     };
   }
   if (surface === "admin") {
-    if (person?.role === "super_admin" && hasArtemisPermission(person, "command_center.access"))
+    if (person && hasArtemisPermission(person, "command_center.access") && hasArtemisPermission(person, "shared_services.manage"))
       return { key: mappedVicidialUser ? `agent:${mappedVicidialUser}` : `person:${person.userId}`, kind: "admin", subject: person.userId, displayName: person.displayName, organizationId: null };
     const admin = await readAdminSession();
     if (!admin?.user || admin.userLevel < 8)

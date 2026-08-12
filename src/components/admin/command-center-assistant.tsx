@@ -29,15 +29,14 @@ export function CommandCenterAssistant() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-[17%] rounded-full bg-[radial-gradient(circle,rgba(87,72,255,0.13),rgba(33,93,255,0.045)_45%,transparent_72%)] blur-2xl transition-opacity duration-700 group-hover:opacity-100"
         />
-        {rendererFallback ? (
-          <span
-            aria-hidden="true"
-            className="absolute inset-[13%] overflow-hidden rounded-[46%_54%_48%_52%/52%_44%_56%_48%] bg-[radial-gradient(circle_at_34%_28%,rgba(58,205,255,0.95),rgba(55,82,255,0.72)_23%,rgba(117,48,255,0.72)_48%,rgba(236,40,190,0.68)_70%,rgba(20,13,73,0.2)_88%,transparent_100%)] shadow-[0_0_55px_rgba(80,70,255,0.35),inset_-24px_-18px_48px_rgba(21,8,66,0.62)] animate-[pulse_4.8s_ease-in-out_infinite]"
-          >
+        <span
+          aria-hidden="true"
+          data-orb-persistent-fallback
+          className={`absolute inset-[13%] overflow-hidden rounded-[46%_54%_48%_52%/52%_44%_56%_48%] bg-[radial-gradient(circle_at_34%_28%,rgba(58,205,255,0.95),rgba(55,82,255,0.72)_23%,rgba(117,48,255,0.72)_48%,rgba(236,40,190,0.68)_70%,rgba(20,13,73,0.2)_88%,transparent_100%)] shadow-[0_0_55px_rgba(80,70,255,0.35),inset_-24px_-18px_48px_rgba(21,8,66,0.62)] transition-opacity duration-500 animate-[pulse_4.8s_ease-in-out_infinite] ${rendererFallback ? "opacity-100" : "opacity-70"}`}
+        >
             <span className="absolute inset-[8%] rounded-[42%_58%_55%_45%/50%_42%_58%_50%] bg-[conic-gradient(from_25deg,transparent,rgba(40,210,255,0.62),transparent_24%,rgba(210,42,255,0.58),transparent_52%,rgba(62,106,255,0.7),transparent_78%)] mix-blend-screen blur-[2px] animate-[spin_13s_linear_infinite]" />
             <span className="absolute inset-[19%] rounded-full bg-[radial-gradient(circle_at_58%_42%,rgba(255,80,220,0.7),rgba(60,110,255,0.46)_42%,transparent_72%)] blur-md" />
-          </span>
-        ) : null}
+        </span>
         <ArtemisOrb
           signal={voice.signal}
           state={voice.state}
