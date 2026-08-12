@@ -26,10 +26,10 @@ const ArtemisOrbVideo = memo(function ArtemisOrbVideo({ onError }: ArtemisOrbVid
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updatePreference = () => {
       if (preference.matches) video.pause();
-      else void video.play().catch(() => undefined);
+      else void video.play().catch(() => onError?.());
     };
     const recoverPlayback = () => {
-      if (!preference.matches && video.paused) void video.play().catch(() => undefined);
+      if (!preference.matches && video.paused) void video.play().catch(() => onError?.());
     };
     updatePreference();
     preference.addEventListener?.("change", updatePreference);
@@ -40,7 +40,7 @@ const ArtemisOrbVideo = memo(function ArtemisOrbVideo({ onError }: ArtemisOrbVid
       window.removeEventListener("pageshow", recoverPlayback);
       document.removeEventListener("visibilitychange", recoverPlayback);
     };
-  }, []);
+  }, [onError]);
 
   return (
     <>
