@@ -236,11 +236,12 @@ export function useCommandCenterVoice() {
     media.current?.getAudioTracks().forEach((track) => { track.enabled = !next; });
     if (gainNode.current) gainNode.current.gain.value = next || muted ? 0 : gainValue.current;
     const channel = data.current;
-    if (next && channel?.readyState === "open") {
+    const responseActive = signal.current.state === "speaking" || signal.current.state === "interrupted";
+    if (next && responseActive && channel?.readyState === "open") {
       channel.send(JSON.stringify({ type: "response.cancel" }));
       channel.send(JSON.stringify({ type: "output_audio_buffer.clear" }));
     }
     setState(next ? "paused" : muted ? "muted" : peer.current ? "listening" : "idle");
-  }, [muted, paused, setState]);
+  }, [muted, paused, setState, signal]);
   return { signal, state, error, active: Boolean(peer.current), muted, paused, activate: start, toggleMute, togglePause };
 }
