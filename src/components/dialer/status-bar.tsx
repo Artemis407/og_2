@@ -6,7 +6,7 @@ import { StatusDot, ToolButton, Waveform } from "./primitives";
 import { AppointmentDrawer } from "./appointment-drawer";
 import { cn } from "@/lib/utils";
 
-export function StatusBar() {
+export function StatusBar({ onOpenCalendar }: { onOpenCalendar: () => void }) {
   const {
     callStatus,
     lines,
@@ -18,7 +18,6 @@ export function StatusBar() {
     recording,
     onHold,
     appointmentsToday,
-    openComingSoon,
     hasLead,
   } = useDialer();
   const [apptOpen, setApptOpen] = useState(false);
@@ -88,14 +87,7 @@ export function StatusBar() {
         <ToolButton onClick={() => setApptOpen(true)} tone="gold">
           <CalendarDays className="size-3.5" /> Book
         </ToolButton>
-        <ToolButton
-          onClick={() =>
-            openComingSoon(
-              "Team Calendar",
-              "A full week/month calendar across every rep is planned. The booking flow for the active lead is live today.",
-            )
-          }
-        >
+        <ToolButton onClick={onOpenCalendar}>
           View Calendar
         </ToolButton>
       </div>

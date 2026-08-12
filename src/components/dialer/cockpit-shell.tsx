@@ -51,10 +51,10 @@ export function CockpitShell({ commandCenterAccess = false }: { commandCenterAcc
           <AgentOperationBar />
 
           <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto overflow-x-hidden [overflow-anchor:none]">
-          <div className="relative flex min-h-[650px] shrink-0 gap-3.5">
+          <div className="relative flex h-[500px] min-h-[500px] max-h-[500px] shrink-0 gap-3.5">
             <ContactPanel />
             <CenterWorkspace />
-            <RightRail />
+            <RightRail onOpenCalendar={() => setWorkspace("calendar")} />
           </div>
 
           <div className="relative flex min-h-[228px] flex-1 gap-3.5">
@@ -66,7 +66,7 @@ export function CockpitShell({ commandCenterAccess = false }: { commandCenterAcc
         </main>
         )}
 
-        <StatusBar />
+        <StatusBar onOpenCalendar={() => setWorkspace("calendar")} />
       </div>
 
       <ComingSoonDialog

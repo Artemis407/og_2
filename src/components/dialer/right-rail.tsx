@@ -30,8 +30,8 @@ import {
 } from "@/components/ui/sheet";
 import { AppointmentDrawer } from "./appointment-drawer";
 
-export function RightRail() {
-  const { lead, leadState, addNote, updateNote, deleteNote, openComingSoon } = useDialer();
+export function RightRail({ onOpenCalendar }: { onOpenCalendar: () => void }) {
+  const { lead, leadState, addNote, updateNote, deleteNote } = useDialer();
   const [notesOpen, setNotesOpen] = useState(false);
   const [apptOpen, setApptOpen] = useState(false);
   const [draft, setDraft] = useState("");
@@ -138,14 +138,7 @@ export function RightRail() {
             <ToolButton tone="gold" onClick={() => setApptOpen(true)}>
               <CalendarPlus className="size-3.5" /> Schedule Appointment
             </ToolButton>
-            <ToolButton
-              onClick={() =>
-                openComingSoon(
-                  "Team Calendar",
-                  "The full multi-rep calendar shell is on the roadmap. Booking an appointment for the active lead works today.",
-                )
-              }
-            >
+            <ToolButton onClick={onOpenCalendar}>
               View Calendar
             </ToolButton>
           </div>
@@ -293,4 +286,3 @@ export function RightRail() {
     </div>
   );
 }
-
