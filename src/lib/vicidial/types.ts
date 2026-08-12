@@ -204,17 +204,30 @@ export type VicidialLead = {
   leadId: string;
   listId: string | null;
   firstName: string | null;
+  middleInitial?: string | null;
   lastName: string | null;
   phoneNumber: string | null;
+  alternatePhone?: string | null;
   address1: string | null;
+  address2?: string | null;
+  address3?: string | null;
   city: string | null;
   state: string | null;
+  province?: string | null;
   postalCode: string | null;
+  countryCode?: string | null;
   status: string | null;
   comments: string | null;
   email: string | null;
   sourceId: string | null;
   vendorLeadCode: string | null;
+};
+
+/** Browser-safe customer context resolved from one authoritative VICIdial lead. */
+export type LeadContext = VicidialLead & {
+  campaignId: string;
+  displayName: string;
+  normalizedAddress: string | null;
 };
 
 export type VicidialList = {

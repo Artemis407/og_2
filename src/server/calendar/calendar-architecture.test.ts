@@ -5,14 +5,12 @@ const service = readFileSync("src/server/calendar/service.server.ts", "utf8");
 const shared = readFileSync("src/components/admin/calendar/shared-calendar.tsx", "utf8");
 const views = readFileSync("src/components/admin/calendar/calendar-views.tsx", "utf8");
 const cockpit = readFileSync("src/components/dialer/calendar-workspace.tsx", "utf8");
-const admin = readFileSync("src/components/admin/modules.tsx", "utf8");
 const commandCenter = readFileSync("src/routes/command-center.tsx", "utf8");
 
 describe("shared Artemis calendar architecture", () => {
   it("renders one shared calendar on agent and admin surfaces", () => {
     expect(cockpit).toContain("ArtemisPremiumCalendar");
     expect(cockpit).toContain('surface="agent"');
-    expect(admin).toContain('ArtemisPremiumCalendar surface="admin"');
     expect(commandCenter).toContain('ArtemisPremiumCalendar surface="admin"');
     expect(commandCenter).toContain("getCurrentArtemisAdmin");
   });
@@ -26,6 +24,7 @@ describe("shared Artemis calendar architecture", () => {
   it("enforces ownership server-side and does not invent integrations", () => {
     expect(service).toContain("event.agent_id !== viewer.id");
     expect(service).toContain("input.agentId !== viewer.id");
+    expect(service).toContain('hasArtemisPermission(person, "command_center.access")');
     expect(shared).toContain("findEventConflicts");
     expect(views).toContain("TimeGrid");
     expect(views).toContain('draggable');

@@ -226,6 +226,18 @@ export async function findAgentIdentity(user: string): Promise<{ user: string; f
   return row ? { user: String(row.user), fullName: row.full_name ?? null } : null;
 }
 
+/** Active non-administrator identities available for scoped calendar assignment. */
+export async function listCalendarAgentIdentities(userGroupId?: string | null): Promise<{ user: string; fullName: string | null }[]> {
+  const params: unknown[] = [];
+  const groupClause = userGroupId ? " AND user_group = ?" : "";
+  if (userGroupId) params.push(userGroupId);
+  const rows = await vicidialQuery<UserRow>(
+    `SELECT user, full_name FROM vicidial_users WHERE active = 'Y' AND user_level < 8${groupClause} ORDER BY full_name, user LIMIT 500`,
+    params,
+  );
+  return rows.map((row) => ({ user: String(row.user), fullName: row.full_name ?? null }));
+}
+
 type UserGroupRow = RowDataPacket & {
   user_group: string;
   group_name: string | null;
@@ -834,6 +846,17 @@ export async function findLeadById(leadId: string): Promise<VicidialLead | null>
     sourceId: row.source_id,
     vendorLeadCode: row.vendor_lead_code,
   };
+}
+
+/** Resolve the campaign owning a lead through its authoritative VICIdial list. */
+export async function findCampaignIdForLeadId(leadId: string): Promise<string | null> {
+  const rows = await vicidialQuery<RowDataPacket & { campaign_id: string | null }>(
+    `SELECT vls.campaign_id FROM vicidial_list vl
+       JOIN vicidial_lists vls ON vls.list_id = vl.list_id
+      WHERE vl.lead_id = ? LIMIT 1`,
+    [leadId],
+  );
+  return rows[0]?.campaign_id ? String(rows[0].campaign_id) : null;
 }
 
 export async function countReadyHopper(campaignId: string): Promise<number> {

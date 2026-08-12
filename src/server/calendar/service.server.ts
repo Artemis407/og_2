@@ -3,6 +3,7 @@ import type { RowDataPacket } from "mysql2/promise";
 import { emailDb, withEmailTransaction } from "@/server/email/db.server";
 import { readAdminSession } from "@/server/vicidial/admin-session.server";
 import { readAgentSession } from "@/server/vicidial/session.server";
+import { hasArtemisPermission, readArtemisUserSession } from "@/server/auth/session.server";
 import { getLeadById } from "@/server/vicidial/lead-context.server";
 import { isCampaignAllowedByUserGroup } from "@/lib/vicidial/campaign-permissions";
 import type {
@@ -102,15 +103,28 @@ async function identity(surface: CalendarSurface): Promise<Identity> {
     };
   }
   const session = await readAdminSession();
-  if (!session?.user || session.userLevel < 8)
+  if (session?.user && session.userLevel >= 8)
+    return {
+      id: session.user,
+      name: session.fullName ?? session.user,
+      campaignId: null,
+      admin: true,
+      userGroupId: session.userGroupId,
+      unrestrictedAdmin: session.userLevel >= 9,
+    };
+  const person = await readArtemisUserSession();
+  if (
+    person?.role !== "super_admin" ||
+    !hasArtemisPermission(person, "command_center.access")
+  )
     throw new Error("Unauthorized: authenticated Artemis administrator required");
   return {
-    id: session.user,
-    name: session.fullName ?? session.user,
+    id: person.userId,
+    name: person.displayName,
     campaignId: null,
     admin: true,
-    userGroupId: session.userGroupId,
-    unrestrictedAdmin: session.userLevel >= 9,
+    userGroupId: null,
+    unrestrictedAdmin: true,
   };
 }
 
