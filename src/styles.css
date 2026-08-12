@@ -389,6 +389,46 @@
     0 18px 40px rgba(0, 0, 0, 0.45);
 }
 
+/*
+ * Command Center ambient field. The page owns this restrained color layer;
+ * the video continues to own only the undistorted orb subject. Keeping the
+ * field static avoids a second media render while carrying its palette behind
+ * every dashboard row and into the status bar without a visible cutoff.
+ */
+.cc-command-surface {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--cc-bg);
+  background-image:
+    radial-gradient(ellipse 78% 48% at 50% 68%, rgb(76 64 255 / 0.105), transparent 68%),
+    radial-gradient(ellipse 54% 40% at 82% 34%, rgb(150 45 214 / 0.065), transparent 72%),
+    radial-gradient(ellipse 50% 34% at 18% 18%, rgb(26 112 224 / 0.055), transparent 74%),
+    linear-gradient(to bottom, var(--cc-bg-2) 0, var(--cc-bg) 15%, var(--cc-bg) 100%);
+  background-attachment: local;
+}
+
+.cc-command-surface > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Let a trace of the energy field pass through cards without compromising text. */
+.cc-command-content .cc-panel {
+  background-color: rgb(11 13 21 / 0.93);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+@media (max-width: 767px) {
+  .cc-command-surface {
+    background-image:
+      radial-gradient(ellipse 115% 38% at 50% 72%, rgb(76 64 255 / 0.09), transparent 70%),
+      radial-gradient(ellipse 90% 30% at 78% 38%, rgb(150 45 214 / 0.05), transparent 72%),
+      linear-gradient(to bottom, var(--cc-bg-2) 0, var(--cc-bg) 14%, var(--cc-bg) 100%);
+  }
+}
+
 @utility cc-inset {
   background-color: var(--cc-panel-2);
   border: 1px solid var(--cc-border-soft);
@@ -715,8 +755,9 @@
   z-index: 1;
   inset: -8% -36%;
   overflow: hidden;
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 0 70%, rgb(0 0 0 / 0.94) 80%, rgb(0 0 0 / 0.48) 91%, transparent 100%);
-  mask-image: radial-gradient(ellipse at center, #000 0 70%, rgb(0 0 0 / 0.94) 80%, rgb(0 0 0 / 0.48) 91%, transparent 100%);
+  background: var(--cc-bg);
+  -webkit-mask-image: radial-gradient(ellipse 48% 46% at center, #000 0 48%, rgb(0 0 0 / 0.98) 58%, rgb(0 0 0 / 0.72) 70%, rgb(0 0 0 / 0.25) 82%, transparent 94%);
+  mask-image: radial-gradient(ellipse 48% 46% at center, #000 0 48%, rgb(0 0 0 / 0.98) 58%, rgb(0 0 0 / 0.72) 70%, rgb(0 0 0 / 0.25) 82%, transparent 94%);
 }
 .artemis-command-orb-video {
   pointer-events: none;

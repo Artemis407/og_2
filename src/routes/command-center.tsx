@@ -88,11 +88,11 @@ function CommandCenterPage() {
       <div className="cc-root flex h-screen overflow-hidden bg-cc-bg text-cc-text">
         <CommandSidebar active={active} onSelect={setActive} />
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="cc-command-surface flex min-w-0 flex-1 flex-col">
           <CommandTopBar onSelect={setActive} />
 
           {active === "command-center" ? (
-            <main className="flex-1 overflow-y-auto px-6 py-5">
+            <main className="cc-command-content flex-1 overflow-y-auto px-4 py-5 md:px-6">
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
                 <CurrentFocusPanel />
                 <RecommendationsPanel />
