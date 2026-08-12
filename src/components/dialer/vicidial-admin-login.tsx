@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { artemisAdminLogin, getArtemisAdminGatewayStatus } from "@/lib/vicidial/admin.functions";
+import { artemisAdminSignIn } from "@/lib/auth/auth.functions";
 import type { AdminLoginResult, NativeAdminAccess } from "@/lib/vicidial/admin-contracts";
 
 /**
@@ -22,6 +23,7 @@ export function VicidialAdminLoginForm() {
   const navigate = useNavigate();
   const statusFn = useServerFn(getArtemisAdminGatewayStatus);
   const loginFn = useServerFn(artemisAdminLogin);
+  const canonicalLoginFn = useServerFn(artemisAdminSignIn);
 
   const status = useQuery({
     queryKey: ["vicidial", "admin-gateway"],
@@ -38,13 +40,24 @@ export function VicidialAdminLoginForm() {
   const dialerId = status.data?.selectedDialerId ?? undefined;
 
   const login = useMutation({
-    mutationFn: (values: { user: string; password: string }) =>
-      loginFn({ data: { ...values, dialerId } }),
+    mutationFn: async (values: { user: string; password: string }) => {
+      if (values.user.includes("@")) {
+        const result = await canonicalLoginFn({ data: { email: values.user, password: values.password } });
+        return result.ok
+          ? ({ ok: true as const, canonical: true as const })
+          : ({ ok: false as const, canonical: true as const, message: result.message });
+      }
+      return loginFn({ data: { ...values, dialerId } });
+    },
     onSuccess: (result) => {
       // The password is discarded the moment the server responds.
       setPassword("");
       if (result.ok) {
         setError(null);
+        if ("canonical" in result) {
+          void navigate({ to: "/command-center", replace: true });
+          return;
+        }
         setGranted(result);
         void navigate({ to: "/admin", replace: true });
         return;
@@ -130,7 +143,7 @@ export function VicidialAdminLoginForm() {
     >
       <div className="space-y-1.5">
         <Label htmlFor="admin-user" className="label-caps">
-          Administrator ID
+          Artemis email or VICIdial administrator ID
         </Label>
         <Input
           id="admin-user"

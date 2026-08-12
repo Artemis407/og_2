@@ -91,6 +91,23 @@ export async function signIn(input: { email: string; password: string }) {
   }
 }
 
+export function isCanonicalAdministrator(session: Awaited<ReturnType<typeof establish>>) {
+  return session.role === "super_admin" && session.permissions.includes("command_center.access");
+}
+
+export async function signInAdministrator(input: { email: string; password: string }) {
+  const result = await signIn(input);
+  if (!result.ok) return result;
+  if (!isCanonicalAdministrator(result.session)) {
+    await destroyArtemisUserSession();
+    return {
+      ok: false as const,
+      message: "This Artemis account is not authorized for administrative access.",
+    };
+  }
+  return result;
+}
+
 export async function signOut() {
   await destroyArtemisUserSession();
   return { ok: true as const };
