@@ -33,7 +33,9 @@ import {
   type Metric,
 } from "@/lib/command/data";
 import { ensureMapsKey, geocodeAddress } from "@/lib/dialer/google-maps";
-import { DEFAULT_MAP_LOCATION, PROPERTY_MAP_DEFAULT_ZOOM } from "@/lib/dialer/map-location";
+import { DEFAULT_MAP_LOCATION, defaultZoomForLocation } from "@/lib/dialer/map-location";
+import { PropertyMap } from "@/components/dialer/property-map";
+import { StreetViewPanel } from "@/components/dialer/street-view-panel";
 
 const ACCENT_VAR: Record<string, string> = {
   violet: "var(--cc-violet)",
@@ -629,6 +631,7 @@ export function PropertyIntelligencePanel({
   const [key, setKey] = useState<string | null>(null);
   const [resolved, setResolved] = useState(false);
   const [location, setLocation] = useState(DEFAULT_MAP_LOCATION);
+  const [mapFailed, setMapFailed] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -642,6 +645,7 @@ export function PropertyIntelligencePanel({
   }, []);
 
   useEffect(() => {
+    setMapFailed(false);
     if (address === DEFAULT_MAP_LOCATION.formattedAddress) {
       setLocation(DEFAULT_MAP_LOCATION);
       return;
@@ -652,14 +656,6 @@ export function PropertyIntelligencePanel({
       .catch(() => { if (live) setLocation(DEFAULT_MAP_LOCATION); });
     return () => { live = false; };
   }, [address]);
-
-  const q = encodeURIComponent(`${location.lat},${location.lng}`);
-  const src =
-    mode === "street"
-      ? `https://www.google.com/maps/embed/v1/streetview?key=${key}&location=${q}`
-      : `https://www.google.com/maps/embed/v1/place?key=${key}&q=${q}&maptype=${
-          mode === "satellite" ? "satellite" : "roadmap"
-        }&zoom=${location === DEFAULT_MAP_LOCATION ? 11 : PROPERTY_MAP_DEFAULT_ZOOM}`;
 
   return (
     <section className="cc-panel overflow-hidden p-5">
@@ -694,19 +690,30 @@ export function PropertyIntelligencePanel({
       </div>
 
       <div className="mt-3 h-[230px] overflow-hidden rounded-[12px] border border-cc-border-soft bg-cc-panel-2">
-        {key ? (
-          <iframe
-            key={mode}
-            title={`Property ${mode} view`}
-            src={src}
-            loading="lazy"
-            className="size-full border-0"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+        {key && !mapFailed ? (
+          mode === "street" ? (
+            <StreetViewPanel
+              lat={location.lat}
+              lng={location.lng}
+              label={location.formattedAddress}
+              onBackToSatellite={() => setMode("satellite")}
+            />
+          ) : (
+            <PropertyMap
+              lat={location.lat}
+              lng={location.lng}
+              zoom={defaultZoomForLocation(location)}
+              satellite={mode === "satellite"}
+              label={location.formattedAddress}
+              onError={() => setMapFailed(true)}
+            />
+          )
         ) : (
           <div className="grid size-full place-items-center px-6 text-center">
             <p className="text-[12.5px] text-cc-muted">
-              {resolved
+              {mapFailed
+                ? "Google Maps could not render this property. Verify the approved Maps JavaScript API configuration."
+                : resolved
                 ? "Google Maps connection required to render parcel, satellite and Street View imagery."
                 : "Retrieving property intelligence…"}
             </p>
