@@ -5,6 +5,8 @@ import { ArrowLeft, Construction } from "lucide-react";
 import { CommandProvider } from "@/lib/command/store";
 import { CommandSidebar, CommandTopBar } from "@/components/command/command-shell";
 import { ArtemisPremiumCalendar } from "@/components/admin/calendar/premium-calendar";
+import { ManagementTasks } from "@/components/tasks/management-tasks";
+import { TaskProvider } from "@/lib/tasks/store";
 import { CommandCenterAssistant } from "@/components/admin/command-center-assistant";
 import {
   ActivityPanel,
@@ -137,6 +139,12 @@ function CommandCenterPage() {
           ) : active === "calendar" ? (
             <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-5 md:px-6">
               <ArtemisPremiumCalendar surface="admin" />
+            </main>
+          ) : active === "tasks" ? (
+            <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-5 md:px-6">
+              <TaskProvider>
+                <ManagementTasks />
+              </TaskProvider>
             </main>
           ) : (
             <ComingSoon id={active} onBack={() => setActive("command-center")} />

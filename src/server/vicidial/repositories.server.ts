@@ -238,6 +238,23 @@ export async function listCalendarAgentIdentities(userGroupId?: string | null): 
   return rows.map((row) => ({ user: String(row.user), fullName: row.full_name ?? null }));
 }
 
+/** Active identities available for task assignment, with authorization metadata. */
+export async function listTaskUserIdentities(userGroupId?: string | null): Promise<Array<{ user: string; fullName: string | null; userLevel: number; userGroupId: string | null }>> {
+  const params: unknown[] = [];
+  const groupClause = userGroupId ? " AND user_group = ?" : "";
+  if (userGroupId) params.push(userGroupId);
+  const rows = await vicidialQuery<UserRow>(
+    `SELECT user, full_name, user_level, user_group FROM vicidial_users WHERE active = 'Y'${groupClause} ORDER BY full_name, user LIMIT 500`,
+    params,
+  );
+  return rows.map((row) => ({
+    user: String(row.user),
+    fullName: row.full_name ?? null,
+    userLevel: Number(row.user_level ?? 1),
+    userGroupId: row.user_group ? String(row.user_group) : null,
+  }));
+}
+
 type UserGroupRow = RowDataPacket & {
   user_group: string;
   group_name: string | null;

@@ -11,6 +11,15 @@ type AssignmentRow = {
   assigned_at: string;
 };
 
+/** Resolve the canonical Artemis person to its server-owned VICIdial identity. */
+export async function resolveVicidialUser(personId: string): Promise<string | null> {
+  const rows = await vicidialQuery<RowDataPacket & IdentityRow>(
+    "SELECT identity_id AS id,person_id,vicidial_user,active FROM artemis_vicidial_identities WHERE person_id=? AND active=1 LIMIT 1",
+    [personId],
+  );
+  return rows[0]?.vicidial_user ?? null;
+}
+
 /**
  * Resolve telephony resources from the authenticated Artemis UUID. The caller
  * cannot supply a VICIdial user or extension, preventing identity swapping.

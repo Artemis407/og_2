@@ -3,7 +3,9 @@ import type { RowDataPacket } from "mysql2/promise";
 import { emailDb, withEmailTransaction, type EmailDbRunner } from "@/server/email/db.server";
 import { readAdminSession } from "@/server/vicidial/admin-session.server";
 import { readAgentSession } from "@/server/vicidial/session.server";
-import { listTaskUserIdentities } from "@/server/vicidial/repositories.server";
+import { findActiveAgentProfile, listTaskUserIdentities } from "@/server/vicidial/repositories.server";
+import { readArtemisUserSession, hasArtemisPermission } from "@/server/auth/session.server";
+import { resolveVicidialUser } from "@/server/vicidial/identity-mapping.server";
 import type {
   PortalUser,
   Task,
@@ -206,6 +208,19 @@ async function viewer(): Promise<Identity> {
       groupId: admin.userGroupId,
       unrestricted: admin.userLevel >= 9,
     };
+  const person = await readArtemisUserSession();
+  if (person && hasArtemisPermission(person, "command_center.access")) {
+    const vicidialUser = await resolveVicidialUser(person.userId);
+    const profile = vicidialUser ? await findActiveAgentProfile(vicidialUser) : null;
+    if (!profile) throw new Error("Command Center task identity is not mapped to an active Artemis user");
+    return {
+      id: profile.user,
+      name: person.displayName || profile.fullName || profile.user,
+      role: "admin",
+      groupId: profile.userGroupId,
+      unrestricted: person.role === "super_admin",
+    };
+  }
   const agent = await readAgentSession();
   if (!agent?.user?.user) throw new Error("Authenticated Artemis session required");
   const level = agent.user.userLevel ?? 1;

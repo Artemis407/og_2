@@ -82,6 +82,7 @@ export const NAV_SECTIONS = [
   { id: "conversations", label: "Conversations", icon: "chat", badge: 42 },
   { id: "ai-agents", label: "AI Agents", icon: "bot" },
   { id: "calendar", label: "Calendar", icon: "calendar" },
+  { id: "tasks", label: "Task Management", icon: "check-square" },
   { id: "opportunities", label: "Opportunities", icon: "handshake" },
   { id: "pipeline", label: "Pipeline", icon: "filter" },
   { id: "customers", label: "Customers", icon: "users" },
