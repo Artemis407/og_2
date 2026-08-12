@@ -782,6 +782,9 @@
   background: radial-gradient(circle, rgb(35 150 255 / 0.29), rgb(75 82 255 / 0.12) 50%, transparent 74%);
   animation: artemis-orb-halo-breathe 3.8s ease-in-out infinite;
 }
+.artemis-command-orb[data-state="listening"] .artemis-command-orb-video-shell {
+  transform: scale(calc(1 + var(--orb-input, 0) * 0.028));
+}
 .artemis-command-orb[data-state="thinking"] .artemis-command-orb-halo {
   background: radial-gradient(circle, rgb(126 68 255 / 0.3), rgb(179 48 255 / 0.13) 52%, transparent 76%);
   animation: artemis-orb-halo-deep-breathe 5.8s ease-in-out infinite;
@@ -790,6 +793,12 @@
   background: radial-gradient(circle, rgb(242 48 198 / 0.3), rgb(135 58 255 / 0.14) 52%, transparent 76%);
   animation: artemis-orb-halo-breathe 2.8s ease-in-out infinite;
 }
+.artemis-command-orb[data-state="speaking"] .artemis-command-orb-video-shell {
+  transform: scale(calc(1 + var(--orb-output, 0) * 0.045));
+  filter: saturate(calc(1.04 + var(--orb-output, 0) * 0.32));
+}
+.artemis-command-orb[data-state="paused"] { filter: saturate(0.58); opacity: 0.9; }
+.artemis-command-orb[data-state="paused"] .artemis-command-orb-halo { opacity: 0.38; }
 .artemis-command-orb[data-state="connecting"] .artemis-command-orb-halo,
 .artemis-command-orb[data-state="connected"] .artemis-command-orb-halo,
 .artemis-command-orb[data-state="disconnecting"] .artemis-command-orb-halo {

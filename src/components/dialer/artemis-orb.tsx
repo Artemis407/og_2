@@ -20,6 +20,9 @@ import { cn } from "@/lib/utils";
 import { useArtemisAudioDevices } from "@/lib/media/audio-device-manager";
 import { useVicidialSession } from "@/lib/vicidial/session-context";
 import { ARTEMIS_REALTIME_VOICES, type ArtemisRealtimeVoice } from "@/lib/artemis-ai/voice-config";
+import { executeArtemisEmailAction } from "@/lib/email/email.functions";
+import type { EmailAction } from "@/services/email/contracts";
+import { useServerFn } from "@tanstack/react-start";
 import artemisOrbPoster from "@/assets/artemis-orb.png";
 
 type VoiceLine = { id: string; role: "USER" | "ARTEMIS"; text: string; final: boolean };
@@ -37,6 +40,7 @@ export function ArtemisOrb({ collapsed }: { collapsed: boolean }) {
   const ai = useArtemisAi();
   const { bootstrap } = useVicidialSession();
   const { acquire: acquireAudio, release: releaseAudio, applySpeaker } = useArtemisAudioDevices();
+  const executeEmailAction = useServerFn(executeArtemisEmailAction);
   const [open, setOpen] = useState(false);
   const [voiceState, setVoiceState] = useState<ArtemisOrbState | null>(null);
   const voiceStateRef = useRef<ArtemisOrbState | null>(null);
@@ -130,7 +134,7 @@ export function ArtemisOrb({ collapsed }: { collapsed: boolean }) {
   }, []);
 
   const handleRealtimeEvent = useCallback(
-    (raw: string) => {
+    async (raw: string) => {
       let event: Record<string, unknown>;
       try {
         event = JSON.parse(raw) as Record<string, unknown>;
@@ -190,10 +194,26 @@ export function ArtemisOrb({ collapsed }: { collapsed: boolean }) {
         setLines((current) =>
           current.map((line) => (line.id === id ? { ...line, final: true } : line)),
         );
+      } else if (type === "response.function_call_arguments.done") {
+        const name = String(event.name || "");
+        const callId = String(event.call_id || "");
+        const dc = dcRef.current;
+        if (!callId || !dc || dc.readyState !== "open") return;
+        try {
+          const args = JSON.parse(String(event.arguments || "{}")) as Record<string, unknown>;
+          const action = { type: name, ...args } as EmailAction;
+          const result = await executeEmailAction({ data: { surface: "agent", action } });
+          if (action.type === "open_email_composer" && "href" in result) window.location.assign(String(result.href));
+          dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "function_call_output", call_id: callId, output: JSON.stringify(result) } }));
+          dc.send(JSON.stringify({ type: "response.create" }));
+        } catch (error) {
+          dc.send(JSON.stringify({ type: "conversation.item.create", item: { type: "function_call_output", call_id: callId, output: JSON.stringify({ ok: false, error: error instanceof Error ? error.message : "Email action failed" }) } }));
+          dc.send(JSON.stringify({ type: "response.create" }));
+        }
       } else if (type === "error") {
       }
     },
-    [callCoachActive, cancelResponse],
+    [callCoachActive, cancelResponse, executeEmailAction],
   );
 
   const startVoice = useCallback(async () => {

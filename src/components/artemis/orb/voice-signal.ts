@@ -5,6 +5,8 @@ export type ArtemisOrbState =
   | "thinking"
   | "speaking"
   | "interrupted"
+  | "muted"
+  | "paused"
   | "error"
   | "disconnecting";
 

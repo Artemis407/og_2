@@ -66,6 +66,9 @@ export type PortalUser = {
   initials: string;
   role: TaskRole;
   title: string;
+  email?: string;
+  /** Operational ids which resolve to this canonical Artemis identity. */
+  alias_ids?: string[];
   /** Manager who owns this user — drives the manager team scope. */
   manager_id?: string;
 };

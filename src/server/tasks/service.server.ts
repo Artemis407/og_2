@@ -6,6 +6,7 @@ import { readAgentSession } from "@/server/vicidial/session.server";
 import { findActiveAgentProfile, listTaskUserIdentities } from "@/server/vicidial/repositories.server";
 import { readArtemisUserSession, hasArtemisPermission } from "@/server/auth/session.server";
 import { resolveVicidialUser } from "@/server/vicidial/identity-mapping.server";
+import { listAssignableArtemisUsers } from "@/server/auth/directory.server";
 import type {
   PortalUser,
   Task,
@@ -28,6 +29,8 @@ type UserIdentity = {
   fullName: string | null;
   userLevel: number;
   userGroupId: string | null;
+  email?: string;
+  aliasIds?: string[];
 };
 type TaskRow = RowDataPacket & {
   task_id: string;
@@ -238,9 +241,20 @@ export async function currentTaskIdentity() {
   return { id: identity.id, name: identity.name, role: identity.role };
 }
 async function scopedUsers(id: Identity): Promise<UserIdentity[]> {
-  if (id.role === "user")
-    return [{ user: id.id, fullName: id.name, userLevel: 1, userGroupId: id.groupId }];
-  return listTaskUserIdentities(id.unrestricted ? null : id.groupId);
+  if (id.role === "user") {
+    const canonical = await listAssignableArtemisUsers(id.id);
+    return canonical.length
+      ? canonical.map((user) => ({ user: user.userId, fullName: user.displayName, userLevel: 1, userGroupId: null, email: user.email, aliasIds: user.vicidialUser ? [user.vicidialUser] : [] }))
+      : [{ user: id.id, fullName: id.name, userLevel: 1, userGroupId: id.groupId }];
+  }
+  const operational = await listTaskUserIdentities(id.unrestricted ? null : id.groupId);
+  if (!id.unrestricted) return operational;
+  const canonical = await listAssignableArtemisUsers();
+  const mappedOperational = new Set(canonical.flatMap((user) => user.vicidialUser ? [user.vicidialUser] : []));
+  return [
+    ...canonical.map((user) => ({ user: user.userId, fullName: user.displayName, userLevel: user.role === "super_admin" ? 9 : 1, userGroupId: null, email: user.email, aliasIds: user.vicidialUser ? [user.vicidialUser] : [] })),
+    ...operational.filter((user) => !mappedOperational.has(user.user)),
+  ];
 }
 function portal(user: UserIdentity): PortalUser {
   return {
@@ -254,6 +268,8 @@ function portal(user: UserIdentity): PortalUser {
         : roleFor(user.userLevel) === "manager"
           ? "Manager"
           : "Agent",
+    email: user.email,
+    alias_ids: user.aliasIds,
   };
 }
 function taskScope(identity: Identity) {
@@ -399,7 +415,8 @@ export async function bootstrapTasks(filters: TaskFilters = {}): Promise<TaskBoo
   const tasks = await listTasks(filters);
   const ids = tasks.map((task) => task.id);
   const users = (await scopedUsers(identity)).map(portal);
-  if (!users.some((user) => user.id === identity.id))
+  const representsIdentity = (user: PortalUser) => user.id === identity.id || user.alias_ids?.includes(identity.id);
+  if (!users.some(representsIdentity))
     users.unshift({
       id: identity.id,
       name: identity.name,
@@ -409,7 +426,7 @@ export async function bootstrapTasks(filters: TaskFilters = {}): Promise<TaskBoo
     });
   if (!ids.length)
     return {
-      currentUser: users.find((u) => u.id === identity.id)!,
+      currentUser: users.find(representsIdentity)!,
       users,
       tasks,
       comments: [],
@@ -435,7 +452,7 @@ export async function bootstrapTasks(filters: TaskFilters = {}): Promise<TaskBoo
     ),
   ]);
   return {
-    currentUser: users.find((u) => u.id === identity.id)!,
+    currentUser: users.find(representsIdentity)!,
     users,
     tasks,
     comments: comments.map((row) => ({

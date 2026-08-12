@@ -62,7 +62,7 @@ const ITEMS: CockpitNavigationItem[] = [
   { id: "call-history", label: "Call History", icon: "History" },
   { id: "sms", label: "SMS", icon: "MessageSquare" },
   { id: "leads", label: "Leads", icon: "Users" },
-  { id: "mail", label: "Mail", icon: "Mail" },
+  { id: "mail", label: "Mail", icon: "Mail", to: "/email" },
   { id: "reports", label: "Reports", icon: "BarChart3" },
   { id: "settings", label: "Settings", icon: "Settings" },
 ];

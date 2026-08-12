@@ -79,6 +79,7 @@ export const ADMIN_USER = {
 
 export const NAV_SECTIONS = [
   { id: "command-center", label: "Command Center", icon: "home" },
+  { id: "email", label: "Email", icon: "mail" },
   { id: "conversations", label: "Conversations", icon: "chat", badge: 42 },
   { id: "ai-agents", label: "AI Agents", icon: "bot" },
   { id: "calendar", label: "Calendar", icon: "calendar" },

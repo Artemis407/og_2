@@ -5,17 +5,25 @@ import {
   type ArtemisOrbState,
   type OrbSignalSource,
 } from "@/components/artemis/orb/voice-signal";
+import { executeArtemisEmailAction } from "@/lib/email/email.functions";
+import type { EmailAction } from "@/services/email/contracts";
+import { useServerFn } from "@tanstack/react-start";
 
 export function useCommandCenterVoice() {
+  const executeEmailAction = useServerFn(executeArtemisEmailAction);
   const signal = useRef(createOrbSignal()) as OrbSignalSource;
   const [state, setStateValue] = useState<ArtemisOrbState>("idle"),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [muted, setMuted] = useState(false),
+    [paused, setPaused] = useState(false);
   const peer = useRef<RTCPeerConnection | null>(null),
     data = useRef<RTCDataChannel | null>(null),
     media = useRef<MediaStream | null>(null),
     context = useRef<AudioContext | null>(null),
     gainNode = useRef<GainNode | null>(null),
     gainValue = useRef(1),
+    mutedRef = useRef(false),
+    pausedRef = useRef(false),
     audio = useRef<HTMLAudioElement | null>(null),
     stops = useRef<Array<() => void>>([]);
   const setState = useCallback(
@@ -47,6 +55,10 @@ export function useCommandCenterVoice() {
       signal.current.bass = 0;
       signal.current.mids = 0;
       signal.current.highs = 0;
+      mutedRef.current = false;
+      pausedRef.current = false;
+      setMuted(false);
+      setPaused(false);
       setState(next);
     },
     [setState, signal],
@@ -54,7 +66,7 @@ export function useCommandCenterVoice() {
   useEffect(() => () => teardown(), [teardown]);
 
   const onEvent = useCallback(
-    (raw: string) => {
+    async (raw: string) => {
       let event: Record<string, unknown>;
       try {
         event = JSON.parse(raw) as Record<string, unknown>;
@@ -62,6 +74,11 @@ export function useCommandCenterVoice() {
         return;
       }
       const type = String(event.type || "");
+      if (pausedRef.current && type !== "error" && type !== "response.function_call_arguments.done") return;
+      if (mutedRef.current && (type === "session.created" || type === "session.updated" || type === "response.done")) {
+        setState("muted");
+        return;
+      }
       if (type === "session.created" || type === "session.updated") setState("listening");
       else if (type === "input_audio_buffer.speech_started") {
         if (signal.current.state === "speaking") {
@@ -82,18 +99,35 @@ export function useCommandCenterVoice() {
       )
         setState("speaking");
       else if (type === "response.done") setState("listening");
+      else if (type === "response.function_call_arguments.done") {
+        const channel = data.current;
+        const callId = String(event.call_id || "");
+        if (!callId || channel?.readyState !== "open") return;
+        try {
+          const args = JSON.parse(String(event.arguments || "{}")) as Record<string, unknown>;
+          const action = { type: String(event.name || ""), ...args } as EmailAction;
+          const result = await executeEmailAction({ data: { surface: "admin", action } });
+          if (action.type === "open_email_composer") window.dispatchEvent(new CustomEvent("artemis:command-center-select", { detail: "email" }));
+          channel.send(JSON.stringify({ type: "conversation.item.create", item: { type: "function_call_output", call_id: callId, output: JSON.stringify(result) } }));
+          channel.send(JSON.stringify({ type: "response.create" }));
+        } catch (cause) {
+          channel.send(JSON.stringify({ type: "conversation.item.create", item: { type: "function_call_output", call_id: callId, output: JSON.stringify({ ok: false, error: cause instanceof Error ? cause.message : "Email action failed" }) } }));
+          channel.send(JSON.stringify({ type: "response.create" }));
+        }
+      }
       else if (type === "error") {
         setError("Voice connection interrupted — click to reconnect");
         teardown("error");
       }
     },
-    [setState, signal, teardown],
+    [executeEmailAction, setState, signal, teardown],
   );
 
   const start = useCallback(async () => {
     if (peer.current) {
       setState("disconnecting");
       teardown("idle");
+      setPaused(false);
       return;
     }
     if (!window.RTCPeerConnection || !navigator.mediaDevices?.getUserMedia) {
@@ -188,5 +222,25 @@ export function useCommandCenterVoice() {
       );
     }
   }, [onEvent, setState, signal, teardown]);
-  return { signal, state, error, active: Boolean(peer.current), activate: start };
+  const toggleMute = useCallback(() => {
+    const next = !muted;
+    setMuted(next);
+    mutedRef.current = next;
+    if (gainNode.current) gainNode.current.gain.value = next ? 0 : gainValue.current;
+    setState(next ? "muted" : peer.current ? "listening" : "idle");
+  }, [muted, setState]);
+  const togglePause = useCallback(() => {
+    const next = !paused;
+    setPaused(next);
+    pausedRef.current = next;
+    media.current?.getAudioTracks().forEach((track) => { track.enabled = !next; });
+    if (gainNode.current) gainNode.current.gain.value = next || muted ? 0 : gainValue.current;
+    const channel = data.current;
+    if (next && channel?.readyState === "open") {
+      channel.send(JSON.stringify({ type: "response.cancel" }));
+      channel.send(JSON.stringify({ type: "output_audio_buffer.clear" }));
+    }
+    setState(next ? "paused" : muted ? "muted" : peer.current ? "listening" : "idle");
+  }, [muted, paused, setState]);
+  return { signal, state, error, active: Boolean(peer.current), muted, paused, activate: start, toggleMute, togglePause };
 }

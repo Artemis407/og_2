@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { ArtemisOrb } from "@/components/artemis/orb/artemis-orb";
 import { useCommandCenterVoice } from "./use-command-center-voice";
+import { Mic, Pause, Play, Volume2, VolumeX } from "lucide-react";
 
 export function CommandCenterAssistant() {
   const voice = useCommandCenterVoice();
@@ -52,6 +53,18 @@ export function CommandCenterAssistant() {
           {voice.error}
         </p>
       ) : null}
+      <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full border border-cc-border-soft bg-cc-bg/88 p-1.5 shadow-lg backdrop-blur-md">
+        <span className="flex items-center gap-1.5 px-2 text-[10px] uppercase tracking-[0.12em] text-cc-muted">
+          {voice.state === "listening" ? <Mic className="size-3 text-cc-cyan" /> : voice.state === "speaking" ? <Volume2 className="size-3 text-cc-pink" /> : null}
+          {voice.state}
+        </span>
+        <button type="button" onClick={voice.toggleMute} disabled={!voice.active} aria-label={voice.muted ? "Unmute Artemis voice" : "Mute Artemis voice"} className="grid size-8 place-items-center rounded-full text-cc-muted transition-colors hover:bg-white/[0.06] hover:text-cc-text disabled:opacity-35">
+          {voice.muted ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
+        </button>
+        <button type="button" onClick={voice.togglePause} disabled={!voice.active} aria-label={voice.paused ? "Resume Artemis voice interaction" : "Pause Artemis voice interaction"} className="grid size-8 place-items-center rounded-full text-cc-muted transition-colors hover:bg-white/[0.06] hover:text-cc-text disabled:opacity-35">
+          {voice.paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
+        </button>
+      </div>
     </div>
   );
 }

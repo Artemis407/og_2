@@ -15,6 +15,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as CockpitRouteImport } from './routes/cockpit'
 import { Route as CockpitPreviewRouteImport } from './routes/cockpit-preview'
 import { Route as CommandCenterRouteImport } from './routes/command-center'
+import { Route as EmailRouteImport } from './routes/email'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminSplatRouteImport } from './routes/admin.$'
 import { Route as ApiAiContextRouteImport } from './routes/api/ai/context'
@@ -33,6 +34,10 @@ import { Route as ApiAiInternalTranscriptRouteImport } from './routes/api/ai/int
 import { Route as ApiAiInternalUsageRouteImport } from './routes/api/ai/internal/usage'
 import { Route as ApiAiVoiceSessionRouteImport } from './routes/api/ai/voice/session'
 import { Route as ApiAiVoiceUsageRouteImport } from './routes/api/ai/voice/usage'
+import { Route as ApiEmailOauthGoogleCallbackRouteImport } from './routes/api/email/oauth/google/callback'
+import { Route as ApiEmailOauthGoogleStartRouteImport } from './routes/api/email/oauth/google/start'
+import { Route as ApiEmailOauthMicrosoftCallbackRouteImport } from './routes/api/email/oauth/microsoft/callback'
+import { Route as ApiEmailOauthMicrosoftStartRouteImport } from './routes/api/email/oauth/microsoft/start'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -62,6 +67,11 @@ const CockpitPreviewRoute = CockpitPreviewRouteImport.update({
 const CommandCenterRoute = CommandCenterRouteImport.update({
   id: '/command-center',
   path: '/command-center',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmailRoute = EmailRouteImport.update({
+  id: '/email',
+  path: '/email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -154,6 +164,30 @@ const ApiAiVoiceUsageRoute = ApiAiVoiceUsageRouteImport.update({
   path: '/api/ai/voice/usage',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiEmailOauthGoogleCallbackRoute =
+  ApiEmailOauthGoogleCallbackRouteImport.update({
+    id: '/api/email/oauth/google/callback',
+    path: '/api/email/oauth/google/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiEmailOauthGoogleStartRoute =
+  ApiEmailOauthGoogleStartRouteImport.update({
+    id: '/api/email/oauth/google/start',
+    path: '/api/email/oauth/google/start',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiEmailOauthMicrosoftCallbackRoute =
+  ApiEmailOauthMicrosoftCallbackRouteImport.update({
+    id: '/api/email/oauth/microsoft/callback',
+    path: '/api/email/oauth/microsoft/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiEmailOauthMicrosoftStartRoute =
+  ApiEmailOauthMicrosoftStartRouteImport.update({
+    id: '/api/email/oauth/microsoft/start',
+    path: '/api/email/oauth/microsoft/start',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -162,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/cockpit': typeof CockpitRoute
   '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
+  '/email': typeof EmailRoute
   '/admin/$': typeof AdminSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/api/ai/context': typeof ApiAiContextRoute
@@ -180,6 +215,10 @@ export interface FileRoutesByFullPath {
   '/api/ai/internal/usage': typeof ApiAiInternalUsageRoute
   '/api/ai/voice/session': typeof ApiAiVoiceSessionRoute
   '/api/ai/voice/usage': typeof ApiAiVoiceUsageRoute
+  '/api/email/oauth/google/callback': typeof ApiEmailOauthGoogleCallbackRoute
+  '/api/email/oauth/google/start': typeof ApiEmailOauthGoogleStartRoute
+  '/api/email/oauth/microsoft/callback': typeof ApiEmailOauthMicrosoftCallbackRoute
+  '/api/email/oauth/microsoft/start': typeof ApiEmailOauthMicrosoftStartRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -187,6 +226,7 @@ export interface FileRoutesByTo {
   '/cockpit': typeof CockpitRoute
   '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
+  '/email': typeof EmailRoute
   '/admin/$': typeof AdminSplatRoute
   '/admin': typeof AdminIndexRoute
   '/api/ai/context': typeof ApiAiContextRoute
@@ -205,6 +245,10 @@ export interface FileRoutesByTo {
   '/api/ai/internal/usage': typeof ApiAiInternalUsageRoute
   '/api/ai/voice/session': typeof ApiAiVoiceSessionRoute
   '/api/ai/voice/usage': typeof ApiAiVoiceUsageRoute
+  '/api/email/oauth/google/callback': typeof ApiEmailOauthGoogleCallbackRoute
+  '/api/email/oauth/google/start': typeof ApiEmailOauthGoogleStartRoute
+  '/api/email/oauth/microsoft/callback': typeof ApiEmailOauthMicrosoftCallbackRoute
+  '/api/email/oauth/microsoft/start': typeof ApiEmailOauthMicrosoftStartRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -214,6 +258,7 @@ export interface FileRoutesById {
   '/cockpit': typeof CockpitRoute
   '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
+  '/email': typeof EmailRoute
   '/admin/$': typeof AdminSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/api/ai/context': typeof ApiAiContextRoute
@@ -232,6 +277,10 @@ export interface FileRoutesById {
   '/api/ai/internal/usage': typeof ApiAiInternalUsageRoute
   '/api/ai/voice/session': typeof ApiAiVoiceSessionRoute
   '/api/ai/voice/usage': typeof ApiAiVoiceUsageRoute
+  '/api/email/oauth/google/callback': typeof ApiEmailOauthGoogleCallbackRoute
+  '/api/email/oauth/google/start': typeof ApiEmailOauthGoogleStartRoute
+  '/api/email/oauth/microsoft/callback': typeof ApiEmailOauthMicrosoftCallbackRoute
+  '/api/email/oauth/microsoft/start': typeof ApiEmailOauthMicrosoftStartRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -242,6 +291,7 @@ export interface FileRouteTypes {
     | '/cockpit'
     | '/cockpit-preview'
     | '/command-center'
+    | '/email'
     | '/admin/$'
     | '/admin/'
     | '/api/ai/context'
@@ -260,6 +310,10 @@ export interface FileRouteTypes {
     | '/api/ai/internal/usage'
     | '/api/ai/voice/session'
     | '/api/ai/voice/usage'
+    | '/api/email/oauth/google/callback'
+    | '/api/email/oauth/google/start'
+    | '/api/email/oauth/microsoft/callback'
+    | '/api/email/oauth/microsoft/start'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -267,6 +321,7 @@ export interface FileRouteTypes {
     | '/cockpit'
     | '/cockpit-preview'
     | '/command-center'
+    | '/email'
     | '/admin/$'
     | '/admin'
     | '/api/ai/context'
@@ -285,6 +340,10 @@ export interface FileRouteTypes {
     | '/api/ai/internal/usage'
     | '/api/ai/voice/session'
     | '/api/ai/voice/usage'
+    | '/api/email/oauth/google/callback'
+    | '/api/email/oauth/google/start'
+    | '/api/email/oauth/microsoft/callback'
+    | '/api/email/oauth/microsoft/start'
   id:
     | '__root__'
     | '/'
@@ -293,6 +352,7 @@ export interface FileRouteTypes {
     | '/cockpit'
     | '/cockpit-preview'
     | '/command-center'
+    | '/email'
     | '/admin/$'
     | '/admin/'
     | '/api/ai/context'
@@ -311,6 +371,10 @@ export interface FileRouteTypes {
     | '/api/ai/internal/usage'
     | '/api/ai/voice/session'
     | '/api/ai/voice/usage'
+    | '/api/email/oauth/google/callback'
+    | '/api/email/oauth/google/start'
+    | '/api/email/oauth/microsoft/callback'
+    | '/api/email/oauth/microsoft/start'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -320,6 +384,7 @@ export interface RootRouteChildren {
   CockpitRoute: typeof CockpitRoute
   CockpitPreviewRoute: typeof CockpitPreviewRoute
   CommandCenterRoute: typeof CommandCenterRoute
+  EmailRoute: typeof EmailRoute
   ApiAiContextRoute: typeof ApiAiContextRoute
   ApiAiEventsRoute: typeof ApiAiEventsRoute
   ApiAiHealthRoute: typeof ApiAiHealthRoute
@@ -336,6 +401,10 @@ export interface RootRouteChildren {
   ApiAiInternalUsageRoute: typeof ApiAiInternalUsageRoute
   ApiAiVoiceSessionRoute: typeof ApiAiVoiceSessionRoute
   ApiAiVoiceUsageRoute: typeof ApiAiVoiceUsageRoute
+  ApiEmailOauthGoogleCallbackRoute: typeof ApiEmailOauthGoogleCallbackRoute
+  ApiEmailOauthGoogleStartRoute: typeof ApiEmailOauthGoogleStartRoute
+  ApiEmailOauthMicrosoftCallbackRoute: typeof ApiEmailOauthMicrosoftCallbackRoute
+  ApiEmailOauthMicrosoftStartRoute: typeof ApiEmailOauthMicrosoftStartRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -380,6 +449,13 @@ declare module '@tanstack/react-router' {
       path: '/command-center'
       fullPath: '/command-center'
       preLoaderRoute: typeof CommandCenterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/email': {
+      id: '/email'
+      path: '/email'
+      fullPath: '/email'
+      preLoaderRoute: typeof EmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -508,6 +584,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAiVoiceUsageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/email/oauth/google/callback': {
+      id: '/api/email/oauth/google/callback'
+      path: '/api/email/oauth/google/callback'
+      fullPath: '/api/email/oauth/google/callback'
+      preLoaderRoute: typeof ApiEmailOauthGoogleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/email/oauth/google/start': {
+      id: '/api/email/oauth/google/start'
+      path: '/api/email/oauth/google/start'
+      fullPath: '/api/email/oauth/google/start'
+      preLoaderRoute: typeof ApiEmailOauthGoogleStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/email/oauth/microsoft/callback': {
+      id: '/api/email/oauth/microsoft/callback'
+      path: '/api/email/oauth/microsoft/callback'
+      fullPath: '/api/email/oauth/microsoft/callback'
+      preLoaderRoute: typeof ApiEmailOauthMicrosoftCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/email/oauth/microsoft/start': {
+      id: '/api/email/oauth/microsoft/start'
+      path: '/api/email/oauth/microsoft/start'
+      fullPath: '/api/email/oauth/microsoft/start'
+      preLoaderRoute: typeof ApiEmailOauthMicrosoftStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -530,6 +634,7 @@ const rootRouteChildren: RootRouteChildren = {
   CockpitRoute: CockpitRoute,
   CockpitPreviewRoute: CockpitPreviewRoute,
   CommandCenterRoute: CommandCenterRoute,
+  EmailRoute: EmailRoute,
   ApiAiContextRoute: ApiAiContextRoute,
   ApiAiEventsRoute: ApiAiEventsRoute,
   ApiAiHealthRoute: ApiAiHealthRoute,
@@ -546,6 +651,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAiInternalUsageRoute: ApiAiInternalUsageRoute,
   ApiAiVoiceSessionRoute: ApiAiVoiceSessionRoute,
   ApiAiVoiceUsageRoute: ApiAiVoiceUsageRoute,
+  ApiEmailOauthGoogleCallbackRoute: ApiEmailOauthGoogleCallbackRoute,
+  ApiEmailOauthGoogleStartRoute: ApiEmailOauthGoogleStartRoute,
+  ApiEmailOauthMicrosoftCallbackRoute: ApiEmailOauthMicrosoftCallbackRoute,
+  ApiEmailOauthMicrosoftStartRoute: ApiEmailOauthMicrosoftStartRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

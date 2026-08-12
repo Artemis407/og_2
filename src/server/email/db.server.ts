@@ -31,7 +31,6 @@ export function readEmailDbConfig(): EmailDbConfig {
     password: process.env.ARTEMIS_DB_PASSWORD!,
   };
 }
-
 let pool: mysql.Pool | undefined;
 
 function emailPool(): mysql.Pool {

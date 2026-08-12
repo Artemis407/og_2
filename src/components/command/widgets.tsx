@@ -32,7 +32,8 @@ import {
   sparklinePath,
   type Metric,
 } from "@/lib/command/data";
-import { getMapsKey } from "@/lib/dialer/maps-key.functions";
+import { ensureMapsKey, geocodeAddress } from "@/lib/dialer/google-maps";
+import { DEFAULT_MAP_LOCATION, PROPERTY_MAP_DEFAULT_ZOOM } from "@/lib/dialer/map-location";
 
 const ACCENT_VAR: Record<string, string> = {
   violet: "var(--cc-violet)",
@@ -582,6 +583,7 @@ export function QuickActionsPanel({ onSelect }: { onSelect: (id: string) => void
   const { runAction } = useCommand();
 
   const actions = [
+    { label: "Email", Icon: Mail, accent: "blue", run: () => onSelect("email") },
     { label: "Start Call", Icon: Phone, accent: "cyan", run: () => runAction("Call started", "Power dialer session initiated.") },
     { label: "Send SMS", Icon: MessageSquare, accent: "violet", run: () => runAction("SMS composer", "Message queued for send.") },
     { label: "Create Opportunity", Icon: CircleDollarSign, accent: "green", run: () => runAction("Opportunity created", "Added to New Leads stage.") },
@@ -618,7 +620,7 @@ export function QuickActionsPanel({ onSelect }: { onSelect: (id: string) => void
 /* ── Property Intelligence (address-driven) ────────────────────────────── */
 
 export function PropertyIntelligencePanel({
-  address = "15327 Sandfield Loop, Windermere, FL 34786",
+  address = DEFAULT_MAP_LOCATION.formattedAddress,
 }: {
   address?: string;
 }) {
@@ -626,11 +628,12 @@ export function PropertyIntelligencePanel({
   const [mode, setMode] = useState<"satellite" | "map" | "street">("satellite");
   const [key, setKey] = useState<string | null>(null);
   const [resolved, setResolved] = useState(false);
+  const [location, setLocation] = useState(DEFAULT_MAP_LOCATION);
 
   useEffect(() => {
     let live = true;
-    getMapsKey()
-      .then((r) => live && setKey(r.key))
+    ensureMapsKey()
+      .then((runtimeKey) => live && setKey(runtimeKey))
       .catch(() => live && setKey(null))
       .finally(() => live && setResolved(true));
     return () => {
@@ -638,13 +641,25 @@ export function PropertyIntelligencePanel({
     };
   }, []);
 
-  const q = encodeURIComponent(address);
+  useEffect(() => {
+    if (address === DEFAULT_MAP_LOCATION.formattedAddress) {
+      setLocation(DEFAULT_MAP_LOCATION);
+      return;
+    }
+    let live = true;
+    geocodeAddress(address)
+      .then((result) => { if (live && result) setLocation(result); })
+      .catch(() => { if (live) setLocation(DEFAULT_MAP_LOCATION); });
+    return () => { live = false; };
+  }, [address]);
+
+  const q = encodeURIComponent(`${location.lat},${location.lng}`);
   const src =
     mode === "street"
       ? `https://www.google.com/maps/embed/v1/streetview?key=${key}&location=${q}`
       : `https://www.google.com/maps/embed/v1/place?key=${key}&q=${q}&maptype=${
           mode === "satellite" ? "satellite" : "roadmap"
-        }&zoom=19`;
+        }&zoom=${location === DEFAULT_MAP_LOCATION ? 11 : PROPERTY_MAP_DEFAULT_ZOOM}`;
 
   return (
     <section className="cc-panel overflow-hidden p-5">

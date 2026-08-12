@@ -1,5 +1,5 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Construction } from "lucide-react";
 
 import { CommandProvider } from "@/lib/command/store";
@@ -8,6 +8,8 @@ import { ArtemisPremiumCalendar } from "@/components/admin/calendar/premium-cale
 import { ManagementTasks } from "@/components/tasks/management-tasks";
 import { TaskProvider } from "@/lib/tasks/store";
 import { CommandCenterAssistant } from "@/components/admin/command-center-assistant";
+import { AiAgentDialingDemo } from "@/components/admin/ai-agent-dialing-demo";
+import { EmailWorkspace } from "@/components/admin/email-workspace";
 import {
   ActivityPanel,
   AgentsPanel,
@@ -85,6 +87,14 @@ function ComingSoon({ id, onBack }: { id: string; onBack: () => void }) {
 
 function CommandCenterPage() {
   const [active, setActive] = useState<string>("command-center");
+  useEffect(() => {
+    const select = (event: Event) => {
+      const target = (event as CustomEvent<string>).detail;
+      if (target === "email") setActive("email");
+    };
+    window.addEventListener("artemis:command-center-select", select);
+    return () => window.removeEventListener("artemis:command-center-select", select);
+  }, []);
 
   return (
     <CommandProvider>
@@ -127,6 +137,8 @@ function CommandCenterPage() {
                 </div>
               </div>
 
+              <AiAgentDialingDemo />
+
               <div className="mt-5 flex justify-center">
                 <Link
                   to="/cockpit"
@@ -145,6 +157,10 @@ function CommandCenterPage() {
               <TaskProvider>
                 <ManagementTasks />
               </TaskProvider>
+            </main>
+          ) : active === "email" ? (
+            <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-5 md:px-6">
+              <EmailWorkspace surface="admin" />
             </main>
           ) : (
             <ComingSoon id={active} onBack={() => setActive("command-center")} />

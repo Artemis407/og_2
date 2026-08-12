@@ -39,7 +39,7 @@ export function TaskAssigneeSelector({
       : users.filter((u) => u.id === currentUser.id);
 
   const selected = users.find((u) => u.id === value) ?? null;
-  const matches=selectable.filter((user)=>`${user.name} ${user.title}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const matches=selectable.filter((user)=>`${user.name} ${user.email??""} ${user.title}`.toLowerCase().includes(search.trim().toLowerCase()));
   const choose=(userId:string|null)=>{onChange(userId);setOpen(false);setSearch("")};
 
   return (
@@ -74,7 +74,7 @@ export function TaskAssigneeSelector({
           <Option
             key={user.id}
             label={user.name}
-            hint={user.title}
+            hint={user.email ? `${user.email} · ${user.title}` : user.title}
             active={value === user.id}
             onSelect={() => choose(user.id)}
             icon={<UserAvatar userId={user.id} size={20} />}

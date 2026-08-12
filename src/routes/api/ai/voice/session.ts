@@ -96,6 +96,13 @@ export const Route = createFileRoute("/api/ai/voice/session")({
               },
               output: { voice },
             },
+            tools: privateTextMode ? [] : [
+              { type: "function", name: "resolve_email_recipient", description: "Resolve an email recipient without guessing an ambiguous identity.", parameters: { type: "object", additionalProperties: false, properties: { query: { type: "string" }, crmContext: { type: "object", additionalProperties: true } }, required: ["query"] } },
+              { type: "function", name: "draft_customer_email", description: "Create an email draft for review. This never sends; ask for explicit confirmation afterward.", parameters: { type: "object", additionalProperties: false, properties: { instruction: { type: "string" }, recipient: { type: "object", additionalProperties: false, properties: { email: { type: "string" }, name: { type: "string" } }, required: ["email"] }, crmContext: { type: "object", additionalProperties: true } }, required: ["instruction", "recipient"] } },
+              { type: "function", name: "send_email", description: "Send a saved draft only after explicit user confirmation, using its one-time confirmation token.", parameters: { type: "object", additionalProperties: false, properties: { draftId: { type: "string" }, confirmationToken: { type: "string" } }, required: ["draftId", "confirmationToken"] } },
+              { type: "function", name: "open_email_composer", description: "Open the canonical Artemis email composer without sending.", parameters: { type: "object", additionalProperties: false, properties: {}, required: [] } },
+            ],
+            tool_choice: privateTextMode ? "none" : "auto",
           };
           const form = new FormData();
           form.set("sdp", offer);

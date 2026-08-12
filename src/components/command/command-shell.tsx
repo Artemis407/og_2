@@ -14,6 +14,7 @@ import {
   Home,
   LogOut,
   Megaphone,
+  Mail,
   MessageSquare,
   Plug,
   Rocket,
@@ -53,6 +54,7 @@ import {
 const NAV_ICONS: Record<string, typeof Home> = {
   home: Home,
   chat: MessageSquare,
+  mail: Mail,
   bot: Bot,
   calendar: Calendar,
   "check-square": CheckSquare,
