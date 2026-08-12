@@ -24,6 +24,7 @@ type Identity = {
   admin: boolean;
   userGroupId: string | null;
   unrestrictedAdmin: boolean;
+  timezone: string;
 };
 type AppointmentRow = RowDataPacket & {
   appointment_id: string;
@@ -100,6 +101,7 @@ async function identity(surface: CalendarSurface): Promise<Identity> {
       admin: false,
       userGroupId: session.user.userGroupId ?? null,
       unrestrictedAdmin: false,
+      timezone: "UTC",
     };
   }
   const session = await readAdminSession();
@@ -111,20 +113,20 @@ async function identity(surface: CalendarSurface): Promise<Identity> {
       admin: true,
       userGroupId: session.userGroupId,
       unrestrictedAdmin: session.userLevel >= 9,
+      timezone: "UTC",
     };
   const person = await readArtemisUserSession();
-  if (
-    person?.role !== "super_admin" ||
-    !hasArtemisPermission(person, "command_center.access")
-  )
-    throw new Error("Unauthorized: authenticated Artemis administrator required");
+  if (!person || !hasArtemisPermission(person, "command_center.access") || !hasArtemisPermission(person, "calendar.manage"))
+    throw new Error("Unauthorized: Calendar access is required");
+  const profile = await (await import("@/server/auth/profile.server")).readArtemisUserProfile(person.userId);
   return {
     id: person.userId,
     name: person.displayName,
     campaignId: null,
-    admin: true,
+    admin: person.role === "super_admin",
     userGroupId: null,
-    unrestrictedAdmin: true,
+    unrestrictedAdmin: person.role === "super_admin",
+    timezone: profile.timezone,
   };
 }
 
@@ -184,7 +186,7 @@ export async function getBootstrap(surface: CalendarSurface): Promise<CalendarBo
       id: viewer.id,
       name: viewer.name,
       role: viewer.admin ? "admin" : "agent",
-      timezone: "UTC",
+      timezone: viewer.timezone,
     },
     agents: await authorizedAgents(viewer),
     capabilities: {

@@ -17,6 +17,13 @@ type UserRow = RowDataPacket & {
 };
 type PermissionRow = RowDataPacket & { permission_name: ArtemisPermission };
 
+export const BASELINE_ARTEMIS_USER_PERMISSIONS: ArtemisPermission[] = [
+  "cockpit.access",
+  "command_center.access",
+  "calendar.manage",
+  "tasks.manage",
+];
+
 export function requireEmailVerification() {
   return process.env.ARTEMIS_REQUIRE_EMAIL_VERIFICATION !== "false";
 }
@@ -59,9 +66,14 @@ export async function signUp(input: { email: string; password: string; displayNa
         [userId, email, displayName.slice(0, 160), passwordHash, "standard_user", verificationRequired ? 1 : 0],
       );
       await tx.execute(
-        "INSERT INTO artemis_user_permissions (user_id,permission_name,allowed) VALUES (?,'cockpit.access',1)",
+        "INSERT INTO artemis_user_profiles (user_id,timezone,locale) VALUES (?,'UTC','en-US')",
         [userId],
       );
+      for (const permission of BASELINE_ARTEMIS_USER_PERMISSIONS)
+        await tx.execute(
+          "INSERT INTO artemis_user_permissions (user_id,permission_name,allowed) VALUES (?,?,1)",
+          [userId, permission],
+        );
     });
     if (verificationRequired)
       return { ok: true as const, authenticated: false as const, message: "Account created. Email verification is required before sign-in." };

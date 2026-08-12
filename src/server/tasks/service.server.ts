@@ -209,16 +209,17 @@ async function viewer(): Promise<Identity> {
       unrestricted: admin.userLevel >= 9,
     };
   const person = await readArtemisUserSession();
-  if (person && hasArtemisPermission(person, "command_center.access")) {
+  if (person && hasArtemisPermission(person, "command_center.access") && hasArtemisPermission(person, "tasks.manage")) {
+    if (person.role !== "super_admin")
+      return { id: person.userId, name: person.displayName, role: "user", groupId: null, unrestricted: false };
     const vicidialUser = await resolveVicidialUser(person.userId);
     const profile = vicidialUser ? await findActiveAgentProfile(vicidialUser) : null;
-    if (!profile) throw new Error("Command Center task identity is not mapped to an active Artemis user");
     return {
-      id: profile.user,
-      name: person.displayName || profile.fullName || profile.user,
+      id: profile?.user ?? person.userId,
+      name: person.displayName || profile?.fullName || profile?.user || person.email,
       role: "admin",
-      groupId: profile.userGroupId,
-      unrestricted: person.role === "super_admin",
+      groupId: profile?.userGroupId ?? null,
+      unrestricted: true,
     };
   }
   const agent = await readAgentSession();
@@ -560,8 +561,8 @@ export async function updateTask(taskId: string, patch: Partial<TaskDraftInput>,
     const nextAssignee = assigned === undefined ? old.assigned_user_id : (assigned?.user ?? null);
     const nextGroup =
       assigned === undefined ? old.assigned_user_group : (assigned?.userGroupId ?? null);
-    if (identity.role === "user" && old.assigned_user_id !== identity.id)
-      throw new Error("Users may only edit their own assigned tasks");
+    if (identity.role === "user" && old.assigned_user_id !== identity.id && old.created_by_user_id !== identity.id)
+      throw new Error("Users may only edit tasks they created or that are assigned to them");
     await db.execute(
       "UPDATE artemis_tasks SET title=?,description=?,status=?,priority=?,assigned_user_id=?,assigned_user_group=?,due_at=?,estimated_duration_minutes=?,project_id=?,contact_id=?,tags_json=?,completed_at=? WHERE task_id=?",
       [

@@ -5,11 +5,11 @@ const cleanFilters = (input: unknown): TaskFilters => {
   const value = (input ?? {}) as Record<string, unknown>;
   return {
     search: value.search ? String(value.search).slice(0, 200) : undefined,
-    assignee: value.assignee ? String(value.assignee).slice(0, 32) : undefined,
+    assignee: value.assignee ? String(value.assignee).slice(0, 64) : undefined,
     status: value.status ? String(value.status).slice(0, 30) : undefined,
     priority: value.priority ? String(value.priority).slice(0, 20) : undefined,
     projectId: value.projectId ? String(value.projectId).slice(0, 64) : undefined,
-    createdBy: value.createdBy ? String(value.createdBy).slice(0, 32) : undefined,
+    createdBy: value.createdBy ? String(value.createdBy).slice(0, 64) : undefined,
     scheduling: value.scheduling as TaskFilters["scheduling"],
     due: value.due as TaskFilters["due"],
     limit: Number(value.limit) || 250,
@@ -23,7 +23,7 @@ const cleanDraft = (input: unknown): TaskDraftInput => {
     description: String(value.description ?? "").slice(0, 20000),
     status: String(value.status ?? "todo").slice(0, 30),
     priority: String(value.priority ?? "normal") as TaskDraftInput["priority"],
-    assigned_user_id: value.assigned_user_id ? String(value.assigned_user_id).slice(0, 32) : null,
+    assigned_user_id: value.assigned_user_id ? String(value.assigned_user_id).slice(0, 64) : null,
     due_at: value.due_at ? String(value.due_at) : null,
     estimated_duration_minutes:
       value.estimated_duration_minutes == null
@@ -94,7 +94,7 @@ export const scheduleArtemisTask = createServerFn({ method: "POST" })
         value.assigned_user_id === undefined
           ? undefined
           : value.assigned_user_id
-            ? String(value.assigned_user_id).slice(0, 32)
+            ? String(value.assigned_user_id).slice(0, 64)
             : null,
       timezone: String(value.timezone ?? "UTC").slice(0, 80),
       key: String(value.idempotencyKey ?? "").slice(0, 100),

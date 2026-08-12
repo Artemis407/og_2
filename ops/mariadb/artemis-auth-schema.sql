@@ -20,6 +20,36 @@ CREATE TABLE IF NOT EXISTS artemis_user_permissions (
     REFERENCES artemis_users(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS artemis_user_profiles (
+  user_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+  timezone VARCHAR(80) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'UTC',
+  locale VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'en-US',
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  CONSTRAINT artemis_user_profiles_user_fk FOREIGN KEY (user_id)
+    REFERENCES artemis_users(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO artemis_user_profiles (user_id, timezone, locale)
+SELECT user_id, 'UTC', 'en-US' FROM artemis_users
+ON DUPLICATE KEY UPDATE user_id=VALUES(user_id);
+
+INSERT INTO artemis_user_permissions (user_id, permission_name, allowed)
+SELECT user_id, 'cockpit.access', 1 FROM artemis_users
+ON DUPLICATE KEY UPDATE allowed=VALUES(allowed);
+
+INSERT INTO artemis_user_permissions (user_id, permission_name, allowed)
+SELECT user_id, 'command_center.access', 1 FROM artemis_users
+ON DUPLICATE KEY UPDATE allowed=VALUES(allowed);
+
+INSERT INTO artemis_user_permissions (user_id, permission_name, allowed)
+SELECT user_id, 'calendar.manage', 1 FROM artemis_users
+ON DUPLICATE KEY UPDATE allowed=VALUES(allowed);
+
+INSERT INTO artemis_user_permissions (user_id, permission_name, allowed)
+SELECT user_id, 'tasks.manage', 1 FROM artemis_users
+ON DUPLICATE KEY UPDATE allowed=VALUES(allowed);
+
 CREATE TABLE IF NOT EXISTS artemis_vicidial_identities (
   identity_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
   person_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,

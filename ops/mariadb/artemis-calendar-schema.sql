@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS artemis_appointments (
   customer_name VARCHAR(200) NOT NULL,
   customer_email VARCHAR(320) NULL,
   customer_phone VARCHAR(64) NULL,
-  agent_id VARCHAR(32) NOT NULL,
+  agent_id VARCHAR(64) NOT NULL,
   agent_name VARCHAR(200) NOT NULL,
   campaign_id VARCHAR(32) NOT NULL,
   title VARCHAR(200) NOT NULL,
@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS artemis_appointments (
   KEY artemis_appointments_lead_time_idx (lead_id, start_at),
   KEY artemis_appointments_campaign_time_idx (campaign_id, start_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE artemis_appointments MODIFY agent_id VARCHAR(64) NOT NULL;
 
 CREATE TABLE IF NOT EXISTS artemis_appointment_activities (
   activity_id VARCHAR(64) PRIMARY KEY,
