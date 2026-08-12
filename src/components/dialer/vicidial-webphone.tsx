@@ -22,6 +22,7 @@ import {
 } from "@/lib/media/browser-microphone";
 import { useArtemisAudioDevices } from "@/lib/media/audio-device-manager";
 import { useArtemisAi } from "@/lib/artemis-ai/context";
+import { VicidialSessionStrip } from "./vicidial-session-strip";
 
 type PhoneState =
   | "offline"
@@ -360,7 +361,7 @@ export function VicidialWebphone() {
 
   return (
     <section
-      className={`relative shrink-0 overflow-hidden rounded-xl border p-3 ${state === "incoming" ? "animate-pulse border-live/60 bg-live/[0.08]" : troubled ? "border-destructive/40 bg-destructive/[0.06]" : "border-border bg-panel/80"}`}
+      className={`relative shrink-0 overflow-hidden rounded-xl border px-3 py-2 ${state === "incoming" ? "animate-pulse border-live/60 bg-live/[0.08]" : troubled ? "border-destructive/40 bg-destructive/[0.06]" : "border-border bg-panel/80"}`}
       aria-label="Artemis phone"
     >
       {phoneEngineEnabled ? <iframe
@@ -375,25 +376,13 @@ export function VicidialWebphone() {
               : "pointer-events-none fixed -left-[9999px] top-0 size-px opacity-0"
           }
         /> : null}
-      {!mediaReady && (
-        <button
-          type="button"
-          onClick={() => void enableMedia()}
-          disabled={mediaBusy}
-          className="mb-3 flex w-full items-center justify-center gap-2 rounded-lg border border-gold/50 bg-gold/10 px-4 py-3 text-sm font-semibold text-gold hover:bg-gold/15 disabled:opacity-60"
-        >
-          {mediaBusy ? <Loader2 className="size-4 animate-spin" /> : <Mic className="size-4" />}
-          {micState === "blocked" || micState === "not-found" || micState === "error"
-            ? "Retry microphone"
-            : "Enable microphone for calls"}
-        </button>
-      )}
       {audioDevices.disconnected ? (
         <div className="mb-3 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive">
           HEADSET MICROPHONE DISCONNECTED — select another microphone in Audio Devices.
         </div>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-[260px] border-r border-border/70 pr-3"><VicidialSessionStrip /></div>
         <span
           className={`grid size-10 place-items-center rounded-xl border ${state === "ready" || live ? "border-live/40 bg-live/10 text-live" : troubled ? "border-destructive/40 text-destructive" : "border-gold/30 bg-gold/10 text-gold"}`}
         >
@@ -418,6 +407,17 @@ export function VicidialWebphone() {
           {message && <div className="text-[11px] text-destructive">{message}</div>}
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
+          {!mediaReady && (
+            <button
+              type="button"
+              onClick={() => void enableMedia()}
+              disabled={mediaBusy}
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-gold/50 bg-gold/10 px-3 text-[12px] font-semibold text-gold hover:bg-gold/15 disabled:opacity-60"
+            >
+              {mediaBusy ? <Loader2 className="size-3.5 animate-spin" /> : <Mic className="size-3.5" />}
+              {micState === "blocked" || micState === "not-found" || micState === "error" ? "Retry microphone" : "Enable microphone for calls"}
+            </button>
+          )}
           {state === "incoming" && (
             <Button
               onClick={() => {

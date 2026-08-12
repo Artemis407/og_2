@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { SideNav } from "@/components/dialer/side-nav";
 import { CockpitHeader } from "@/components/dialer/cockpit-header";
 import { ContactPanel } from "@/components/dialer/contact-panel";
@@ -8,10 +9,12 @@ import { TranscriptPanel } from "@/components/dialer/transcript-panel";
 import { TimelinePanel } from "@/components/dialer/timeline-panel";
 import { StatusBar } from "@/components/dialer/status-bar";
 import { ComingSoonDialog } from "@/components/dialer/primitives";
-import { VicidialSessionStrip } from "@/components/dialer/vicidial-session-strip";
 import { VicidialWebphone } from "@/components/dialer/vicidial-webphone";
 import { useDialer } from "@/lib/dialer/store";
 import { AgentOperationBar } from "@/components/dialer/agent-operation-bar";
+import { ArtemisPremiumCalendar } from "@/components/admin/calendar/premium-calendar";
+import { ManagementTasks } from "@/components/tasks/management-tasks";
+import { TaskProvider } from "@/lib/tasks/store";
 
 /**
  * The single Agent Cockpit UI implementation.
@@ -22,26 +25,33 @@ import { AgentOperationBar } from "@/components/dialer/agent-operation-bar";
  */
 export function CockpitShell({ commandCenterAccess = false }: { commandCenterAccess?: boolean }) {
   const { comingSoon, closeComingSoon } = useDialer();
+  const [workspace, setWorkspace] = useState("power-dialer");
 
   return (
     <div className="cc-root cc-theme flex h-screen w-full overflow-hidden bg-background">
-      <SideNav commandCenterAccess={commandCenterAccess} />
+      <SideNav commandCenterAccess={commandCenterAccess} activeWorkspace={workspace} onWorkspaceSelect={setWorkspace} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <CockpitHeader />
 
-        <main className="ambient-gold flex min-h-0 flex-1 flex-col gap-3.5 overflow-hidden bg-background p-3.5">
+        {workspace === "calendar" ? (
+          <main className="ambient-gold min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-background p-3.5" aria-label="Cockpit Calendar workspace">
+            <ArtemisPremiumCalendar surface="admin" />
+          </main>
+        ) : workspace === "tasks" ? (
+          <main className="ambient-gold min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-background p-3.5" aria-label="Cockpit Task Management workspace">
+            <TaskProvider><ManagementTasks /></TaskProvider>
+          </main>
+        ) : (
+        <main className="ambient-gold flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden bg-background p-3.5">
           <h1 className="sr-only">Artemis Power Dialer cockpit</h1>
-
-          <div className="shrink-0 rounded-xl border border-border bg-panel/70 px-4 py-2.5">
-            <VicidialSessionStrip />
-          </div>
 
           <VicidialWebphone />
 
           <AgentOperationBar />
 
-          <div className="relative flex min-h-0 flex-[1.75] gap-3.5">
+          <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto overflow-x-hidden [overflow-anchor:none]">
+          <div className="relative flex min-h-[650px] shrink-0 gap-3.5">
             <ContactPanel />
             <CenterWorkspace />
             <RightRail />
@@ -52,7 +62,9 @@ export function CockpitShell({ commandCenterAccess = false }: { commandCenterAcc
             <AiCopilotPanel />
             <TimelinePanel />
           </div>
+          </div>
         </main>
+        )}
 
         <StatusBar />
       </div>

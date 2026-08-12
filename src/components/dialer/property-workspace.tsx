@@ -22,6 +22,7 @@ import { PropertyMap, type MapHandle } from "./property-map";
 import { StreetViewPanel } from "./street-view-panel";
 import { PropertyIntelligenceCard } from "./property-intelligence-card";
 import { cn } from "@/lib/utils";
+import { defaultZoomForLocation, resolveMapDisplayLocation } from "@/lib/dialer/map-location";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -79,17 +80,32 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
     resolveEffectiveAddress();
   }, [mapsReady, effectiveAddress, resolveEffectiveAddress]);
 
-  const center = selectedProperty ? { lat: selectedProperty.lat, lng: selectedProperty.lng } : null;
+  const displayLocation = resolveMapDisplayLocation({
+    hasActiveLead: hasLead,
+    status: propertyLocationState,
+    leadLocation: selectedProperty,
+  });
+  const center = displayLocation ? { lat: displayLocation.lat, lng: displayLocation.lng } : null;
+  const displayAddress = displayLocation?.formattedAddress ?? effectiveAddress;
 
   const recenter = useCallback(() => {
-    setZoom(19);
-    if (center) mapHandle.current?.panTo(center.lat, center.lng, 19);
-  }, [center]);
+    const nextZoom = defaultZoomForLocation(displayLocation);
+    setZoom(nextZoom);
+    if (center) mapHandle.current?.panTo(center.lat, center.lng, nextZoom);
+  }, [center, displayLocation]);
 
   useEffect(() => {
     setMapReady(false);
     setMapProviderError(false);
   }, [lead.id, effectiveAddress]);
+
+  useEffect(() => {
+    const nextZoom = defaultZoomForLocation(displayLocation);
+    setStreet(false);
+    setSatellite(true);
+    setZoom(nextZoom);
+    if (displayLocation) mapHandle.current?.panTo(displayLocation.lat, displayLocation.lng, nextZoom);
+  }, [displayLocation]);
 
   const view = useMemo(
     () => lead.views.find((v) => v.id === "satellite") ?? lead.views[0]!,
@@ -100,7 +116,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
     <div className="flex min-h-0 flex-1 flex-col gap-2 p-2.5">
       <div className="flex flex-wrap items-center gap-2">
         <AddressAutocomplete
-          value={selectedProperty?.formattedAddress ?? effectiveAddress}
+          value={displayAddress}
           onSelect={(p) => {
             selectProperty(p);
             setStreet(false);
@@ -184,12 +200,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
         ref={frameRef}
         className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-black shadow-float ring-1 ring-inset ring-white/[0.04]"
       >
-        {!hasLead ? (
-          <LocationState
-            title="No active lead"
-            detail="The property workspace will clear and follow the next customer selected by VICIdial."
-          />
-        ) : propertyLocationState === "no_address" ? (
+        {hasLead && propertyLocationState === "no_address" ? (
           <LocationState
             title="No property address"
             detail="This lead does not contain enough address information to locate a property."
@@ -210,7 +221,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
             <StreetViewPanel
               lat={center.lat}
               lng={center.lng}
-              label={lead.address}
+              label={displayAddress}
               onBackToSatellite={() => {
                 setStreet(false);
                 setSatellite(true);
@@ -222,7 +233,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
               lng={center.lng}
               zoom={zoom}
               satellite={satellite}
-              label={lead.address}
+              label={displayAddress}
               onZoomChange={setZoom}
               onReady={(h) => {
                 mapHandle.current = h;
@@ -274,7 +285,7 @@ export function PropertyWorkspace({ mode = "property" }: { mode?: "property" | "
         {labels ? (
           <div className="pointer-events-none absolute left-3 top-3 max-w-[60%] truncate rounded-lg border border-border bg-background/80 px-2 py-1 text-[11px] font-medium text-foreground backdrop-blur">
             {mapReady ? (street ? "Street View" : satellite ? "Satellite" : "Map") : "Property"} ·{" "}
-            {selectedProperty?.formattedAddress ?? effectiveAddress}
+            {displayAddress}
           </div>
         ) : null}
 

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
   BarChart3,
+  CalendarDays,
   ChevronUp,
   History,
   LayoutDashboard,
@@ -11,6 +12,7 @@ import {
   Mail,
   MessageSquare,
   PhoneCall,
+  ListTodo,
   Settings,
   SlidersHorizontal,
   ShieldCheck,
@@ -45,6 +47,8 @@ const ICONS = {
   BarChart3,
   Settings,
   ShieldCheck,
+  CalendarDays,
+  ListTodo,
 } as const;
 
 export type CockpitNavigationItem = { id: string; label: string; icon: keyof typeof ICONS; to?: string; commandCenterOnly?: boolean };
@@ -53,6 +57,8 @@ const ITEMS: CockpitNavigationItem[] = [
   { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard" },
   { id: "power-dialer", label: "Power Dialer", icon: "PhoneCall" },
   { id: "command-center", label: "Command Center", icon: "ShieldCheck", to: "/command-center", commandCenterOnly: true },
+  { id: "calendar", label: "Calendar", icon: "CalendarDays" },
+  { id: "tasks", label: "Tasks", icon: "ListTodo" },
   { id: "call-history", label: "Call History", icon: "History" },
   { id: "sms", label: "SMS", icon: "MessageSquare" },
   { id: "leads", label: "Leads", icon: "Users" },
@@ -69,7 +75,7 @@ export function preserveCockpitRuntimeOnCommandCenterNavigation(liveSessionActiv
   return liveSessionActive;
 }
 
-export function SideNav({ commandCenterAccess = false }: { commandCenterAccess?: boolean }) {
+export function SideNav({ commandCenterAccess = false, activeWorkspace = "power-dialer", onWorkspaceSelect }: { commandCenterAccess?: boolean; activeWorkspace?: string; onWorkspaceSelect?: (workspace: string) => void }) {
   const { agent, openComingSoon, previewMode } = useDialer();
   const { bootstrap } = useVicidialSession();
   const navigate = useNavigate();
@@ -124,8 +130,8 @@ export function SideNav({ commandCenterAccess = false }: { commandCenterAccess?:
         <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
           {cockpitNavigationItems(commandCenterAccess).map((item) => {
             const Icon = ICONS[item.icon];
-            const active = item.id === "power-dialer"
-              ? location.pathname === "/cockpit"
+            const active = item.id === "power-dialer" || item.id === "calendar" || item.id === "tasks"
+              ? location.pathname === "/cockpit" && activeWorkspace === item.id
               : item.to
                 ? location.pathname === item.to
                 : false;
@@ -135,8 +141,8 @@ export function SideNav({ commandCenterAccess = false }: { commandCenterAccess?:
                 aria-current={active ? "page" : undefined}
                 title={item.id === "command-center" && bootstrap.operational.liveSessionActive ? "Open Command Center in a new tab to preserve the active Cockpit session" : undefined}
                 onClick={() =>
-                  item.id === "power-dialer"
-                    ? void navigate({ to: "/cockpit" })
+                  item.id === "power-dialer" || item.id === "calendar" || item.id === "tasks"
+                    ? onWorkspaceSelect?.(item.id)
                     : item.id === "command-center" && preserveCockpitRuntimeOnCommandCenterNavigation(bootstrap.operational.liveSessionActive)
                       ? window.open("/command-center", "_blank", "noopener,noreferrer")
                       : item.to

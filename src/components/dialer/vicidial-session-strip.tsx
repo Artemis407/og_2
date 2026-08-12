@@ -21,8 +21,6 @@ export function VicidialSessionStrip() {
   if (!session) return null;
 
   const { operational } = bootstrap;
-  const phone = session.phone;
-
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
       <div className="flex items-center gap-2">
@@ -35,12 +33,6 @@ export function VicidialSessionStrip() {
           {session.user.userGroupId ?? "no group"}
         </span>
       </div>
-
-      <span className="text-[11px] text-muted-foreground">
-        {phone
-          ? `Extension ${phone.extension}${phone.protocol ? ` · ${phone.protocol}` : ""}`
-          : "No phone association"}
-      </span>
 
       {!operational.dialingAvailable && (
         <span className="flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/[0.07] px-2.5 py-0.5 text-[11px] text-gold">
