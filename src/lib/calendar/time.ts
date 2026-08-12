@@ -1,0 +1,22 @@
+import type { CalendarView } from "@/services/calendar/types";
+
+export const MINUTES_PER_DAY=1440;
+export const SLOT_MINUTES=15;
+export const HOUR_HEIGHT=64;
+export const pixelsPerMinute=HOUR_HEIGHT/60;
+export const addDays=(date:Date,amount:number)=>new Date(date.getFullYear(),date.getMonth(),date.getDate()+amount);
+export const startOfDay=(date:Date)=>new Date(date.getFullYear(),date.getMonth(),date.getDate());
+export const startOfWeek=(date:Date)=>{const value=startOfDay(date);value.setDate(value.getDate()-((value.getDay()+6)%7));return value};
+export const snapMinutes=(minutes:number)=>Math.max(0,Math.min(MINUTES_PER_DAY,Math.round(minutes/SLOT_MINUTES)*SLOT_MINUTES));
+export const minutesInDay=(date:Date)=>date.getHours()*60+date.getMinutes();
+export const sameDay=(left:Date,right:Date)=>left.getFullYear()===right.getFullYear()&&left.getMonth()===right.getMonth()&&left.getDate()===right.getDate();
+export const validTimeZone=(timezone:string)=>{try{new Intl.DateTimeFormat("en-US",{timeZone:timezone}).format();return true}catch{return false}};
+export function wallDateTimeMinutes(date:string,time:string){const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(date);const clock=/^(\d{2}):(\d{2})$/.exec(time);if(!match||!clock)return Number.NaN;const [,year,month,day]=match;const [,hour,minute]=clock;const values=[year,month,day,hour,minute].map(Number);if(values.some((value)=>!Number.isFinite(value))||values[1]!<1||values[1]!>12||values[2]!<1||values[2]!>31||values[3]!<0||values[3]!>23||values[4]!<0||values[4]!>59)return Number.NaN;return Date.UTC(values[0]!,values[1]!-1,values[2]!,values[3]!,values[4]!)/60000}
+export function wallDurationMinutes(startDate:string,startTime:string,endDate:string,endTime:string){return wallDateTimeMinutes(endDate,endTime)-wallDateTimeMinutes(startDate,startTime)}
+export function wallParts(value:string,timezone:string){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:timezone,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date(value));const get=(type:Intl.DateTimeFormatPartTypes)=>parts.find((part)=>part.type===type)?.value??"";return{date:`${get("year")}-${get("month")}-${get("day")}`,time:`${get("hour")}:${get("minute")}`}}
+export function visibleDays(view:CalendarView,cursor:Date){if(view==="day")return[startOfDay(cursor)];if(view==="week"){const first=startOfWeek(cursor);return Array.from({length:7},(_,index)=>addDays(first,index))}const first=new Date(cursor.getFullYear(),cursor.getMonth(),1);const offset=(first.getDay()+6)%7;return Array.from({length:42},(_,index)=>addDays(first,index-offset))}
+export function visibleRange(view:CalendarView,cursor:Date){const days=visibleDays(view,cursor);return{from:startOfDay(days[0]!).toISOString(),to:addDays(startOfDay(days.at(-1)!),1).toISOString()}}
+export function wallTimeToIso(date:string,time:string,timezone:string){if(!validTimeZone(timezone))throw new Error("Enter a valid IANA timezone, such as America/New_York");const [year,month,day]=date.split("-").map(Number);const [hour,minute]=time.split(":").map(Number);if(![year,month,day,hour,minute].every(Number.isFinite))throw new Error("Select a valid date and time");let instant=Date.UTC(year!,month!-1,day!,hour!,minute!);for(let index=0;index<3;index++){const parts=new Intl.DateTimeFormat("en-US",{timeZone:timezone,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"}).formatToParts(new Date(instant));const value=(name:string)=>Number(parts.find((part)=>part.type===name)?.value??0);instant+=Date.UTC(year!,month!-1,day!,hour!,minute!)-Date.UTC(value("year"),value("month")-1,value("day"),value("hour"),value("minute"))}const result=new Date(instant).toISOString();const resolved=wallParts(result,timezone);if(resolved.date!==date||resolved.time!==time)throw new Error("That local time does not exist in the selected timezone");return result}
+export function dateInput(date:Date){return`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`}
+export function timeInput(date:Date){return`${String(date.getHours()).padStart(2,"0")}:${String(date.getMinutes()).padStart(2,"0")}`}
+export const formatTime=(minutes:number)=>{const hour=Math.floor(minutes/60)%24;const minute=minutes%60;return new Date(2000,0,1,hour,minute).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})};
