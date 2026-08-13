@@ -54,7 +54,7 @@ for (const name of required) {
 }
 
 const config = {
-  bindHost: "127.0.0.1",
+  bindHost: process.env.ARTEMIS_MEDIA_BIND_HOST || "127.0.0.1",
   port: Number(process.env.ARTEMIS_MEDIA_PORT || 4180),
   appBase: process.env.ARTEMIS_INTERNAL_BASE_URL || "http://127.0.0.1:4173",
   ariBase: process.env.ASTERISK_ARI_BASE_URL || "http://127.0.0.1:8088/ari",

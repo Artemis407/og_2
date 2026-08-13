@@ -7,7 +7,22 @@ export type EmailProviderConfig = {
 };
 
 export function emailBaseUrl(): string {
-  return (process.env.ARTEMIS_PUBLIC_URL || "https://myartemis.dev").replace(/\/$/, "");
+  const configured = process.env.ARTEMIS_PUBLIC_URL?.trim();
+  if (!configured) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("ARTEMIS_PUBLIC_URL is required for email OAuth in production");
+    }
+    return "http://localhost:3000";
+  }
+  const url = new URL(configured);
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new Error("ARTEMIS_PUBLIC_URL must use http or https");
+  }
+  return url.origin;
+}
+
+export function emailMessageIdDomain(): string {
+  return new URL(emailBaseUrl()).hostname;
 }
 
 export function readEmailProviderConfig(provider: EmailProviderId): EmailProviderConfig {

@@ -26,16 +26,18 @@ Purpose:
 
 After a VICIdial update, verify/apply with:
 
-    cd /var/www/html/vicidial
-    patch --dry-run < /root/artemis-design-hub/ops/vicidial/patches/admin-listloader-modern-mariadb.patch
+    export ARTEMIS_SOURCE_DIR=/opt/artemis/current
+    export VICIDIAL_WEB_ROOT=/var/www/html/vicidial
+    cd "$VICIDIAL_WEB_ROOT"
+    patch --dry-run < "$ARTEMIS_SOURCE_DIR/ops/vicidial/patches/admin-listloader-modern-mariadb.patch"
 
 If dry-run succeeds:
 
-    patch < /root/artemis-design-hub/ops/vicidial/patches/admin-listloader-modern-mariadb.patch
+    patch < "$ARTEMIS_SOURCE_DIR/ops/vicidial/patches/admin-listloader-modern-mariadb.patch"
 
 Then verify:
 
-    php -l /var/www/html/vicidial/admin_listloader_fifth_gen.php
+    php -l "$VICIDIAL_WEB_ROOT/admin_listloader_fifth_gen.php"
     perl -MSpreadsheet::Read -MSpreadsheet::XLSX -e 'print "Spreadsheet modules OK\n"'
 
 Note: this patch intentionally excludes temporary TRACE and raw SQL diagnostic output.

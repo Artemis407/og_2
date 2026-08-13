@@ -107,10 +107,24 @@ const BRIDGE = String.raw`<script>
 })();
 </script>`;
 
-export function rewriteWebphoneDocument(html: string): string {
+const DEFAULT_WEBPHONE_ASSET_ORIGIN = "https://phone.viciphone.com";
+
+function webphoneAssetOrigin(): string {
+  const configured = process.env.VICIDIAL_WEBPHONE_ASSET_ORIGIN || DEFAULT_WEBPHONE_ASSET_ORIGIN;
+  const parsed = new URL(configured);
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    throw new Error("VICIDIAL_WEBPHONE_ASSET_ORIGIN must use http or https");
+  }
+  return parsed.origin;
+}
+
+export function rewriteWebphoneDocument(
+  html: string,
+  assetOrigin = webphoneAssetOrigin(),
+): string {
   const withBase = html.replace(
     /<head([^>]*)>/i,
-    `<head$1><base href="https://phone.viciphone.com/">${PRELUDE}`,
+    `<head$1><base href="${assetOrigin}/">${PRELUDE}`,
   );
   return withBase.replace(/<\/body>/i, `${BRIDGE}</body>`);
 }
@@ -132,13 +146,13 @@ export const Route = createFileRoute("/api/vicidial/webphone")({
         });
         if (!upstream.ok) return new Response("Phone engine unavailable", { status: 502 });
         const html = rewriteWebphoneDocument(await upstream.text());
+        const assetOrigin = webphoneAssetOrigin();
         return new Response(html, {
           headers: {
             "content-type": "text/html; charset=utf-8",
             "cache-control": "no-store, private",
             "referrer-policy": "same-origin",
-            "content-security-policy":
-              "default-src 'self' https://phone.viciphone.com https://webrtc.github.io; script-src 'self' 'unsafe-inline' https://phone.viciphone.com https://webrtc.github.io; style-src 'self' 'unsafe-inline' https://phone.viciphone.com; img-src 'self' data: https://phone.viciphone.com; media-src 'self' https://phone.viciphone.com blob:; connect-src 'self' wss: https://phone.viciphone.com; frame-ancestors 'self'",
+            "content-security-policy": `default-src 'self' ${assetOrigin} https://webrtc.github.io; script-src 'self' 'unsafe-inline' ${assetOrigin} https://webrtc.github.io; style-src 'self' 'unsafe-inline' ${assetOrigin}; img-src 'self' data: ${assetOrigin}; media-src 'self' ${assetOrigin} blob:; connect-src 'self' wss: ${assetOrigin}; frame-ancestors 'self'`,
           },
         });
       },

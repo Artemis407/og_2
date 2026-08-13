@@ -33,6 +33,9 @@ dist-media
 *.sw?
 
 # Local env & credentials (never commit)
+.env
+.env.*
+!.env.example
 .env.local
 .env.*.local
 .env.production
@@ -45,6 +48,24 @@ secrets/
 credentials.json
 service-account*.json
 .artemis-backups/
+*.dump
+*.dump.sql
+*.data.sql
+*.export.sql
+*.sql.gz
+*.csv.gz
+*.xlsx.gz
+*.customer.csv
+*.customer.xlsx
+*.customer.xls
+exports/
+uploads/
+*.bak
+*.backup
+*.orig
+*.log.*
+.artemis-exports/
+.artemis-service-data/
 
 # Runtime AI transcripts/events are server-side operational data, never source.
 .artemis-ai-data/

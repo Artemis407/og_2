@@ -4,6 +4,10 @@ type AriChannel = {
   dialplan?: { app_name?: string; app_data?: string };
 };
 
+function ariBaseUrl() {
+  return (process.env.ASTERISK_ARI_BASE_URL || "http://127.0.0.1:8088/ari").replace(/\/$/, "");
+}
+
 export type AgentChannelState = "ABSENT" | "RINGING" | "CONNECTED";
 
 export function classifyAgentChannel(
@@ -29,7 +33,7 @@ async function ariChannels(): Promise<AriChannel[]> {
   const username = process.env["ASTERISK_ARI_USERNAME"]?.trim();
   const password = process.env["ASTERISK_ARI_PASSWORD"]?.trim();
   if (!username || !password) throw new Error("Asterisk readiness service is not configured");
-  const response = await fetch("http://127.0.0.1:8088/ari/channels", {
+  const response = await fetch(`${ariBaseUrl()}/channels`, {
     headers: { Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}` },
     signal: AbortSignal.timeout(2_000),
   });
@@ -41,7 +45,7 @@ async function ariEndpoint(sipUser: string): Promise<{ state?: string }> {
   const username = process.env["ASTERISK_ARI_USERNAME"]?.trim();
   const password = process.env["ASTERISK_ARI_PASSWORD"]?.trim();
   if (!username || !password) throw new Error("Asterisk readiness service is not configured");
-  const response = await fetch(`http://127.0.0.1:8088/ari/endpoints/PJSIP/${encodeURIComponent(sipUser)}`, {
+  const response = await fetch(`${ariBaseUrl()}/endpoints/PJSIP/${encodeURIComponent(sipUser)}`, {
     headers: { Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}` },
     signal: AbortSignal.timeout(2_000),
   });

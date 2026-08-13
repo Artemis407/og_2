@@ -1,4 +1,4 @@
-import { emailBaseUrl, readEmailProviderConfig } from "./config.server";
+import { emailBaseUrl, emailMessageIdDomain, readEmailProviderConfig } from "./config.server";
 import type {
   EmailDraftInput,
   EmailProviderId,
@@ -32,7 +32,9 @@ function encodeMime(input: EmailDraftInput): string {
     ...(input.cc?.length ? [`Cc: ${header(input.cc)}`] : []),
     ...(input.bcc?.length ? [`Bcc: ${header(input.bcc)}`] : []),
     `Subject: ${input.subject.replace(/[\r\n]/g, " ")}`,
-    ...(input.sendAttemptId ? [`Message-ID: <artemis-${input.sendAttemptId}@myartemis.dev>`] : []),
+    ...(input.sendAttemptId
+      ? [`Message-ID: <artemis-${input.sendAttemptId}@${emailMessageIdDomain()}>`]
+      : []),
     "MIME-Version: 1.0",
     `Content-Type: ${input.bodyHtml ? "text/html" : "text/plain"}; charset=UTF-8`,
     "Content-Transfer-Encoding: 8bit",

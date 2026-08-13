@@ -9,8 +9,8 @@
  *   2. the developer explicitly opted in with `VITE_ARTEMIS_DEMO_DATA=true`.
  *
  * A production build (`npm run build`) has `import.meta.env.DEV === false`, so
- * demo data can never activate on myartemis.dev, regardless of environment
- * variables present on the VPS.
+ * demo data can never activate in a production build, regardless of the
+ * deployment hostname or environment variables present on the host.
  */
 const OPT_IN = String(import.meta.env["VITE_ARTEMIS_DEMO_DATA"] ?? "").trim() === "true";
 

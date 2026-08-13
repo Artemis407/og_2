@@ -312,18 +312,6 @@ Builders, designers, and sales staff should each have focused dashboards that sh
 
 The architecture should be modular, scalable, AI-ready, and capable of supporting future automation through APIs, webhooks, and MCP tools without requiring major rewrites.
 
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://artemis-design-hub.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/2ad754a7-c540-4e81-b7fb-b8e473f00600).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
 ## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
@@ -334,3 +322,12 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+Copy `.env.example` to an untracked local environment file and provide only the
+services used by your deployment. The canonical Artemis production backend uses
+MariaDB; retained Supabase variables exist only for legacy frontend integrations
+that still import the generated Supabase client.
+
+Production deployments must set `ARTEMIS_PUBLIC_URL`, canonical Artemis and
+VICIdial database credentials, and any enabled email, maps, AI, or media-service
+credentials outside the release artifact.

@@ -114,7 +114,7 @@ vi.mock("./repository.server", () => ({
   getDraftRecord: vi.fn(),
 }));
 vi.mock("./providers.server", () => ({
-  emailOAuthRedirectUri: () => "https://myartemis.dev/api/email/oauth/google/callback",
+  emailOAuthRedirectUri: () => "https://app.example.test/api/email/oauth/google/callback",
   getEmailProvider: () => ({
     authorizationUrl: ({ state: oauthState }: any) =>
       `https://accounts.google.test?state=${oauthState}`,

@@ -25,7 +25,7 @@ describe("Artemis email security and provider adapters", () => {
       getEmailProvider("google").authorizationUrl({
         state: "state-1",
         codeChallenge: "challenge",
-        redirectUri: "https://myartemis.dev/api/email/oauth/google/callback",
+        redirectUri: "https://app.example.test/api/email/oauth/google/callback",
       }),
     );
     expect(url.searchParams.get("state")).toBe("state-1");
@@ -40,7 +40,7 @@ describe("Artemis email security and provider adapters", () => {
       getEmailProvider("microsoft").authorizationUrl({
         state: "state-2",
         codeChallenge: "challenge",
-        redirectUri: "https://myartemis.dev/api/email/oauth/microsoft/callback",
+        redirectUri: "https://app.example.test/api/email/oauth/microsoft/callback",
       }),
     );
     expect(url.searchParams.get("state")).toBe("state-2");

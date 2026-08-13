@@ -1,10 +1,7 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
-<!-- LOVABLE:END -->
+# Artemis repository safety
+
+- Keep secrets and customer data outside Git.
+- Preserve published history; do not force-push shared branches.
+- Use versioned migrations and immutable release artifacts.
+- Never commit populated environment files. Preserve `.env.example` as the
+  placeholder-only configuration contract.
