@@ -32,10 +32,22 @@ import {
   sparklinePath,
   type Metric,
 } from "@/lib/command/data";
-import { ensureMapsKey, geocodeAddress } from "@/lib/dialer/google-maps";
-import { DEFAULT_MAP_LOCATION, defaultZoomForLocation } from "@/lib/dialer/map-location";
+import { ensureMapsKey, geocodeAddress, type SelectedProperty } from "@/lib/dialer/google-maps";
+import { defaultZoomForLocation } from "@/lib/dialer/map-location";
 import { PropertyMap } from "@/components/dialer/property-map";
 import { StreetViewPanel } from "@/components/dialer/street-view-panel";
+import { AddressAutocomplete } from "@/components/dialer/address-autocomplete";
+
+const COMMAND_CENTER_DEFAULT_LOCATION: SelectedProperty = Object.freeze({
+  placeId: null,
+  formattedAddress: "United States",
+  lat: 39.8283,
+  lng: -98.5795,
+  city: "",
+  state: "",
+  zip: "",
+});
+const COMMAND_CENTER_DEFAULT_ZOOM = 4;
 
 const ACCENT_VAR: Record<string, string> = {
   violet: "var(--cc-violet)",
@@ -622,7 +634,7 @@ export function QuickActionsPanel({ onSelect }: { onSelect: (id: string) => void
 /* ── Property Intelligence (address-driven) ────────────────────────────── */
 
 export function PropertyIntelligencePanel({
-  address = DEFAULT_MAP_LOCATION.formattedAddress,
+  address,
 }: {
   address?: string;
 }) {
@@ -630,7 +642,8 @@ export function PropertyIntelligencePanel({
   const [mode, setMode] = useState<"satellite" | "map" | "street">("satellite");
   const [key, setKey] = useState<string | null>(null);
   const [resolved, setResolved] = useState(false);
-  const [location, setLocation] = useState(DEFAULT_MAP_LOCATION);
+  const [location, setLocation] = useState(COMMAND_CENTER_DEFAULT_LOCATION);
+  const [zoom, setZoom] = useState(COMMAND_CENTER_DEFAULT_ZOOM);
   const [mapFailed, setMapFailed] = useState(false);
 
   useEffect(() => {
@@ -646,14 +659,20 @@ export function PropertyIntelligencePanel({
 
   useEffect(() => {
     setMapFailed(false);
-    if (address === DEFAULT_MAP_LOCATION.formattedAddress) {
-      setLocation(DEFAULT_MAP_LOCATION);
+    if (!address) {
+      setLocation(COMMAND_CENTER_DEFAULT_LOCATION);
+      setZoom(COMMAND_CENTER_DEFAULT_ZOOM);
       return;
     }
     let live = true;
     geocodeAddress(address)
-      .then((result) => { if (live && result) setLocation(result); })
-      .catch(() => { if (live) setLocation(DEFAULT_MAP_LOCATION); });
+      .then((result) => {
+        if (live && result) {
+          setLocation(result);
+          setZoom(defaultZoomForLocation(result));
+        }
+      })
+      .catch(() => undefined);
     return () => { live = false; };
   }, [address]);
 
@@ -663,13 +682,22 @@ export function PropertyIntelligencePanel({
         accent="teal"
         icon={<MapPin className="size-4" />}
         action="Permit History"
-        onAction={() => runAction("Permit history", `Records pulled for ${address}`)}
+        onAction={() => runAction("Permit history", `Records pulled for ${location.formattedAddress}`)}
       >
         Property Intelligence
       </PanelTitle>
 
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <p className="truncate text-[12.5px] text-cc-text">{address}</p>
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
+        <AddressAutocomplete
+          value={location.formattedAddress}
+          onSelect={(next) => {
+            setLocation(next);
+            setZoom(defaultZoomForLocation(next));
+            setMode("satellite");
+            setMapFailed(false);
+          }}
+          className="min-w-[240px] flex-1"
+        />
         <div className="flex shrink-0 gap-1.5">
           {(["satellite", "map", "street"] as const).map((m) => (
             <button
@@ -702,9 +730,10 @@ export function PropertyIntelligencePanel({
             <PropertyMap
               lat={location.lat}
               lng={location.lng}
-              zoom={defaultZoomForLocation(location)}
+              zoom={zoom}
               satellite={mode === "satellite"}
               label={location.formattedAddress}
+              onZoomChange={setZoom}
               onError={() => setMapFailed(true)}
             />
           )
