@@ -40,7 +40,7 @@ describe("production /cockpit gate remains intact", () => {
       expect(PRODUCTION_COCKPIT).toContain(requirement);
     }
     // Unauthenticated visitors are redirected out of the cockpit.
-    expect(PRODUCTION_COCKPIT).toContain('navigate({ to: "/", replace: true })');
+    expect(PRODUCTION_COCKPIT).toContain('navigate({ to: "/login", replace: true })');
   });
 
   it("uses the live session provider, never the preview value provider", () => {

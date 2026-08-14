@@ -14,10 +14,12 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as AiAppointmentSetterRouteImport } from './routes/ai-appointment-setter'
 import { Route as AiVoiceAgentRouteImport } from './routes/ai-voice-agent'
+import { Route as AutoDialerRouteImport } from './routes/auto-dialer'
 import { Route as CockpitRouteImport } from './routes/cockpit'
 import { Route as CockpitPreviewRouteImport } from './routes/cockpit-preview'
 import { Route as CommandCenterRouteImport } from './routes/command-center'
 import { Route as EmailRouteImport } from './routes/email'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminSplatRouteImport } from './routes/admin.$'
 import { Route as ApiAiContextRouteImport } from './routes/api/ai/context'
@@ -68,6 +70,11 @@ const AiVoiceAgentRoute = AiVoiceAgentRouteImport.update({
   path: '/ai-voice-agent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AutoDialerRoute = AutoDialerRouteImport.update({
+  id: '/auto-dialer',
+  path: '/auto-dialer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CockpitRoute = CockpitRouteImport.update({
   id: '/cockpit',
   path: '/cockpit',
@@ -86,6 +93,11 @@ const CommandCenterRoute = CommandCenterRouteImport.update({
 const EmailRoute = EmailRouteImport.update({
   id: '/email',
   path: '/email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -219,10 +231,12 @@ export interface FileRoutesByFullPath {
   '/admin-login': typeof AdminLoginRoute
   '/ai-appointment-setter': typeof AiAppointmentSetterRoute
   '/ai-voice-agent': typeof AiVoiceAgentRoute
+  '/auto-dialer': typeof AutoDialerRoute
   '/cockpit': typeof CockpitRoute
   '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
   '/email': typeof EmailRoute
+  '/login': typeof LoginRoute
   '/admin/$': typeof AdminSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/api/ai/context': typeof ApiAiContextRoute
@@ -253,10 +267,12 @@ export interface FileRoutesByTo {
   '/admin-login': typeof AdminLoginRoute
   '/ai-appointment-setter': typeof AiAppointmentSetterRoute
   '/ai-voice-agent': typeof AiVoiceAgentRoute
+  '/auto-dialer': typeof AutoDialerRoute
   '/cockpit': typeof CockpitRoute
   '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
   '/email': typeof EmailRoute
+  '/login': typeof LoginRoute
   '/admin/$': typeof AdminSplatRoute
   '/admin': typeof AdminIndexRoute
   '/api/ai/context': typeof ApiAiContextRoute
@@ -289,10 +305,12 @@ export interface FileRoutesById {
   '/admin-login': typeof AdminLoginRoute
   '/ai-appointment-setter': typeof AiAppointmentSetterRoute
   '/ai-voice-agent': typeof AiVoiceAgentRoute
+  '/auto-dialer': typeof AutoDialerRoute
   '/cockpit': typeof CockpitRoute
   '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
   '/email': typeof EmailRoute
+  '/login': typeof LoginRoute
   '/admin/$': typeof AdminSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/api/ai/context': typeof ApiAiContextRoute
@@ -326,10 +344,12 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/ai-appointment-setter'
     | '/ai-voice-agent'
+    | '/auto-dialer'
     | '/cockpit'
     | '/cockpit-preview'
     | '/command-center'
     | '/email'
+    | '/login'
     | '/admin/$'
     | '/admin/'
     | '/api/ai/context'
@@ -360,10 +380,12 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/ai-appointment-setter'
     | '/ai-voice-agent'
+    | '/auto-dialer'
     | '/cockpit'
     | '/cockpit-preview'
     | '/command-center'
     | '/email'
+    | '/login'
     | '/admin/$'
     | '/admin'
     | '/api/ai/context'
@@ -395,10 +417,12 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/ai-appointment-setter'
     | '/ai-voice-agent'
+    | '/auto-dialer'
     | '/cockpit'
     | '/cockpit-preview'
     | '/command-center'
     | '/email'
+    | '/login'
     | '/admin/$'
     | '/admin/'
     | '/api/ai/context'
@@ -431,10 +455,12 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AiAppointmentSetterRoute: typeof AiAppointmentSetterRoute
   AiVoiceAgentRoute: typeof AiVoiceAgentRoute
+  AutoDialerRoute: typeof AutoDialerRoute
   CockpitRoute: typeof CockpitRoute
   CockpitPreviewRoute: typeof CockpitPreviewRoute
   CommandCenterRoute: typeof CommandCenterRoute
   EmailRoute: typeof EmailRoute
+  LoginRoute: typeof LoginRoute
   ApiAiContextRoute: typeof ApiAiContextRoute
   ApiAiEventsRoute: typeof ApiAiEventsRoute
   ApiAiHealthRoute: typeof ApiAiHealthRoute
@@ -496,6 +522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AiVoiceAgentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auto-dialer': {
+      id: '/auto-dialer'
+      path: '/auto-dialer'
+      fullPath: '/auto-dialer'
+      preLoaderRoute: typeof AutoDialerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cockpit': {
       id: '/cockpit'
       path: '/cockpit'
@@ -522,6 +555,13 @@ declare module '@tanstack/react-router' {
       path: '/email'
       fullPath: '/email'
       preLoaderRoute: typeof EmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -713,10 +753,12 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AiAppointmentSetterRoute: AiAppointmentSetterRoute,
   AiVoiceAgentRoute: AiVoiceAgentRoute,
+  AutoDialerRoute: AutoDialerRoute,
   CockpitRoute: CockpitRoute,
   CockpitPreviewRoute: CockpitPreviewRoute,
   CommandCenterRoute: CommandCenterRoute,
   EmailRoute: EmailRoute,
+  LoginRoute: LoginRoute,
   ApiAiContextRoute: ApiAiContextRoute,
   ApiAiEventsRoute: ApiAiEventsRoute,
   ApiAiHealthRoute: ApiAiHealthRoute,

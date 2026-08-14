@@ -89,7 +89,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-cc-border/70 bg-cc-bg/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between px-5 sm:px-7 lg:px-10">
-        <Link to="/ai-voice-agent" className="flex items-center gap-2.5" aria-label="Artemis home">
+        <Link to="/" className="flex items-center gap-2.5" aria-label="Artemis home">
           <ArtemisBrandMark className="size-7" />
           <span className="font-display text-[15px] font-semibold tracking-[0.26em] text-foreground">
             ARTEMIS
@@ -103,8 +103,14 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            to="/login"
+            className="hidden px-3 py-2 text-[13px] font-semibold text-cc-text/80 transition-colors hover:text-white sm:inline-flex"
+          >
+            Log In
+          </Link>
           <a
-            href="#book-a-demo"
+            href="/#book-a-demo"
             className="hidden rounded-full border border-cc-violet/45 bg-cc-violet/[0.12] px-4 py-2 text-[13px] font-semibold text-foreground transition-colors hover:bg-cc-violet/25 sm:inline-flex"
           >
             Book a Demo
@@ -171,8 +177,15 @@ export function SiteHeader() {
               )}
             </div>
           ))}
+          <Link
+            to="/login"
+            onClick={() => setOpen(false)}
+            className="block rounded-full border border-cc-border px-4 py-2.5 text-center text-[14px] font-semibold text-foreground"
+          >
+            Log In
+          </Link>
           <a
-            href="#book-a-demo"
+            href="/#book-a-demo"
             onClick={() => setOpen(false)}
             className="mt-2 block rounded-full border border-cc-violet/45 bg-cc-violet/[0.14] px-4 py-2.5 text-center text-[14px] font-semibold text-foreground"
           >

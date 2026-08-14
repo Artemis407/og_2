@@ -13,7 +13,7 @@ export const Route = createFileRoute("/cockpit")({
   beforeLoad: async () => {
     const identity = await getCurrentArtemisUser();
     if (!identity.authenticated || !identity.user?.permissions.includes("cockpit.access"))
-      throw redirect({ to: "/" });
+      throw redirect({ to: "/login" });
     await prepareArtemisCockpit();
     return { identity };
   },
@@ -45,7 +45,15 @@ function CockpitRoute() {
     <VicidialSessionProvider>
       <AuthenticatedCockpitGate personAuthenticated={identity.authenticated}>
         <ArtemisAudioDeviceProvider>
-          <ArtemisAiProvider><DialerProvider><Cockpit commandCenterAccess={Boolean(identity.user?.permissions.includes("command_center.access"))} /></DialerProvider></ArtemisAiProvider>
+          <ArtemisAiProvider>
+            <DialerProvider>
+              <Cockpit
+                commandCenterAccess={Boolean(
+                  identity.user?.permissions.includes("command_center.access"),
+                )}
+              />
+            </DialerProvider>
+          </ArtemisAiProvider>
         </ArtemisAudioDeviceProvider>
       </AuthenticatedCockpitGate>
     </VicidialSessionProvider>
@@ -56,7 +64,13 @@ function CockpitRoute() {
  * Only a real, authenticated VICIdial/Artemis session may render the cockpit.
  * Anyone else is returned to the login screen — no prototype fallback.
  */
-function AuthenticatedCockpitGate({ children, personAuthenticated }: { children: React.ReactNode; personAuthenticated: boolean }) {
+function AuthenticatedCockpitGate({
+  children,
+  personAuthenticated,
+}: {
+  children: React.ReactNode;
+  personAuthenticated: boolean;
+}) {
   const { bootstrap, isLoading } = useVicidialSession();
   const navigate = useNavigate();
   // Production gate: phone stage + authenticated agent + selected permitted
@@ -71,7 +85,7 @@ function AuthenticatedCockpitGate({ children, personAuthenticated }: { children:
 
   useEffect(() => {
     if (!isLoading && !accessReady) {
-      navigate({ to: "/", replace: true });
+      navigate({ to: "/login", replace: true });
     }
   }, [accessReady, isLoading, navigate]);
 

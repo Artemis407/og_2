@@ -21,12 +21,23 @@ describe("public Artemis marketing architecture", () => {
     }
   });
 
-  it("exposes both shipped products through public navigation", () => {
+  it("exposes every shipped product through public navigation", () => {
     const destinations = PUBLIC_NAV.flatMap((group) => group.items ?? [])
       .filter((item) => item.available)
       .map((item) => item.to);
 
+    expect(destinations).toContain("/auto-dialer");
     expect(destinations).toContain("/ai-voice-agent");
     expect(destinations).toContain("/ai-appointment-setter");
+    expect(destinations).not.toContain("/call-center-dialer");
+  });
+
+  it("keeps unfinished public navigation destinations non-interactive", () => {
+    const unfinished = PUBLIC_NAV.flatMap((group) => group.items ?? []).filter(
+      (item) => !item.available,
+    );
+
+    expect(unfinished.length).toBeGreaterThan(0);
+    expect(unfinished.every((item) => item.to === undefined)).toBe(true);
   });
 });

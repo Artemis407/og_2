@@ -35,6 +35,12 @@ export const PUBLIC_NAV: NavGroup[] = [
     label: "Products",
     items: [
       {
+        label: "Auto Dialer",
+        to: "/auto-dialer",
+        description: "Connected calling workflows for sales teams.",
+        available: true,
+      },
+      {
         label: "AI Voice Agents",
         to: "/ai-voice-agent",
         description: "Answer and place calls, qualify leads, book appointments.",
@@ -47,7 +53,7 @@ export const PUBLIC_NAV: NavGroup[] = [
         description: "Respond to leads, qualify prospects, and book appointments.",
         available: true,
       },
-      { label: "AI Sales Agent", description: "Coming soon", available: false },
+      { label: "Call Center Dialer", description: "Coming soon", available: false },
     ],
   },
   {
@@ -68,22 +74,21 @@ export const PUBLIC_NAV: NavGroup[] = [
       { label: "Automotive", description: "Coming soon", available: false },
     ],
   },
-  { label: "How It Works", hash: "#how-it-works" },
-  { label: "Integrations", hash: "#integrations" },
+  { label: "Integrations", available: false },
   // No pricing content exists yet — surfaced as an explicit "Coming soon".
   { label: "Pricing", available: false },
-  { label: "Resources", hash: "#faq" },
+  { label: "Resources", available: false },
 ];
 
 export const FOOTER_GROUPS: { label: string; items: NavLink[] }[] = [
   {
-    label: "Platform",
+    label: "Products",
     items: [
+      { label: "Auto Dialer", to: "/auto-dialer", available: true },
       { label: "AI Voice Agents", to: "/ai-voice-agent", available: true },
       { label: "AI Appointment Setter", to: "/ai-appointment-setter", available: true },
-      { label: "Features", hash: "#capabilities", available: true },
+      { label: "Call Center Dialer", available: false },
       { label: "Pricing", available: false },
-      { label: "Integrations", hash: "#integrations", available: true },
     ],
   },
   {
@@ -98,8 +103,7 @@ export const FOOTER_GROUPS: { label: string; items: NavLink[] }[] = [
   {
     label: "Resources",
     items: [
-      { label: "How It Works", hash: "#how-it-works", available: true },
-      { label: "FAQ", hash: "#faq", available: true },
+      { label: "Guides", available: false },
       { label: "Blog", available: false },
       { label: "Documentation", available: false },
     ],
@@ -107,10 +111,18 @@ export const FOOTER_GROUPS: { label: string; items: NavLink[] }[] = [
   {
     label: "Company",
     items: [
-      { label: "Agent Login", to: "/", available: true },
-      { label: "Book a Demo", hash: "#book-a-demo", available: true },
+      { label: "Agent Login", to: "/login", available: true },
+      { label: "Book a Demo", hash: "/#book-a-demo", available: true },
       { label: "About", available: false },
-      { label: "Contact", hash: "#book-a-demo", available: true },
+      { label: "Contact", hash: "/#book-a-demo", available: true },
+    ],
+  },
+  {
+    label: "Legal",
+    items: [
+      { label: "Privacy", to: "/privacy", available: true },
+      { label: "Terms", to: "/terms", available: true },
+      { label: "Acceptable Use", to: "/acceptable-use", available: true },
     ],
   },
 ];
