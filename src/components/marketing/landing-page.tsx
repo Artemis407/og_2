@@ -67,7 +67,6 @@ export function LandingPage({ content }: { content: LandingPageContent }) {
   );
 }
 
-
 /** Valid FAQPage structured data derived from the page's own visible FAQ. */
 export function faqJsonLd(content: LandingPageContent) {
   return {

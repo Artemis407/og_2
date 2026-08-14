@@ -14,10 +14,7 @@ export function ArtemisBrandMark({ className }: { className?: string }) {
           <stop offset="100%" stopColor="#6366f1" />
         </linearGradient>
       </defs>
-      <path
-        d="M16 2.5 4.5 29h5.3L16 13.9 22.2 29h5.3L16 2.5Z"
-        fill="url(#artemis-violet-mark)"
-      />
+      <path d="M16 2.5 4.5 29h5.3L16 13.9 22.2 29h5.3L16 2.5Z" fill="url(#artemis-violet-mark)" />
       <path d="M11.6 22.2h8.8l1.9 4.6h-12.6l1.9-4.6Z" fill="#07080d" />
     </svg>
   );

@@ -47,7 +47,6 @@ export type MarketingNarrative = {
   bullets?: string[];
 };
 
-
 export type LandingPageContent = {
   /** Public path, e.g. "/ai-voice-agent". Used for canonical + og:url. */
   path: string;

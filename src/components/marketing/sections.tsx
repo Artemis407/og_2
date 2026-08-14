@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { ArrowRight, Play } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
-
 import {
   Accent,
   AmbientGlow,
@@ -97,7 +96,6 @@ export function HeroSection({
     </section>
   );
 }
-
 
 /* ── Demo / video ──────────────────────────────────────────────────────── */
 
@@ -202,7 +200,6 @@ export function VideoStage({
       </figcaption>
     </figure>
   );
-
 }
 
 /* ── Capabilities ──────────────────────────────────────────────────────── */
@@ -363,7 +360,9 @@ export function SeoContentSection({
         <div className="mt-10 space-y-8">
           {seoContent.subsections.map((s) => (
             <div key={s.heading}>
-              <h3 className="font-display text-[17px] font-semibold text-foreground">{s.heading}</h3>
+              <h3 className="font-display text-[17px] font-semibold text-foreground">
+                {s.heading}
+              </h3>
               <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">{s.body}</p>
             </div>
           ))}
@@ -391,7 +390,6 @@ export function SeoContentSection({
             </p>
           )}
         </div>
-
       </div>
     </Section>
   );
@@ -463,7 +461,6 @@ export function FinalCtaSection({ finalCta }: { finalCta: LandingPageContent["fi
               </Link>
             ) : null}
           </div>
-
         </div>
       </GlassPanel>
     </Section>

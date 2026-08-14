@@ -24,7 +24,7 @@ export type ArtemisUserSession = {
   startedAt: string;
 };
 
-function password() {
+export function artemisSessionPassword() {
   const explicit = process.env.ARTEMIS_SESSION_SECRET;
   if (explicit && explicit.length >= 32) return explicit;
   const config = readVicidialConfig();
@@ -36,7 +36,7 @@ function password() {
 
 function config() {
   return {
-    password: password(),
+    password: artemisSessionPassword(),
     name: "artemis-person-session",
     maxAge: 60 * 60 * 8,
     cookie: { httpOnly: true, sameSite: "lax" as const, path: "/", secure: true },

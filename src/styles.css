@@ -900,3 +900,36 @@
   .artemis-voice-orb::before,
   .artemis-command-orb-halo { animation: none !important; transform: none !important; }
 }
+
+.artemis-login-logo-shimmer::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 24%,
+    rgb(255 248 218 / 0.08) 39%,
+    rgb(255 255 255 / 0.58) 49%,
+    rgb(255 224 145 / 0.16) 58%,
+    transparent 73%
+  );
+  background-size: 280% 100%;
+  background-position: 180% 0;
+  -webkit-mask: url("/brand/artemis-logo-premium-transparent.png") center / contain no-repeat;
+  mask: url("/brand/artemis-logo-premium-transparent.png") center / contain no-repeat;
+  animation: artemis-logo-shimmer 6.8s ease-in-out infinite;
+  will-change: background-position;
+}
+
+@keyframes artemis-logo-shimmer {
+  0%, 58% { background-position: 180% 0; }
+  78%, 100% { background-position: -80% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artemis-login-logo-shimmer::after {
+    display: none;
+    animation: none;
+  }
+}

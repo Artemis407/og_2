@@ -42,10 +42,12 @@ export function VicidialAdminLoginForm() {
   const login = useMutation({
     mutationFn: async (values: { user: string; password: string }) => {
       if (values.user.includes("@")) {
-        const result = await canonicalLoginFn({ data: { email: values.user, password: values.password } });
+        const result = await canonicalLoginFn({
+          data: { email: values.user, password: values.password },
+        });
         return result.ok
-          ? ({ ok: true as const, canonical: true as const })
-          : ({ ok: false as const, canonical: true as const, message: result.message });
+          ? { ok: true as const, canonical: true as const }
+          : { ok: false as const, canonical: true as const, message: result.message };
       }
       return loginFn({ data: { ...values, dialerId } });
     },
@@ -72,7 +74,8 @@ export function VicidialAdminLoginForm() {
   if (status.isLoading) {
     return (
       <div className="flex items-center gap-2 py-6 text-[12.5px] text-muted-foreground">
-        <Loader2 className="size-4 animate-spin text-artemis-violet/70" /> Checking administrative gateway…
+        <Loader2 className="size-4 animate-spin text-artemis-violet/70" /> Checking administrative
+        gateway…
       </div>
     );
   }

@@ -62,7 +62,11 @@ export function NarrativeSections({ narratives }: { narratives?: MarketingNarrat
   );
 }
 
-export function AiHumanSection({ aiHuman }: { aiHuman: NonNullable<LandingPageContent["aiHuman"]> }) {
+export function AiHumanSection({
+  aiHuman,
+}: {
+  aiHuman: NonNullable<LandingPageContent["aiHuman"]>;
+}) {
   const [aiStep, middleStep, humanStep] = aiHuman.flow;
 
   return (

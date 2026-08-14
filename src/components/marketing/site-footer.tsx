@@ -7,14 +7,20 @@ import { Shell } from "./primitives";
 function FooterItem({ item }: { item: NavLink }) {
   if (item.to) {
     return (
-      <Link to={item.to} className="text-[13px] text-cc-muted transition-colors hover:text-foreground">
+      <Link
+        to={item.to}
+        className="text-[13px] text-cc-muted transition-colors hover:text-foreground"
+      >
         {item.label}
       </Link>
     );
   }
   if (item.hash) {
     return (
-      <a href={item.hash} className="text-[13px] text-cc-muted transition-colors hover:text-foreground">
+      <a
+        href={item.hash}
+        className="text-[13px] text-cc-muted transition-colors hover:text-foreground"
+      >
         {item.label}
       </a>
     );

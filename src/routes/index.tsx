@@ -34,7 +34,6 @@ function LoginPage() {
   return (
     <ArtemisBrandedShell>
       <>
-
         <div className="mb-6 flex flex-col items-center text-center">
           <ArtemisBrandMark className="size-11" />
           <h1 className="mt-4 font-display text-3xl font-semibold tracking-[0.28em] text-artemis-violet-bright">
@@ -48,8 +47,8 @@ function LoginPage() {
         <div className="rounded-xl border border-border bg-panel/75 p-6 shadow-panel backdrop-blur-md">
           <div className="label-caps">Select access</div>
           <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-            Sign in with your Artemis account. Your dialer identity and currently assigned phone
-            are connected automatically.
+            Sign in with your Artemis account. Your dialer identity and currently assigned phone are
+            connected automatically.
           </p>
 
           <ArtemisPersonLogin />
@@ -76,11 +75,13 @@ function LoginPage() {
 
         <p className="mt-6 text-center text-[11.5px] text-muted-foreground">
           Administrator?{" "}
-          <Link to="/admin-login" className="text-artemis-violet-bright transition-colors hover:text-artemis-violet hover:underline">
+          <Link
+            to="/admin-login"
+            className="text-artemis-violet-bright transition-colors hover:text-artemis-violet hover:underline"
+          >
             Open the administrative gateway
           </Link>
         </p>
-
       </>
     </ArtemisBrandedShell>
   );

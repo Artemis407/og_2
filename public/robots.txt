@@ -7,4 +7,4 @@ Disallow: /admin
 Disallow: /admin-login
 Disallow: /api/
 
-Sitemap: https://artemis-design-hub.lovable.app/sitemap.xml
+Sitemap: https://myartemis.dev/sitemap.xml

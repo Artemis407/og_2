@@ -17,6 +17,14 @@ type UserRow = RowDataPacket & {
 };
 type PermissionRow = RowDataPacket & { permission_name: ArtemisPermission };
 
+export function selectSingleArtemisIdentity<T>(rows: T[]) {
+  return rows.length === 1 ? rows[0]! : null;
+}
+
+export function normalizeArtemisEmail(email: string) {
+  return email.trim().toLowerCase();
+}
+
 export const BASELINE_ARTEMIS_USER_PERMISSIONS: ArtemisPermission[] = [
   "cockpit.access",
   "command_center.access",
@@ -47,8 +55,22 @@ async function establish(row: UserRow) {
   return session;
 }
 
+/** Link a provider-verified email to exactly one existing, enabled Artemis person. */
+export async function establishExistingArtemisUserByVerifiedEmail(rawEmail: string) {
+  const email = normalizeArtemisEmail(rawEmail);
+  const rows = await vicidialQuery<UserRow>(
+    "SELECT * FROM artemis_users WHERE LOWER(email)=? AND active=1 ORDER BY created_at ASC LIMIT 2",
+    [email],
+  );
+  const row = selectSingleArtemisIdentity(rows);
+  if (!row)
+    return { ok: false as const, reason: rows.length ? "duplicate_identity" as const : "identity_not_found" as const };
+  const session = await establish(row);
+  return { ok: true as const, session };
+}
+
 export async function signUp(input: { email: string; password: string; displayName: string }) {
-  const email = input.email.trim().toLowerCase();
+  const email = normalizeArtemisEmail(input.email);
   const displayName = input.displayName.trim() || email.split("@")[0]!;
   if (!/^\S+@\S+\.\S+$/.test(email) || input.password.length < 10)
     return { ok: false as const, message: "Enter a valid email and a password of at least 10 characters." };
@@ -87,7 +109,7 @@ export async function signUp(input: { email: string; password: string; displayNa
 }
 
 export async function signIn(input: { email: string; password: string }) {
-  const email = input.email.trim().toLowerCase();
+  const email = normalizeArtemisEmail(input.email);
   try {
     const rows = await vicidialQuery<UserRow>("SELECT * FROM artemis_users WHERE email=? AND active=1 LIMIT 1", [email]);
     const row = rows[0];

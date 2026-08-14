@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
 import {
+  ArtemisLogo,
   cockpitNavigationItems,
   preserveCockpitRuntimeOnCommandCenterNavigation,
 } from "./side-nav";
@@ -25,5 +28,19 @@ describe("Cockpit Command Center navigation authorization", () => {
   it("preserves the mounted Cockpit whenever a VICIdial live session is active", () => {
     expect(preserveCockpitRuntimeOnCommandCenterNavigation(true)).toBe(true);
     expect(preserveCockpitRuntimeOnCommandCenterNavigation(false)).toBe(false);
+  });
+
+  it("renders the official transparent logo without animation by default", () => {
+    const markup = renderToStaticMarkup(createElement(ArtemisLogo));
+
+    expect(markup).toContain('src="/brand/artemis-logo-premium-transparent.png"');
+    expect(markup).toContain("object-contain");
+    expect(markup).not.toContain("artemis-login-logo-shimmer");
+  });
+
+  it("adds the shimmer only when a login surface opts into it", () => {
+    const markup = renderToStaticMarkup(createElement(ArtemisLogo, { shimmer: true }));
+
+    expect(markup).toContain("artemis-login-logo-shimmer");
   });
 });

@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LandingPage, faqJsonLd } from "@/components/marketing/landing-page";
 import { aiAppointmentSetterPage } from "@/lib/marketing/pages/ai-appointment-setter";
 
-const SITE = "https://artemis-design-hub.lovable.app";
+const SITE = "https://myartemis.dev";
 const url = `${SITE}${aiAppointmentSetterPage.path}`;
 
 export const Route = createFileRoute("/ai-appointment-setter")({

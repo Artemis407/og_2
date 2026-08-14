@@ -1,12 +1,4 @@
-import {
-  CalendarCheck,
-  ChevronRight,
-  Mic,
-  Pause,
-  PhoneCall,
-  Save,
-  UserRound,
-} from "lucide-react";
+import { CalendarCheck, ChevronRight, Mic, Pause, PhoneCall, Save, UserRound } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { GlassPanel } from "./primitives";

@@ -119,7 +119,7 @@ export function SideNav({ commandCenterAccess = false, activeWorkspace = "power-
 
           {!collapsed ? (
             <div className="flex min-w-0 items-center gap-2.5">
-              <ArtemisMark />
+              <ArtemisLogo />
               <span className="truncate font-display text-[15px] font-semibold tracking-[0.12em] text-gold">
                 ARTEMIS
               </span>
@@ -273,6 +273,31 @@ export function SideNav({ commandCenterAccess = false, activeWorkspace = "power-
         </div>
       </nav>
     </TooltipProvider>
+  );
+}
+
+export function ArtemisLogo({
+  className,
+  shimmer = false,
+}: {
+  className?: string;
+  shimmer?: boolean;
+}) {
+  return (
+    <span
+      className={cn(
+        "relative block size-6 shrink-0",
+        shimmer && "artemis-login-logo-shimmer",
+        className,
+      )}
+      aria-hidden="true"
+    >
+      <img
+        src="/brand/artemis-logo-premium-transparent.png"
+        alt=""
+        className="block size-full object-contain"
+      />
+    </span>
   );
 }
 

@@ -36,6 +36,8 @@ import { Route as ApiAiInternalTranscriptRouteImport } from './routes/api/ai/int
 import { Route as ApiAiInternalUsageRouteImport } from './routes/api/ai/internal/usage'
 import { Route as ApiAiVoiceSessionRouteImport } from './routes/api/ai/voice/session'
 import { Route as ApiAiVoiceUsageRouteImport } from './routes/api/ai/voice/usage'
+import { Route as ApiAuthGoogleCallbackRouteImport } from './routes/api/auth/google/callback'
+import { Route as ApiAuthGoogleStartRouteImport } from './routes/api/auth/google/start'
 import { Route as ApiEmailOauthGoogleCallbackRouteImport } from './routes/api/email/oauth/google/callback'
 import { Route as ApiEmailOauthGoogleStartRouteImport } from './routes/api/email/oauth/google/start'
 import { Route as ApiEmailOauthMicrosoftCallbackRouteImport } from './routes/api/email/oauth/microsoft/callback'
@@ -176,6 +178,16 @@ const ApiAiVoiceUsageRoute = ApiAiVoiceUsageRouteImport.update({
   path: '/api/ai/voice/usage',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthGoogleCallbackRoute = ApiAuthGoogleCallbackRouteImport.update({
+  id: '/api/auth/google/callback',
+  path: '/api/auth/google/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthGoogleStartRoute = ApiAuthGoogleStartRouteImport.update({
+  id: '/api/auth/google/start',
+  path: '/api/auth/google/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiEmailOauthGoogleCallbackRoute =
   ApiEmailOauthGoogleCallbackRouteImport.update({
     id: '/api/email/oauth/google/callback',
@@ -229,6 +241,8 @@ export interface FileRoutesByFullPath {
   '/api/ai/internal/usage': typeof ApiAiInternalUsageRoute
   '/api/ai/voice/session': typeof ApiAiVoiceSessionRoute
   '/api/ai/voice/usage': typeof ApiAiVoiceUsageRoute
+  '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
+  '/api/auth/google/start': typeof ApiAuthGoogleStartRoute
   '/api/email/oauth/google/callback': typeof ApiEmailOauthGoogleCallbackRoute
   '/api/email/oauth/google/start': typeof ApiEmailOauthGoogleStartRoute
   '/api/email/oauth/microsoft/callback': typeof ApiEmailOauthMicrosoftCallbackRoute
@@ -261,6 +275,8 @@ export interface FileRoutesByTo {
   '/api/ai/internal/usage': typeof ApiAiInternalUsageRoute
   '/api/ai/voice/session': typeof ApiAiVoiceSessionRoute
   '/api/ai/voice/usage': typeof ApiAiVoiceUsageRoute
+  '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
+  '/api/auth/google/start': typeof ApiAuthGoogleStartRoute
   '/api/email/oauth/google/callback': typeof ApiEmailOauthGoogleCallbackRoute
   '/api/email/oauth/google/start': typeof ApiEmailOauthGoogleStartRoute
   '/api/email/oauth/microsoft/callback': typeof ApiEmailOauthMicrosoftCallbackRoute
@@ -295,6 +311,8 @@ export interface FileRoutesById {
   '/api/ai/internal/usage': typeof ApiAiInternalUsageRoute
   '/api/ai/voice/session': typeof ApiAiVoiceSessionRoute
   '/api/ai/voice/usage': typeof ApiAiVoiceUsageRoute
+  '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
+  '/api/auth/google/start': typeof ApiAuthGoogleStartRoute
   '/api/email/oauth/google/callback': typeof ApiEmailOauthGoogleCallbackRoute
   '/api/email/oauth/google/start': typeof ApiEmailOauthGoogleStartRoute
   '/api/email/oauth/microsoft/callback': typeof ApiEmailOauthMicrosoftCallbackRoute
@@ -330,6 +348,8 @@ export interface FileRouteTypes {
     | '/api/ai/internal/usage'
     | '/api/ai/voice/session'
     | '/api/ai/voice/usage'
+    | '/api/auth/google/callback'
+    | '/api/auth/google/start'
     | '/api/email/oauth/google/callback'
     | '/api/email/oauth/google/start'
     | '/api/email/oauth/microsoft/callback'
@@ -362,6 +382,8 @@ export interface FileRouteTypes {
     | '/api/ai/internal/usage'
     | '/api/ai/voice/session'
     | '/api/ai/voice/usage'
+    | '/api/auth/google/callback'
+    | '/api/auth/google/start'
     | '/api/email/oauth/google/callback'
     | '/api/email/oauth/google/start'
     | '/api/email/oauth/microsoft/callback'
@@ -395,6 +417,8 @@ export interface FileRouteTypes {
     | '/api/ai/internal/usage'
     | '/api/ai/voice/session'
     | '/api/ai/voice/usage'
+    | '/api/auth/google/callback'
+    | '/api/auth/google/start'
     | '/api/email/oauth/google/callback'
     | '/api/email/oauth/google/start'
     | '/api/email/oauth/microsoft/callback'
@@ -427,6 +451,8 @@ export interface RootRouteChildren {
   ApiAiInternalUsageRoute: typeof ApiAiInternalUsageRoute
   ApiAiVoiceSessionRoute: typeof ApiAiVoiceSessionRoute
   ApiAiVoiceUsageRoute: typeof ApiAiVoiceUsageRoute
+  ApiAuthGoogleCallbackRoute: typeof ApiAuthGoogleCallbackRoute
+  ApiAuthGoogleStartRoute: typeof ApiAuthGoogleStartRoute
   ApiEmailOauthGoogleCallbackRoute: typeof ApiEmailOauthGoogleCallbackRoute
   ApiEmailOauthGoogleStartRoute: typeof ApiEmailOauthGoogleStartRoute
   ApiEmailOauthMicrosoftCallbackRoute: typeof ApiEmailOauthMicrosoftCallbackRoute
@@ -624,6 +650,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAiVoiceUsageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/google/callback': {
+      id: '/api/auth/google/callback'
+      path: '/api/auth/google/callback'
+      fullPath: '/api/auth/google/callback'
+      preLoaderRoute: typeof ApiAuthGoogleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/google/start': {
+      id: '/api/auth/google/start'
+      path: '/api/auth/google/start'
+      fullPath: '/api/auth/google/start'
+      preLoaderRoute: typeof ApiAuthGoogleStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/email/oauth/google/callback': {
       id: '/api/email/oauth/google/callback'
       path: '/api/email/oauth/google/callback'
@@ -693,6 +733,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAiInternalUsageRoute: ApiAiInternalUsageRoute,
   ApiAiVoiceSessionRoute: ApiAiVoiceSessionRoute,
   ApiAiVoiceUsageRoute: ApiAiVoiceUsageRoute,
+  ApiAuthGoogleCallbackRoute: ApiAuthGoogleCallbackRoute,
+  ApiAuthGoogleStartRoute: ApiAuthGoogleStartRoute,
   ApiEmailOauthGoogleCallbackRoute: ApiEmailOauthGoogleCallbackRoute,
   ApiEmailOauthGoogleStartRoute: ApiEmailOauthGoogleStartRoute,
   ApiEmailOauthMicrosoftCallbackRoute: ApiEmailOauthMicrosoftCallbackRoute,
