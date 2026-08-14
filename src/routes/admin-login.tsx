@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
 import { ArtemisBrandedShell } from "@/components/artemis/branded-shell";
-import { ArtemisMark } from "@/components/dialer/side-nav";
+import { ArtemisBrandMark } from "@/components/artemis/brand-mark";
 import { VicidialAdminLoginForm } from "@/components/dialer/vicidial-admin-login";
 
 export const Route = createFileRoute("/admin-login")({
@@ -32,8 +32,8 @@ function AdminLoginPage() {
     <ArtemisBrandedShell>
       <>
         <div className="mb-6 flex flex-col items-center text-center">
-          <ArtemisMark className="size-10" />
-          <h1 className="mt-4 font-display text-2xl font-semibold tracking-[0.22em] text-gold">
+          <ArtemisBrandMark className="size-10" />
+          <h1 className="mt-4 font-display text-2xl font-semibold tracking-[0.22em] text-artemis-violet-bright">
             ADMINISTRATIVE ACCESS
           </h1>
           <p className="mt-2 font-instrument text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
@@ -43,7 +43,7 @@ function AdminLoginPage() {
 
         <div className="rounded-xl border border-border bg-panel/80 p-6 shadow-panel">
           <div className="mb-4 flex items-center gap-2 font-instrument text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-            <ShieldCheck className="size-3.5 text-gold" /> Authorized administrators only
+            <ShieldCheck className="size-3.5 text-artemis-violet" /> Authorized administrators only
           </div>
 
           <VicidialAdminLoginForm />
@@ -51,7 +51,7 @@ function AdminLoginPage() {
           <div className="mt-5 space-y-2 border-t border-border pt-4">
             <Link
               to="/command-center"
-              className="block text-[12px] text-gold hover:underline"
+              className="block text-[12px] text-artemis-violet-bright transition-colors hover:text-artemis-violet hover:underline"
             >
               Open the Artemis Command Center instead
             </Link>

@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminLoginRouteImport } from './routes/admin-login'
+import { Route as AiAppointmentSetterRouteImport } from './routes/ai-appointment-setter'
+import { Route as AiVoiceAgentRouteImport } from './routes/ai-voice-agent'
 import { Route as CockpitRouteImport } from './routes/cockpit'
 import { Route as CockpitPreviewRouteImport } from './routes/cockpit-preview'
 import { Route as CommandCenterRouteImport } from './routes/command-center'
@@ -52,6 +54,16 @@ const AdminRoute = AdminRouteImport.update({
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/admin-login',
   path: '/admin-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiAppointmentSetterRoute = AiAppointmentSetterRouteImport.update({
+  id: '/ai-appointment-setter',
+  path: '/ai-appointment-setter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiVoiceAgentRoute = AiVoiceAgentRouteImport.update({
+  id: '/ai-voice-agent',
+  path: '/ai-voice-agent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CockpitRoute = CockpitRouteImport.update({
@@ -193,6 +205,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin-login': typeof AdminLoginRoute
+  '/ai-appointment-setter': typeof AiAppointmentSetterRoute
+  '/ai-voice-agent': typeof AiVoiceAgentRoute
   '/cockpit': typeof CockpitRoute
   '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
@@ -223,6 +237,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin-login': typeof AdminLoginRoute
+  '/ai-appointment-setter': typeof AiAppointmentSetterRoute
+  '/ai-voice-agent': typeof AiVoiceAgentRoute
   '/cockpit': typeof CockpitRoute
   '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
@@ -255,6 +271,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/admin-login': typeof AdminLoginRoute
+  '/ai-appointment-setter': typeof AiAppointmentSetterRoute
+  '/ai-voice-agent': typeof AiVoiceAgentRoute
   '/cockpit': typeof CockpitRoute
   '/cockpit-preview': typeof CockpitPreviewRoute
   '/command-center': typeof CommandCenterRoute
@@ -288,6 +306,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/admin-login'
+    | '/ai-appointment-setter'
+    | '/ai-voice-agent'
     | '/cockpit'
     | '/cockpit-preview'
     | '/command-center'
@@ -318,6 +338,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin-login'
+    | '/ai-appointment-setter'
+    | '/ai-voice-agent'
     | '/cockpit'
     | '/cockpit-preview'
     | '/command-center'
@@ -349,6 +371,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/admin-login'
+    | '/ai-appointment-setter'
+    | '/ai-voice-agent'
     | '/cockpit'
     | '/cockpit-preview'
     | '/command-center'
@@ -381,6 +405,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   AdminLoginRoute: typeof AdminLoginRoute
+  AiAppointmentSetterRoute: typeof AiAppointmentSetterRoute
+  AiVoiceAgentRoute: typeof AiVoiceAgentRoute
   CockpitRoute: typeof CockpitRoute
   CockpitPreviewRoute: typeof CockpitPreviewRoute
   CommandCenterRoute: typeof CommandCenterRoute
@@ -428,6 +454,20 @@ declare module '@tanstack/react-router' {
       path: '/admin-login'
       fullPath: '/admin-login'
       preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-appointment-setter': {
+      id: '/ai-appointment-setter'
+      path: '/ai-appointment-setter'
+      fullPath: '/ai-appointment-setter'
+      preLoaderRoute: typeof AiAppointmentSetterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-voice-agent': {
+      id: '/ai-voice-agent'
+      path: '/ai-voice-agent'
+      fullPath: '/ai-voice-agent'
+      preLoaderRoute: typeof AiVoiceAgentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cockpit': {
@@ -631,6 +671,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   AdminLoginRoute: AdminLoginRoute,
+  AiAppointmentSetterRoute: AiAppointmentSetterRoute,
+  AiVoiceAgentRoute: AiVoiceAgentRoute,
   CockpitRoute: CockpitRoute,
   CockpitPreviewRoute: CockpitPreviewRoute,
   CommandCenterRoute: CommandCenterRoute,

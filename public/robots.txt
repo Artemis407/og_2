@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /cockpit
+Disallow: /cockpit-preview
+Disallow: /command-center
+Disallow: /admin
+Disallow: /admin-login
+Disallow: /api/
+
+Sitemap: https://artemis-design-hub.lovable.app/sitemap.xml

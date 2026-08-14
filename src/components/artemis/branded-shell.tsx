@@ -44,7 +44,7 @@ export function ArtemisBrandedShell({
   className?: string;
 }) {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-6 py-10 md:items-start md:justify-end md:px-12 md:py-14">
+    <div className="cc-theme artemis-auth relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-6 py-10 md:items-start md:justify-end md:px-12 md:py-14">
       <ArtemisAuthBackground />
       <div className={cn("relative w-full max-w-sm", className)}>{children}</div>
     </div>

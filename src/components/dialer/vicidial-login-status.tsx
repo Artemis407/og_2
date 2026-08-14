@@ -14,7 +14,7 @@ export function VicidialLoginStatus() {
   if (isLoading) {
     return (
       <div className="mt-4 flex items-center gap-2 rounded-lg border border-border bg-panel-raised/60 px-3 py-2 text-[11.5px] text-muted-foreground">
-        <Loader2 className="size-3.5 animate-spin text-gold/70" />
+        <Loader2 className="size-3.5 animate-spin text-artemis-violet/70" />
         Checking telephony link…
       </div>
     );
@@ -29,7 +29,7 @@ export function VicidialLoginStatus() {
     <div className="mt-4 rounded-lg border border-border bg-panel-raised/60 px-3 py-2.5">
       <div className="flex items-center gap-2">
         {configured ? (
-          <PlugZap className={ready ? "size-3.5 text-live" : "size-3.5 text-gold"} />
+          <PlugZap className={ready ? "size-3.5 text-live" : "size-3.5 text-artemis-violet"} />
         ) : (
           <ShieldAlert className="size-3.5 text-muted-foreground" />
         )}
@@ -44,7 +44,7 @@ export function VicidialLoginStatus() {
         <ul className="mt-2 space-y-1">
           {data.resolved.map((item) => (
             <li key={item.key} className="text-[11px] text-foreground/80">
-              <span className="text-gold">Auto-resolved:</span> {item.label}
+              <span className="text-artemis-violet-bright">Auto-resolved:</span> {item.label}
             </li>
           ))}
         </ul>

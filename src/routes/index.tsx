@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Headphones, ShieldCheck } from "lucide-react";
 
 import { ArtemisBrandedShell } from "@/components/artemis/branded-shell";
-import { ArtemisMark } from "@/components/dialer/side-nav";
+import { ArtemisBrandMark } from "@/components/artemis/brand-mark";
 import { Button } from "@/components/ui/button";
 import { VicidialLoginStatus } from "@/components/dialer/vicidial-login-status";
 import { ArtemisPersonLogin } from "@/components/dialer/artemis-person-login";
@@ -36,8 +36,8 @@ function LoginPage() {
       <>
 
         <div className="mb-6 flex flex-col items-center text-center">
-          <ArtemisMark className="size-11" />
-          <h1 className="mt-4 font-display text-3xl font-semibold tracking-[0.28em] text-gold">
+          <ArtemisBrandMark className="size-11" />
+          <h1 className="mt-4 font-display text-3xl font-semibold tracking-[0.28em] text-artemis-violet-bright">
             ARTEMIS
           </h1>
           <p className="mt-2 font-instrument text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
@@ -57,7 +57,7 @@ function LoginPage() {
           <button
             type="button"
             onClick={() => navigate({ to: "/admin-login" })}
-            className="mt-3 flex h-11 w-full items-center justify-between rounded-md border border-border bg-panel-raised px-4 text-foreground transition-colors hover:border-gold/40 hover:text-gold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="mt-3 flex h-11 w-full items-center justify-between rounded-md border border-border bg-panel-raised px-4 text-foreground transition-colors hover:border-artemis-violet/50 hover:text-artemis-violet-bright outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex items-center gap-2 font-instrument text-[11px] uppercase tracking-[0.09em]">
               <ShieldCheck className="size-4" /> Admin Login
@@ -76,7 +76,7 @@ function LoginPage() {
 
         <p className="mt-6 text-center text-[11.5px] text-muted-foreground">
           Administrator?{" "}
-          <Link to="/admin-login" className="text-gold hover:underline">
+          <Link to="/admin-login" className="text-artemis-violet-bright transition-colors hover:text-artemis-violet hover:underline">
             Open the administrative gateway
           </Link>
         </p>

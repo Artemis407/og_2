@@ -96,15 +96,15 @@ export function ArtemisPersonLogin() {
       )}
       {message && <p role="status" className="text-[12px] text-muted-foreground">{message}</p>}
       {campaigns.length > 1 ? (
-        <Button type="button" className="h-12 w-full" disabled={busy || !campaignId} onClick={async () => { setBusy(true); try { await openCockpit(campaignId); } catch (error) { setMessage(error instanceof Error ? error.message : "Could not connect."); setBusy(false); } }}>
+        <Button type="button" className="artemis-cta h-12 w-full" disabled={busy || !campaignId} onClick={async () => { setBusy(true); try { await openCockpit(campaignId); } catch (error) { setMessage(error instanceof Error ? error.message : "Could not connect."); setBusy(false); } }}>
           {busy && <Loader2 className="size-4 animate-spin" />} Connect to campaign
         </Button>
       ) : (
-        <Button type="submit" className="h-12 w-full" disabled={busy || !email.trim() || !password}>
+        <Button type="submit" className="artemis-cta h-12 w-full" disabled={busy || !email.trim() || !password}>
           {busy ? <Loader2 className="size-4 animate-spin" /> : <LogIn className="size-4" />} {creating ? "Create Artemis account" : "Sign in to Artemis"}
         </Button>
       )}
-      {campaigns.length === 0 && <button type="button" disabled={busy} onClick={() => { setCreating((value) => !value); setMessage(null); }} className="w-full text-[12px] text-gold hover:underline">
+      {campaigns.length === 0 && <button type="button" disabled={busy} onClick={() => { setCreating((value) => !value); setMessage(null); }} className="w-full text-[12px] text-artemis-violet-bright transition-colors hover:text-artemis-violet hover:underline">
         {creating ? "Already have an account? Sign in" : "New to Artemis? Create an account"}
       </button>}
     </form>

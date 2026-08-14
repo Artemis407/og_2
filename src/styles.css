@@ -74,6 +74,54 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Shared Artemis purple tokens for public marketing and authentication. */
+:root {
+  --artemis-violet: var(--cc-violet);
+  --artemis-violet-bright: #a78bfa;
+  --artemis-violet-deep: var(--cc-indigo);
+  --artemis-brand-border: rgba(139, 92, 246, 0.28);
+  --artemis-brand-glow: rgba(139, 92, 246, 0.3);
+}
+
+@theme inline {
+  --color-artemis-violet: var(--artemis-violet);
+  --color-artemis-violet-bright: var(--artemis-violet-bright);
+  --color-artemis-violet-deep: var(--artemis-violet-deep);
+}
+
+@utility artemis-cta {
+  background-image: linear-gradient(
+    90deg,
+    var(--artemis-violet),
+    var(--artemis-violet-deep)
+  );
+  color: #ffffff;
+  box-shadow: 0 10px 30px rgba(99, 102, 241, 0.35);
+  transition:
+    filter 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s var(--ease-out-expo);
+  &:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 12px 34px rgba(99, 102, 241, 0.45);
+  }
+}
+
+.artemis-auth .panel,
+.artemis-auth .shadow-panel {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 0 0 1px var(--artemis-brand-border),
+    0 30px 80px rgba(0, 0, 0, 0.62),
+    0 0 60px -20px var(--artemis-brand-glow);
+}
+
+.artemis-auth input:focus-visible,
+.artemis-auth input:focus {
+  border-color: rgba(139, 92, 246, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
+}
+
 :root {
   --radius: 0.75rem;
 

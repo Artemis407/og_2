@@ -72,7 +72,7 @@ export function VicidialAdminLoginForm() {
   if (status.isLoading) {
     return (
       <div className="flex items-center gap-2 py-6 text-[12.5px] text-muted-foreground">
-        <Loader2 className="size-4 animate-spin text-gold/70" /> Checking administrative gateway…
+        <Loader2 className="size-4 animate-spin text-artemis-violet/70" /> Checking administrative gateway…
       </div>
     );
   }
@@ -83,7 +83,7 @@ export function VicidialAdminLoginForm() {
   if (gateway && !gateway.configured) {
     return (
       <div className="rounded-lg border border-border bg-panel-raised/70 px-4 py-3 text-[12.5px] text-muted-foreground">
-        <ShieldAlert className="mb-2 size-4 text-gold" />
+        <ShieldAlert className="mb-2 size-4 text-artemis-violet" />
         {gateway.message}
       </div>
     );
