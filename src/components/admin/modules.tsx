@@ -11,6 +11,7 @@ import {
   statusTone,
 } from "@/components/admin/module-primitives";
 import { ADMIN_NAV } from "@/lib/admin/nav";
+import { SettingsPage } from "@/components/admin/settings/settings-page";
 import { crmService } from "@/services/crm/mock-crm";
 import { conversationsService } from "@/services/conversations/mock-conversations";
 import { providerService } from "@/services/messaging/providers";
@@ -18,7 +19,10 @@ import { providerService } from "@/services/messaging/providers";
 /* ------------------------------------------------------------------ leads */
 
 function LeadsModule() {
-  const { data = [] } = useQuery({ queryKey: ["crm", "leads"], queryFn: () => crmService.listLeads() });
+  const { data = [] } = useQuery({
+    queryKey: ["crm", "leads"],
+    queryFn: () => crmService.listLeads(),
+  });
   return (
     <>
       <PageHeader
@@ -29,8 +33,16 @@ function LeadsModule() {
         items={[
           { label: "Open leads", value: String(data.length), hint: "Across all sources" },
           { label: "Qualified", value: String(data.filter((l) => l.stage === "Qualified").length) },
-          { label: "Appointments", value: String(data.filter((l) => l.stage === "Appointment").length) },
-          { label: "Avg. score", value: data.length ? String(Math.round(data.reduce((s, l) => s + l.score, 0) / data.length)) : "—" },
+          {
+            label: "Appointments",
+            value: String(data.filter((l) => l.stage === "Appointment").length),
+          },
+          {
+            label: "Avg. score",
+            value: data.length
+              ? String(Math.round(data.reduce((s, l) => s + l.score, 0) / data.length))
+              : "—",
+          },
         ]}
       />
       <div className="mt-4">
@@ -94,7 +106,10 @@ function OpportunitiesModule() {
   const total = data.reduce((s, o) => s + o.value, 0);
   return (
     <>
-      <PageHeader title="Opportunities" description="Weighted pipeline across every Artemis sales stage." />
+      <PageHeader
+        title="Opportunities"
+        description="Weighted pipeline across every Artemis sales stage."
+      />
       <StatCards
         items={[
           { label: "Open opportunities", value: String(data.length) },
@@ -103,13 +118,26 @@ function OpportunitiesModule() {
             label: "Weighted value",
             value: `$${Math.round(data.reduce((s, o) => s + (o.value * o.probability) / 100, 0)).toLocaleString()}`,
           },
-          { label: "Avg. probability", value: data.length ? `${Math.round(data.reduce((s, o) => s + o.probability, 0) / data.length)}%` : "—" },
+          {
+            label: "Avg. probability",
+            value: data.length
+              ? `${Math.round(data.reduce((s, o) => s + o.probability, 0) / data.length)}%`
+              : "—",
+          },
         ]}
       />
       <div className="mt-4">
         <Panel title="Pipeline detail">
           <DataTable
-            columns={["Opportunity", "Contact", "Pipeline", "Stage", "Value", "Probability", "Close"]}
+            columns={[
+              "Opportunity",
+              "Contact",
+              "Pipeline",
+              "Stage",
+              "Value",
+              "Probability",
+              "Close",
+            ]}
             rows={data.map((o) => [
               o.name,
               o.contact,
@@ -127,10 +155,16 @@ function OpportunitiesModule() {
 }
 
 function TasksModule() {
-  const { data = [] } = useQuery({ queryKey: ["crm", "tasks"], queryFn: () => crmService.listTasks() });
+  const { data = [] } = useQuery({
+    queryKey: ["crm", "tasks"],
+    queryFn: () => crmService.listTasks(),
+  });
   return (
     <>
-      <PageHeader title="Tasks" description="Human follow-up work created by agents, workflows and admins." />
+      <PageHeader
+        title="Tasks"
+        description="Human follow-up work created by agents, workflows and admins."
+      />
       <Panel title="Open work">
         <DataTable
           columns={["Task", "Due", "Owner", "Priority", "Status"]}
@@ -165,7 +199,11 @@ function CustomObjectsModule() {
             o.label,
             String(o.fields),
             o.records.toLocaleString(),
-            <Pill key={o.id} label={o.system ? "Built-in" : "Custom"} tone={o.system ? "violet" : "muted"} />,
+            <Pill
+              key={o.id}
+              label={o.system ? "Built-in" : "Custom"}
+              tone={o.system ? "violet" : "muted"}
+            />,
           ])}
         />
       </Panel>
@@ -195,7 +233,9 @@ function InboxModule() {
                 className="rounded-[10px] border border-cc-border-soft bg-cc-panel-2 px-3 py-2.5"
               >
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-[12.5px] font-medium text-cc-text">{c.contact}</span>
+                  <span className="truncate text-[12.5px] font-medium text-cc-text">
+                    {c.contact}
+                  </span>
                   <Pill label={c.channel.toUpperCase()} tone="violet" />
                   <span className="ml-auto shrink-0 text-[11px] text-cc-muted">{c.at}</span>
                 </div>
@@ -227,7 +267,10 @@ function InboxModule() {
 }
 
 function SmsModule() {
-  const { data = [] } = useQuery({ queryKey: ["sms", "log"], queryFn: () => providerService.listSms() });
+  const { data = [] } = useQuery({
+    queryKey: ["sms", "log"],
+    queryFn: () => providerService.listSms(),
+  });
   return (
     <>
       <PageHeader
@@ -253,7 +296,10 @@ function SmsModule() {
 }
 
 function EmailModule() {
-  const { data = [] } = useQuery({ queryKey: ["email", "log"], queryFn: () => providerService.listEmail() });
+  const { data = [] } = useQuery({
+    queryKey: ["email", "log"],
+    queryFn: () => providerService.listEmail(),
+  });
   return (
     <>
       <PageHeader
@@ -290,7 +336,16 @@ function CallingModule() {
       />
       <Panel title="Call log">
         <DataTable
-          columns={["Contact", "Agent", "Campaign", "Direction", "Duration", "Disposition", "Recording", "Time"]}
+          columns={[
+            "Contact",
+            "Agent",
+            "Campaign",
+            "Direction",
+            "Duration",
+            "Disposition",
+            "Recording",
+            "Time",
+          ]}
           rows={data.map((c) => [
             c.contact,
             c.agent,
@@ -320,7 +375,15 @@ function ProvidersModule() {
       />
       <Panel title="Configured providers">
         <DataTable
-          columns={["Provider", "Channel", "Role", "Credentials", "Webhook", "Health", "Last check"]}
+          columns={[
+            "Provider",
+            "Channel",
+            "Role",
+            "Credentials",
+            "Webhook",
+            "Health",
+            "Last check",
+          ]}
           rows={data.map((p) => [
             p.provider,
             p.channel.toUpperCase(),
@@ -339,10 +402,10 @@ function ProvidersModule() {
 /* ---------------------------------------------------------------- registry */
 
 const MODULES: Record<string, () => ReactNode> = {
-  "conversations": () => <InboxModule />,
-  "sms": () => <SmsModule />,
-  "email": () => <EmailModule />,
-  "calling": () => <CallingModule />,
+  conversations: () => <InboxModule />,
+  sms: () => <SmsModule />,
+  email: () => <EmailModule />,
+  calling: () => <CallingModule />,
   "crm/leads": () => <LeadsModule />,
   "crm/contacts": () => <ContactsModule />,
   "crm/customers": () => <ContactsModule customers />,
@@ -350,6 +413,7 @@ const MODULES: Record<string, () => ReactNode> = {
   "crm/tasks": () => <TasksModule />,
   "crm/custom-objects": () => <CustomObjectsModule />,
   "settings/providers": () => <ProvidersModule />,
+  settings: () => <SettingsPage />,
 };
 
 function labelFor(path: string): { label: string; parent?: string } {
